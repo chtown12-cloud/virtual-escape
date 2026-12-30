@@ -13,7 +13,8 @@
    down the very ducts you are in.
    ============================================================ */
 (function () {
-  const A = ART, W = 420, H = 400, COLS = 7;
+  const A = ART, { some, rect, face, slab, fade, glow, dots, inkline } = ART.paint, W = 420, H = 400, COLS = 7;
+  const SOOT = '#160b1e', FLARE = '#ffe0b8', GOLD = '#eab044', RIM = '#ffb070';
   const STEP = [-COLS, 1, COLS, -1];                   // up, right, down, left on the tracker
   const UP = 0, HEARS = 3, STAYS = 3, OPEN_MS = 1100;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,53 +45,60 @@
   /* ---------- the lamp on its nose ---------- */
   const PLANE = [[236, 166], [128, 90], [70, 49], [38, 27], [21, 15]];       // how big the duct looks, one junction further off each time
   const LIGHT = [1, 0.68, 0.42, 0.25];
-  const steel = (k) => `rgb(${(122 * k) | 0},${(147 * k) | 0},${(163 * k) | 0})`;
+  const TIN = [[12, 6, 20], [74, 38, 78], [176, 108, 116], [255, 214, 176]];      // from as far as the lamp does not reach, to right under it
+  const steel = (k) => { const at = Math.max(0, Math.min(0.999, k)) * 3, i = at | 0; return `rgb(${TIN[i].map((c, j) => Math.round(c + (TIN[i + 1][j] - c) * (at - i)))})`; };
   const poly = (pts, fill) => `<polygon points="${pts.map((q) => q.join()).join(' ')}" fill="${fill}"/>`;
   /* It, end on, in a duct 200 across: mostly elbows, and a long smooth head with nothing on it. */
-  const COMING = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => `<path d="M${x * 14} ${y * 6} L${x * 62} ${y * -14} L${x * 88} ${y * 58}" fill="none" stroke="#020304" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x * 18} ${y * 2 - 4} L${x * 61} ${y * -14 - 6} L${x * 90} ${y * 50}" fill="none" stroke="#8fb4c8" stroke-width="2" opacity=".55"/>`
-    + [-9, -3, 3, 9].map((k) => `<path d="M${x * 88 + k} ${y * 56} q${k * 0.4} ${y * 10} ${k * 0.9} ${y * 20}" stroke="#a9c8d8" stroke-width="2.4" fill="none"/>`).join('')).join('')
-    + `<path d="M0 -50 Q-27 -46 -28 -8 Q-27 28 0 46 Q27 28 28 -8 Q27 -46 0 -50Z" fill="#020304"/><path d="M-26 -6 Q-25 -44 0 -48 Q12 -47 19 -38" fill="none" stroke="#b9d6e4" stroke-width="2.6"/><path d="M-13 -30 Q-18 -8 -9 16" fill="none" stroke="#b9d6e4" stroke-width="5" stroke-linecap="round" opacity=".28"/>`;
+  const COMING = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => `<path d="M${x * 14} ${y * 6} L${x * 62} ${y * -14} L${x * 88} ${y * 58}" fill="none" stroke="#0a0512" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x * 18} ${y * 2 - 4} L${x * 61} ${y * -14 - 6} L${x * 90} ${y * 50}" fill="none" stroke="${RIM}" stroke-width="2.4" opacity=".8"/>`
+    + [-9, -3, 3, 9].map((k) => `<path d="M${x * 88 + k} ${y * 56} q${k * 0.4} ${y * 10} ${k * 0.9} ${y * 20}" stroke="#0a0512" stroke-width="5" stroke-linecap="round" fill="none"/>`).join('')).join('')
+    + `<path d="M0 -50 Q-27 -46 -28 -8 Q-27 28 0 46 Q27 28 28 -8 Q27 -46 0 -50Z" fill="#0a0512"/><path d="M-26 -6 Q-25 -44 0 -48 Q12 -47 19 -38" fill="none" stroke="${RIM}" stroke-width="3"/><path d="M-13 -30 Q-18 -8 -9 16" fill="none" stroke="#ffe0b8" stroke-width="5" stroke-linecap="round" opacity=".3"/>`;
   /* …and as much of it as comes round a corner first. */
-  const CLAWS = [-24, -8, 8, 24].map((k) => `<path d="M0 ${k - 5} Q26 ${k - 9} 46 ${k + 5} Q26 ${k - 1} 0 ${k + 5}Z" fill="#020304" stroke="#a9c8d8" stroke-width="1.8"/>`).join('');
+  const CLAWS = [-24, -8, 8, 24].map((k) => `<path d="M0 ${k - 5} Q26 ${k - 9} 46 ${k + 5} Q26 ${k - 1} 0 ${k + 5}Z" fill="#0a0512" stroke="${RIM}" stroke-width="2"/>`).join('');
 
   function lampView(m, p, s) {
     const h = s.h, L = (h + 3) % 4, R = (h + 1) % 4;
     const seen = [];
     for (let c = s.c, d = 0; d < 4; d++) { seen.push(c); if (!m.open[c][h]) break; c += STEP[h]; }
-    let b = `<rect x="-240" y="-170" width="480" height="340" fill="#020406"/>`;
+    let b = `<rect x="-240" y="-170" width="480" height="340" fill="#0a0512"/>`;
     for (let d = seen.length - 1; d >= 0; d--) {
       const c = seen[d], [w, t] = PLANE[d], [x, y] = PLANE[d + 1], k = LIGHT[d], shut = !m.open[c][h];
-      if (shut && c === p.mouth && h === 2) b += `<rect x="${-x}" y="${-y}" width="${2 * x}" height="${2 * y}" fill="#22384a"/><rect x="${-x * 0.8}" y="${-y * 0.8}" width="${1.6 * x}" height="${1.6 * y}" fill="#6f98b4" opacity=".55"/><g transform="scale(${(y / 90).toFixed(3)})"><circle cx="-14" cy="22" r="44" fill="#31465c"/><circle cx="-14" cy="22" r="58" fill="none" stroke="#26384a" stroke-width="7"/><path d="M-110 74H110" stroke="#26384a" stroke-width="6"/></g>`;       // back out into the bay, and the pod
+      if (shut && c === p.mouth && h === 2) b += `<rect x="${-x}" y="${-y}" width="${2 * x}" height="${2 * y}" fill="#c9605c"/><rect x="${-x}" y="${y * 0.42}" width="${2 * x}" height="${0.58 * y}" fill="#7a3850"/><g transform="scale(${(y / 90).toFixed(3)})"><circle cx="-14" cy="14" r="64" fill="#462646"/><circle cx="-14" cy="14" r="52" fill="#1e0f28"/><circle cx="-14" cy="14" r="46" fill="#ff8a4a"/><circle cx="-14" cy="14" r="37" fill="#f8dcb8"/>${[[-14, -2], [-28, 24], [0, 24]].map(([u, v]) => `<circle cx="${u}" cy="${v}" r="11" fill="#2a1430"/>`).join('')}</g>`;       // back out into the bay, and the pod
       else if (shut) {
-        b += `<rect x="${-x}" y="${-y}" width="${2 * x}" height="${2 * y}" fill="${steel(k * 0.82)}"/><path d="M${-x} ${-y}L${x} ${y}M${x} ${-y}L${-x} ${y}" stroke="#05080b" stroke-width="${2.6 * k}" opacity=".35"/>`
-          + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => `<circle cx="${i * x * 0.88}" cy="${j * y * 0.84}" r="${x * 0.035}" fill="#05080b" opacity=".7"/>`).join('');
-        if (c === p.valve) b += `<g transform="scale(${(y / 90).toFixed(3)})"><g data-p="wheel"><circle r="52" fill="none" stroke="#1a0c0a" stroke-width="19"/><circle r="52" fill="none" stroke="#d2543f" stroke-width="12"/>${[0, 60, 120].map((a) => `<path d="M-50 0H50" stroke="#d2543f" stroke-width="9" transform="rotate(${a})"/>`).join('')}<circle r="13" fill="#d2543f" stroke="#1a0c0a" stroke-width="4"/></g></g>`;
+        b += `<rect x="${-x}" y="${-y}" width="${2 * x}" height="${2 * y}" fill="${steel(k * 0.82)}"/><path d="M${-x} ${-y}L${x} ${y}M${x} ${-y}L${-x} ${y}" stroke="${SOOT}" stroke-width="${2.6 * k}" opacity=".4"/>`
+          + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => `<circle cx="${i * x * 0.88}" cy="${j * y * 0.84}" r="${x * 0.035}" fill="${SOOT}" opacity=".8"/>`).join('');
+        if (c === p.valve) b += `<g transform="scale(${(y / 90).toFixed(3)})"><g data-p="wheel"><circle r="52" fill="none" stroke="#3a0f1c" stroke-width="20"/><circle cx="-2" cy="-3" r="52" fill="none" stroke="#ffb090" stroke-width="12"/><circle r="52" fill="none" stroke="#e8503c" stroke-width="12"/>${[0, 60, 120].map((a) => `<path d="M-50 0H50" stroke="#e8503c" stroke-width="9" transform="rotate(${a})"/>`).join('')}<circle r="14" fill="#ffb090"/></g></g>`;
       }
       b += poly([[-w, t], [-x, y], [x, y], [w, t]], steel(k * 0.62)) + poly([[-w, -t], [-x, -y], [x, -y], [w, -t]], steel(k * 0.4));
       b += `<path d="M${-w * 0.34} ${t}L${-x * 0.34} ${y}M${w * 0.34} ${t}L${x * 0.34} ${y}" stroke="${steel(k * 0.8)}" stroke-width="${3 * k}" opacity=".5"/>`;
       [[-1, L], [1, R]].forEach(([i, dir]) => {
-        if (!m.open[c][dir]) b += poly([[i * w, -t], [i * x, -y], [i * x, y], [i * w, t]], steel(k * 0.55));
+        if (!m.open[c][dir]) {
+          const u = w * 0.4 + x * 0.6, v = t * 0.4 + y * 0.6;
+          b += poly([[i * w, -t], [i * x, -y], [i * x, y], [i * w, t]], steel(k * 0.68)) + `<path d="M${i * u} ${-v}V${v}" stroke="${SOOT}" stroke-width="${3 * k}" opacity=".45"/>` + dots([-0.8, 0, 0.8].flatMap((q) => [[i * (u + 7 * k), q * v], [i * (u - 6 * k), q * v]]), 2.2 * k, SOOT);
+        }
         else {
-          b += `<rect x="${i < 0 ? -w : x}" y="${-y}" width="${w - x}" height="${2 * y}" fill="#030507"/><rect x="${i < 0 ? -w : x}" y="${-y}" width="${w - x}" height="${2 * y}" fill="${steel(k * 0.16)}"/>`
+          b += `<rect x="${i < 0 ? -w : x}" y="${-y}" width="${w - x}" height="${2 * y}" fill="#0a0512"/><rect x="${i < 0 ? -w : x}" y="${-y}" width="${w - x}" height="${2 * y}" fill="${steel(k * 0.16)}"/>`
             + poly([[i * w, t], [i * x, y], [i * w, y]], steel(k * 0.34)) + poly([[i * w, -t], [i * x, -y], [i * w, -y]], steel(k * 0.2))
-            + `<path d="M${i * x} ${-y}V${y}" stroke="${steel(k * 0.95)}" stroke-width="${5 * k}"/>`;
+            + `<path d="M${i * x} ${y}H${i * w}" stroke="${steel(k * 0.7)}" stroke-width="${2.4 * k}"/>`;
         }
       });
-      b += `<rect x="${-x}" y="${-y}" width="${2 * x}" height="${2 * y}" fill="none" stroke="#04070a" stroke-width="${6 * k}" opacity=".75"/>`;
+      b += `<rect x="${-x}" y="${-y}" width="${2 * x}" height="${2 * y}" fill="none" stroke="${SOOT}" stroke-width="${6 * k}" opacity=".8"/><path d="M${-x} ${-y - 2 * k}H${x}" stroke="${steel(k)}" stroke-width="${2.4 * k}" opacity=".8"/>`;
+      // a way out of this one shows by its lit edge
+      [[-1, L], [1, R]].forEach(([i, dir]) => { if (m.open[c][dir]) b += `<path d="M${i * x} ${-y}V${y}" stroke="${FLARE}" stroke-width="${6 * k}" opacity="${0.35 + 0.6 * k}"/>`; });
       // where it lies up, the ducts are scored: fours, evenly spaced
-      if (m.far[p.lair][c] <= 2 && c !== p.valve) b += [0, 1, 2, 3].map((i) => `<path d="M${-w * 0.62 + i * w * 0.07} ${t * 0.96}L${-x * 0.3 + i * x * 0.07} ${y * 1.02}" stroke="#c4d6e0" stroke-width="${2.2 * k}" opacity="${0.7 * k}"/>`).join('');
+      if (m.far[p.lair][c] <= 2 && c !== p.valve) b += [0, 1, 2, 3].map((i) => `<path d="M${-w * 0.62 + i * w * 0.07} ${t * 0.96}L${-x * 0.3 + i * x * 0.07} ${y * 1.02}" stroke="#fff0d8" stroke-width="${2.6 * k}" opacity="${0.8 * k}"/>`).join('');
       // a knocker, on the roof of the duct
       const kn = p.knockers.findIndex((q) => q.at === c), mw = (w + x) / 2, mt = (t + y) / 2;
-      if (kn >= 0 && d) b += `<g transform="translate(0 ${(-mt).toFixed(1)}) scale(${(mw / 180).toFixed(3)})"><rect x="-40" y="0" width="80" height="58" rx="8" fill="#1b242c" stroke="#04070a" stroke-width="5"/>${A.glyph(p.knockers[kn].mark, -19, 9, 38, '#e8b84a')}</g>`;
+      if (kn >= 0 && d) b += `<g transform="translate(0 ${(-mt).toFixed(1)}) scale(${(mw / 180).toFixed(3)})">${slab(rect(-42, 0, 84, 60), -3, -4, FLARE, '#3a1c3c')}${A.glyph(p.knockers[kn].mark, -20, 9, 40, GOLD)}</g>`;
       if (s.t === c && d) b += `<g transform="scale(${(mt / 72).toFixed(3)})">${COMING}</g>`;
       [[-1, L], [1, R]].forEach(([i, dir]) => { if (d < 3 && m.open[c][dir] && s.t === c + STEP[dir]) b += `<g transform="translate(${i * w * (d ? 1 : 0.86)} ${(y * 0.1).toFixed(1)}) scale(${(-i * y / 62).toFixed(3)} ${(y / 62).toFixed(3)})">${CLAWS}</g>`; });
     }
     return b;
   }
 
-  const btn = (x, w, arg, body) => `<g data-do="go:${arg}"><rect x="${x}" y="300" width="${w}" height="88" rx="14" fill="#1b2732" stroke="#4a6880" stroke-width="3"/><rect x="${x + 5}" y="305" width="${w - 10}" height="40" rx="10" fill="#fff" opacity=".05"/>${body}</g>`;
-  const arrow = (x, rot) => `<path d="M0 -20L18 6H7V20H-7V6H-18Z" fill="#cfe4f0" transform="translate(${x} 344) rotate(${rot})"/>`;
-  const turn = (x, i) => `<g transform="translate(${x} 344) scale(${i} 1)"><path d="M17 17V2Q17 -13 2 -13H-7" fill="none" stroke="#cfe4f0" stroke-width="9"/><path d="M-5 -27V1L-23 -13Z" fill="#cfe4f0"/></g>`;
+  const CASE = fade('dc-st', [0, '#f4b49a'], [0.4, '#9c5c6e'], [1, '#462646']), box = `<defs>${CASE}</defs>${slab(rect(7, 8, 408, 388), -5, -6, FLARE, 'url(#dc-st)')}`;
+  const btn = (x, w, arg, body) => `<g data-do="go:${arg}">${slab(rect(x, 306, w, 78), -3, -4, '#ffffff', '#c98a7a')}${face(rect(x + 5, 311, w - 10, 68), '#3a1c3c')}${body}</g>`;
+  const arrow = (x, rot) => `<path d="M0 -20L18 6H7V20H-7V6H-18Z" fill="${FLARE}" transform="translate(${x} 345) rotate(${rot})"/>`;
+  const turn = (x, i) => `<g transform="translate(${x} 345) scale(${i} 1)"><path d="M17 17V2Q17 -13 2 -13H-7" fill="none" stroke="${FLARE}" stroke-width="9"/><path d="M-5 -27V1L-23 -13Z" fill="${FLARE}"/></g>`;
 
   /* ---------- the tracker ---------- */
   const CX = (c) => 47 + (c % COLS) * 47 + 23.5, CY = (c) => 24 + ((c / COLS) | 0) * 45 + 22.5;
@@ -143,25 +151,25 @@
     draw(end, v) {
       const p = v.o.puzzle;
       if (end === 'duct-crawler') {
-        return A.svg(W, H, `<rect width="${W}" height="${H}" rx="16" fill="#0d141b"/><clipPath id="dc-lens"><rect x="12" y="12" width="396" height="276" rx="20"/></clipPath>`
-          + `<g clip-path="url(#dc-lens)"><rect x="12" y="12" width="396" height="276" fill="#020406"/><g transform="translate(210 150)"><g data-p="view"></g></g><g data-p="static"></g>`
-          + `<radialGradient id="dc-fall" cx=".5" cy=".55" r=".62"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".74"/></radialGradient><rect x="12" y="12" width="396" height="276" fill="url(#dc-fall)"/></g>`
-          + `<rect x="12" y="12" width="396" height="276" rx="20" fill="none" stroke="#31465c" stroke-width="6"/><circle class="slowblink" cx="36" cy="36" r="6" fill="#d2543f"/>`
-          + `<g data-do="go:w"><rect x="286" y="12" width="122" height="56" opacity="0"/><rect x="298" y="20" width="102" height="34" rx="9" fill="#0a1016" stroke="#4a6880" stroke-width="2.5"/>${A.words(349, 43, 'WIND IN', { size: 17, face: 'label', fill: '#cfe4f0', spacing: 1 })}</g>`
-          + btn(12, 90, 'l', turn(57, 1)) + btn(110, 97, 'f', arrow(158, 0)) + btn(213, 97, 'b', arrow(262, 180)) + btn(318, 90, 'r', turn(363, -1)));
+        return A.svg(W, H, box + face(rect(14, 14, 392, 278), SOOT) + `<clipPath id="dc-lens"><rect x="18" y="18" width="384" height="270" rx="12"/></clipPath>`
+          + `<g clip-path="url(#dc-lens)"><rect x="12" y="12" width="396" height="276" fill="#0a0512"/><g transform="translate(210 150)"><g data-p="view"></g></g><g data-p="static"></g>`
+          + `<radialGradient id="dc-fall" cx=".5" cy=".55" r=".62"><stop offset=".42" stop-color="${SOOT}" stop-opacity="0"/><stop offset="1" stop-color="${SOOT}" stop-opacity=".62"/></radialGradient><rect x="12" y="12" width="396" height="276" fill="url(#dc-fall)"/></g>`
+          + `<path d="M34 96L96 30H150L34 156Z" fill="#fff" opacity=".07"/><circle class="slowblink" cx="40" cy="40" r="6.500" fill="#ff5a44"/>`
+          + `<g data-do="go:w"><rect x="286" y="14" width="122" height="56" opacity="0"/>${slab(rect(298, 26, 98, 32), -2, -3, '#ffffff', '#c98a7a')}${face(rect(301, 29, 92, 26), '#3a1c3c')}${A.words(347, 48, 'WIND IN', { size: 16, face: 'label', fill: FLARE, spacing: 1 })}</g>`
+          + btn(14, 90, 'l', turn(58, 1)) + btn(113, 94, 'f', arrow(160, 0)) + btn(216, 94, 'b', arrow(263, 180)) + btn(319, 88, 'r', turn(362, -1)));
       }
-      let b = `<rect width="${W}" height="${H}" rx="22" fill="#141c24"/><rect x="5" y="5" width="410" height="390" rx="18" fill="none" stroke="#31465c" stroke-width="4"/><rect x="36" y="14" width="348" height="290" rx="14" fill="#04110d" stroke="#24513f" stroke-width="5"/>`;
-      for (let c = 0; c < p.ducts.length * COLS; c++) b += `<path d="M${CX(c) - 4} ${CY(c)}h8M${CX(c)} ${CY(c) - 4}v8" stroke="#3fae7c" stroke-width="1.6" opacity=".55"/>`;
-      b += `<path d="M${CX(p.mouth) - 15} 300L${CX(p.mouth)} 288L${CX(p.mouth) + 15} 300" fill="none" stroke="#5fd08a" stroke-width="3.4"/>`;
-      b += `<clipPath id="dc-scope"><rect x="38" y="16" width="344" height="286" rx="12"/></clipPath><g clip-path="url(#dc-scope)"><circle data-p="ping" r="0" fill="none" stroke="#5fd08a" stroke-width="2.4"/><circle data-p="rung" r="0" fill="none" stroke="#e8b84a" stroke-width="5" opacity="0"/>`;
-      b += `<g style="transform:${at(p.valve)}">${A.glyph('wheel', -17, -17, 34, '#f0806a')}</g>`;
-      p.knockers.forEach((q, i) => { b += `<g style="transform:${at(q.at)}" data-p="mark${i}">${A.glyph(q.mark, -12, -12, 24, '#e8b84a')}</g>`; });
+      let b = box + face(rect(30, 12, 360, 294), SOOT) + `<defs>${glow('dc-gl', '#1f8a5a', 0.6)}</defs>` + face(rect(36, 14, 348, 290), '#04140e') + `<ellipse cx="210" cy="160" rx="190" ry="150" fill="url(#dc-gl)"/>` + inkline(some(35, (i) => `M38 ${20 + i * 8}H382`), '#3fd68c', 1, 'opacity=".07"') + dots([[18, 20], [402, 20], [18, 384], [402, 384]], 4, SOOT);
+      for (let c = 0; c < p.ducts.length * COLS; c++) b += `<path d="M${CX(c) - 4} ${CY(c)}h8M${CX(c)} ${CY(c) - 4}v8" stroke="#5fe0a8" stroke-width="1.8" opacity=".6"/>`;
+      b += `<path d="M${CX(p.mouth) - 15} 300L${CX(p.mouth)} 288L${CX(p.mouth) + 15} 300" fill="none" stroke="#7dffbe" stroke-width="3.6"/>`;
+      b += `<clipPath id="dc-scope"><rect x="38" y="16" width="344" height="286" rx="12"/></clipPath><g clip-path="url(#dc-scope)"><circle data-p="ping" r="0" fill="none" stroke="#7dffbe" stroke-width="2.4"/><circle data-p="rung" r="0" fill="none" stroke="${GOLD}" stroke-width="5" opacity="0"/>`;
+      b += `<g style="transform:${at(p.valve)}">${A.glyph('wheel', -17, -17, 34, '#ff7a5c')}</g>`;
+      p.knockers.forEach((q, i) => { b += `<g style="transform:${at(q.at)}" data-p="mark${i}">${A.glyph(q.mark, -12, -12, 24, GOLD)}</g>`; });
       b += `<g data-p="trail" style="transition:transform .3s"><circle r="13" fill="#e9fff4" opacity=".2"/></g>`
         + `<g data-p="it" style="transition:transform .3s"><g data-p="blob"><circle r="19" fill="#e9fff4" opacity=".24"/><ellipse cx="-3" cy="2" rx="13" ry="10" fill="#e9fff4" opacity=".95"/><ellipse cx="8" cy="-6" rx="8" ry="6" fill="#e9fff4" opacity=".8"/><ellipse cx="6" cy="10" rx="6" ry="5" fill="#e9fff4" opacity=".7"/></g></g>`
-        + `<g data-p="us" style="transition:transform .2s"><g data-p="nose"><path d="M0 -16L12 12L0 5L-12 12Z" fill="#5fd08a" stroke="#04110d" stroke-width="2"/></g></g></g>`;
+        + `<g data-p="us" style="transition:transform .2s"><g data-p="nose"><path d="M0 -16L12 12L0 5L-12 12Z" fill="#7dffbe" stroke="#04140e" stroke-width="2"/></g></g></g>`;
       p.knockers.forEach((q, i) => {
         const x = 36 + i * 120;
-        b += `<g data-do="knock:${i}" data-p="btn${i}"><rect x="${x}" y="318" width="108" height="68" rx="13" fill="#2a2413" stroke="#a8842c" stroke-width="3.5"/>${A.glyph(q.mark, x + 12, 334, 36, '#e8b84a')}<g fill="none" stroke="#e8b84a" stroke-width="4" stroke-linecap="round"><path d="M${x + 60} 342q7 10 0 20M${x + 72} 336q12 16 0 32M${x + 84} 330q17 22 0 44"/></g></g>`;
+        b += `<g data-do="knock:${i}" data-p="btn${i}">${slab(rect(x, 322, 108, 62), -3, -4, '#fff2cc', GOLD)}${face(rect(x, 366, 108, 18), '#8a4a2a', 'opacity=".28"')}${A.glyph(q.mark, x + 12, 335, 36, '#3a1430')}<g fill="none" stroke="#3a1430" stroke-width="4.500" stroke-linecap="round"><path d="M${x + 60} 343q7 10 0 20M${x + 72} 337q12 16 0 32M${x + 84} 331q17 22 0 44"/></g></g>`;
       });
       return A.svg(W, H, b);
     },
@@ -207,7 +215,7 @@
         if (wheel && s.kind === 'open') wheel.setAttribute('transform', `rotate(${(Math.max(0, v.now - s.top) / 3).toFixed(0)})`);
         if (still() || (!bad && root._quiet)) return;
         root._quiet = !bad;
-        let b = ''; for (let i = 0; i < Math.round(bad * 9); i++) { const y = 12 + Math.random() * 270, h = 1 + Math.random() * (bad > 0.7 ? 15 : 6); b += `<rect x="12" y="${y.toFixed(0)}" width="396" height="${h.toFixed(0)}" fill="#cfe4f0" opacity="${(Math.random() * 0.22 * (0.4 + bad)).toFixed(2)}"/>`; }
+        let b = ''; for (let i = 0; i < Math.round(bad * 9); i++) { const y = 12 + Math.random() * 270, h = 1 + Math.random() * (bad > 0.7 ? 15 : 6); b += `<rect x="12" y="${y.toFixed(0)}" width="396" height="${h.toFixed(0)}" fill="#ffe0c8" opacity="${(Math.random() * 0.24 * (0.4 + bad)).toFixed(2)}"/>`; }
         g.innerHTML = b;
       } else {
         const k = (t % 1900) / 1900, ping = root._pg || (root._pg = root.querySelector('[data-p="ping"]')), c = root._c == null ? v.o.puzzle.mouth : root._c;
