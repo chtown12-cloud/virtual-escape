@@ -9,13 +9,12 @@
    for its pupil.
    ============================================================ */
 (function () {
-  const { room, figure, strides, breeze, faces } = ENDING.kit;
+  const { room, figure, strides, breeze, faces, span, soft, mix, mist } = ENDING.kit;
   const { n1, some, seeded, rect, line, face, side, slab, fade, across, glow, dots, inkline, stars, crowns } = ART.paint;
   const { it, curtain, facets, peak, bank, drumTop } = SCENARIOS.find((s) => s.id === 'erebus').kit;
 
   const INK = '#0a1130', MINT = '#a8ffdc', DAWN = '#ffc4a0', LAMP = '#ffc56a', ROUND = 'stroke-linecap="round" stroke-linejoin="round"';
-  const span = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
-  const soft = (k) => (k = Math.max(0, Math.min(1, k)), k * k * (3 - 2 * k)), mix = (a, b, k) => a + (b - a) * k, polar = (a, d) => [Math.cos(a) * d, Math.sin(a) * d];
+  const polar = (a, d) => [Math.cos(a) * d, Math.sin(a) * d];
   /** n points round the middle, `d` out and up to `w` in or out of that. */
   const ring = (n, d, w, r) => line(Array.from({ length: n }, (_, i) => polar(i / n * Math.PI * 2, d + (r() - 0.5) * w))) + 'Z';
 
@@ -43,8 +42,6 @@
     if (skis) b += inkline('M-96 56L-86 114M30 56L4 114M-96 58L4 112', '#151d4c', 9) + inkline('M-99 56L-89 112M27 56L1 112', '#8fa8dc', 2.6) + `<path d="M-204 100Q-198 118 -170 118H56L52 130H-176Q-212 130 -214 102Z" fill="#1d2458"/>` + inkline('M-204 100Q-198 118 -170 118H56', DAWN, 3.4);
     return b + side(TAIL, 0, -5, MINT) + face(TAIL, '#3a478e') + inkline('M318 -96L356 -146', '#ffe2cc', 4, ROUND) + `<circle cx="384" cy="-212" r="6" fill="#ff6a5a"/>`;
   }
-  /** Light, mist or shadow: patches of a colour with no edge to them. */
-  const mist = (id, c, a, ...list) => `<defs>${glow(id, c, a)}</defs>` + list.map(([x, y, rx, ry = rx]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`).join('');
   const spin = ['prop', { sy: [1, 0.9], sx: 1, o: [1, 0.55] }, 0, 70, { loop: 1, alt: 1 }];
 
   /* ---------- 1: the T, and what comes down along it ---------- */
