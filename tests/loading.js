@@ -37,7 +37,8 @@ async function open(browser, url, story, size = { width: 1280, height: 720 }) {
   await p.goto(BASE + url, { waitUntil: 'domcontentloaded' });      // not 'load', which would wait for the story as well
   return { p, ctx, asked, errors, sent };
 }
-const later = (ms) => async (r) => { await new Promise((f) => setTimeout(f, ms)); return r.continue().catch(() => {}); };
+/** A story that is slow: it comes when the test says so, however busy the computer is. */
+const held = () => { let go; const free = new Promise((f) => { go = f; }), story = async (r) => { await free; return r.continue().catch(() => {}); }; return { story, go }; };
 
 /** A game somebody is already hosting, for a phone to join. */
 async function hosted(browser) {
@@ -73,13 +74,13 @@ const checks = {
     }
   },
   async slow(b) {
-    const { p, ctx } = await open(b, '/?s=prospero', later(900));
+    const one = held(), { p, ctx } = await open(b, '/?s=prospero', one.story);
     check('a slow story: its name is up at once, and BEGIN waits', await until(p, () => document.getElementById('title-h1').textContent === 'Derelict: The Prospero' && document.getElementById('start-btn').disabled && !ACTIVE.rooms));
-    check('then it opens', await until(p, () => !document.getElementById('start-btn').disabled && ACTIVE.rooms));
+    one.go(); check('then it opens', await until(p, () => !document.getElementById('start-btn').disabled && ACTIVE.rooms));
     await ctx.close();
-    const b2 = await open(b, '/', later(700));
+    const two = held(), b2 = await open(b, '/', two.story);
     await b2.p.click('.hub-card[data-scenario="midnight"]'); await b2.p.click('#back-btn');
-    await b2.p.waitForTimeout(1000);
+    two.go(); await until(b2.p, () => SCENARIOS.find((s) => s.id === 'midnight').rooms); await b2.p.waitForTimeout(300);
     check('going back before it arrives stays back', await shown(b2.p, 'hub-screen') && !(await shown(b2.p, 'start-screen')));
     await b2.ctx.close();
   },
@@ -94,10 +95,10 @@ const checks = {
   async phone(b) {
     const h = await hosted(b);
     const small = { width: 390, height: 800 };
-    const slow = await open(b, '/?join=' + h.code, later(1200), small);
+    const its = held(), slow = await open(b, '/?join=' + h.code, its.story, small);
     await slow.p.waitForSelector('#join-btn', { state: 'visible' });
     check('a phone can type its name while the story is still arriving', await slow.p.evaluate(() => !ACTIVE.rooms && document.getElementById('join-sub').textContent === 'The Midnight Special' && document.querySelectorAll('#join-emoji button').length === 12));
-    await slow.p.fill('#join-name', 'Mo'); await slow.p.click('#join-btn');
+    await slow.p.fill('#join-name', 'Mo'); await slow.p.click('#join-btn'); its.go();
     check('and goes in once it has', await until(slow.p, () => S.started && document.querySelectorAll('.ph-card').length > 0));
     check('a phone downloads one story, not five', slow.asked.join() === 'midnight', slow.asked.join(', '));
     await slow.ctx.close();
