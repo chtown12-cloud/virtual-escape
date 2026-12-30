@@ -13,7 +13,7 @@
    whichever way it is pointed.
    ============================================================ */
 (function () {
-  const A = ART, W = 420, H = 400, INK = '#22303e', RED = '#b8392a', BLUE = '#2f6fae';
+  const A = ART, { rect, face, side, slab, fade, across, glow, dots, inkline, some, n1 } = A.paint, W = 420, H = 400, INK = '#141d50', RED = '#ff4a34', THEIRS = '#ffc56a';
   const SWEEP = { 'radio-mast': [-60, 104], 'radio-hut': [-104, 60] }, L = 32, R = 388;       // which way each can look, and the length of its dial
   const TRUE = 7.5, OVER = 1700;                       // how sharp the needle is; how long the end of it takes
   const SAYS = ['“Do not land. Go round.” It is your voice, and it is none of you.', 'It breaks off. Then it starts again from somewhere else: “Go round. Go round.”', '“Go round,” you say. Under the words, a floorboard creaks.'];
@@ -31,7 +31,7 @@
   const xOf = (end, a) => { const [lo, hi] = SWEEP[end]; return L + (R - L) * (a - lo) / (hi - lo); };
   const quiet = (fn) => { try { fn(); } catch (e) { /* it can be seen as well */ } };
   const house = (c) => `<path d="M-14 0L0 -13L14 0M-10 -2V12H10V-2" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const pin = (c) => `<path d="M0 0C-3 -10 -10 -13 -10 -22A10 10 0 0 1 10 -22C10 -13 3 -10 0 0Z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cy="-22" r="3.6" fill="#fff"/>`;
+  const pin = (c) => `<path d="M0 0C-3 -10 -10 -13 -10 -22A10 10 0 0 1 10 -22C10 -13 3 -10 0 0Z" fill="${c}" stroke="#fff" stroke-width="2.4"/><circle cy="-22" r="3.8" fill="#fff"/>`;
 
   PAIR.add('erebus/radio', {
     // a: which way the set is pointed; pin: the mark its pin is in, and k the round it was put there
@@ -60,27 +60,27 @@
 
     draw(end, v) {
       const p = v.o.puzzle, here = seat(p, end), mast = end === 'radio-mast';
-      let b = `<rect width="${W}" height="${H}" rx="14" fill="#33424e"/><rect x="3" y="3" width="414" height="394" rx="12" fill="none" stroke="#1a242c" stroke-width="5"/>`;
+      let b = `<defs>${fade('dr-c', [0, '#6a86cc'], [0.5, '#3a4f9c'], [1, '#1f2c66'])}${fade('dr-m', [0, '#4a8cc8'], [1, '#234b94'])}${fade('dr-i', [0, '#eefaff'], [1, '#a9cdea'])}${fade('dr-g', [0, '#fff0c4'], [1, '#ffcf8a'])}${across('dr-k', [0, '#ffe2a0'], [0.5, '#ffb84e'], [1, '#a8602c'])}</defs>` + slab(rect(7, 7, 406, 386), -4, -4, '#cfe8ff', 'url(#dr-c)') + dots([[13, 14], [407, 14], [13, 386], [407, 386]], 2.6, INK);
       // the survey map, under the glass
-      b += `<clipPath id="er-map"><rect x="12" y="12" width="396" height="256" rx="6"/></clipPath><g clip-path="url(#er-map)"><rect x="12" y="12" width="396" height="256" fill="#d3dee8"/>`
-        + [[236, 40, 60, 30], [236, 40, 104, 56], [236, 40, 156, 86], [60, 170, 62, 40], [60, 170, 104, 66], [372, 176, 54, 40], [372, 176, 92, 64]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#b3c5d5" stroke-width="2"/>`).join('')
-        + `<path d="M12 268L12 214Q120 236 210 262T408 236V268Z" fill="#e8eff5"/>`;
-      b += `<g transform="translate(${here[0]} ${here[1]})"><g data-p="line"><path d="M0 0V-560" stroke="${RED}" stroke-width="17" opacity=".13"/><path d="M0 0V-560" stroke="${RED}" stroke-width="3.6"/></g></g></g>`;
+      b += `<clipPath id="dr-map"><rect x="16" y="16" width="388" height="248" rx="5"/></clipPath>` + face(rect(12, 12, 396, 256), INK) + `<g clip-path="url(#dr-map)"><rect x="12" y="12" width="396" height="256" fill="url(#dr-m)"/>`
+        + [[236, 40, 60, 30], [236, 40, 104, 56], [236, 40, 156, 86], [60, 170, 62, 40], [60, 170, 104, 66], [372, 176, 54, 40], [372, 176, 92, 64]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#8fc8ec" stroke-width="2" opacity=".55"/>`).join('')
+        + `<path d="M12 268L12 214Q120 236 210 262T408 236V268Z" fill="url(#dr-i)"/><path d="M12 214Q120 236 210 262T408 236" fill="none" stroke="#fff" stroke-width="3"/>`;
+      b += `<g transform="translate(${here[0]} ${here[1]})"><g data-p="line"><path d="M0 0V-560" stroke="${RED}" stroke-width="19" opacity=".26"/><path d="M0 0V-560" stroke="#fff" stroke-width="6.500"/><path d="M0 0V-560" stroke="${RED}" stroke-width="4.200"/></g></g></g>`;
       p.marks.forEach((m, i) => {
-        b += `<g data-do="pin:${i}" transform="translate(${m.at[0]} ${m.at[1]})"><circle r="22" fill="#000" opacity="0"/><circle r="17" fill="#f3f7fa" stroke="${INK}" stroke-width="1.8" stroke-opacity=".35"/>${m.id === 'hut' ? house(INK) : A.glyph(m.id, -13, -13, 26, INK)}</g>`;
+        b += `<g data-do="pin:${i}" transform="translate(${m.at[0]} ${m.at[1]})"><circle r="22" fill="#000" opacity="0"/><circle cx="-1.500" cy="2.500" r="17.500" fill="${INK}" opacity=".4"/><circle r="17" fill="#f6fbff"/>${m.id === 'hut' ? house(INK) : A.glyph(m.id, -13, -13, 26, INK)}</g>`;
       });
       if (!mast) b += `<g transform="translate(${p.mast[0]} ${p.mast[1]})"><path d="M-9 14L0 -16L9 14M-6 4H6M-4 -5H4" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" opacity=".75"/></g>`;
       // the loop itself, wherever this set is
-      b += `<g transform="translate(${here[0]} ${here[1]})" pointer-events="none"><circle r="${mast ? 15 : 21}" fill="${mast ? '#f3f7fa' : 'none'}" stroke="${RED}" stroke-width="4"/><g data-p="loop"><path d="M0 ${mast ? -7 : -16}V${mast ? -23 : -30}" stroke="${RED}" stroke-width="6" stroke-linecap="round"/></g>${mast ? `<path d="M-6 9L0 -9L6 9M-4 3H4" fill="none" stroke="${INK}" stroke-width="2.6"/>` : ''}</g>`;
-      b += `<g data-p="theirs" pointer-events="none" style="display:none">${pin(BLUE)}</g><g data-p="mine" pointer-events="none" style="display:none">${pin(RED)}</g>`;
-      b += `<rect x="12" y="12" width="396" height="256" rx="6" fill="none" stroke="#1a242c" stroke-width="4"/>`;
+      b += `<g transform="translate(${here[0]} ${here[1]})" pointer-events="none"><circle r="${mast ? 15 : 21}" fill="${mast ? '#f6fbff' : 'none'}" stroke="${INK}" stroke-width="8"/><circle r="${mast ? 15 : 21}" fill="none" stroke="${RED}" stroke-width="4.600"/><g data-p="loop"><path d="M0 ${mast ? -7 : -16}V${mast ? -23 : -30}" stroke="${RED}" stroke-width="6" stroke-linecap="round"/></g>${mast ? `<path d="M-6 9L0 -9L6 9M-4 3H4" fill="none" stroke="${INK}" stroke-width="2.6"/>` : ''}</g>`;
+      b += `<g data-p="theirs" pointer-events="none" style="display:none">${pin(THEIRS)}</g><g data-p="mine" pointer-events="none" style="display:none">${pin(RED)}</g>`;
+      b += `<path d="M20 60L60 20H104L20 104Z" fill="#fff" opacity=".1" pointer-events="none"/>`;
       // how loud it is
-      b += `<rect x="14" y="276" width="392" height="42" rx="6" fill="#efe6cc" stroke="#1a242c" stroke-width="4"/><rect x="318" y="280" width="84" height="8" fill="${RED}" opacity=".85"/>`
-        + Array.from({ length: 21 }, (_, i) => `<path d="M${32 + i * 17.8} 288V${i % 5 ? 296 : 303}" stroke="${INK}" stroke-width="${i % 5 ? 1.6 : 3}"/>`).join('') + `<g data-p="needle"><path d="M0 279V315" stroke="#1a242c" stroke-width="5"/><path d="M0 279V315" stroke="${RED}" stroke-width="2.6"/></g>`;
+      b += face(rect(12, 274, 396, 46), INK) + face(rect(16, 278, 388, 38), 'url(#dr-g)') + face(rect(318, 280, 84, 9), '#e8452f')
+        + Array.from({ length: 21 }, (_, i) => `<path d="M${n1(32 + i * 17.8)} 288V${i % 5 ? 296 : 304}" stroke="${INK}" stroke-width="${i % 5 ? 1.8 : 3.4}"/>`).join('') + `<g data-p="needle"><path d="M2 281V317" stroke="#7a4a2c" stroke-width="4" opacity=".4"/><path d="M0 279V316" stroke="${INK}" stroke-width="6"/><path d="M0 279V316" stroke="${RED}" stroke-width="3"/></g>`;
       // and the dial that turns it
-      b += `<g data-drag="loop"><rect x="8" y="322" width="404" height="72" fill="#000" opacity="0"/><rect x="18" y="350" width="384" height="16" rx="8" fill="#141c22" stroke="#4b5f6e" stroke-width="3"/>`
-        + Array.from({ length: 17 }, (_, i) => `<path d="M${L + i * (R - L) / 16} ${i % 4 ? 338 : 332}V344" stroke="#9fb4c4" stroke-width="2.4"/>`).join('')
-        + `<g data-p="knob"><rect x="-23" y="328" width="46" height="60" rx="10" fill="#c9a24a" stroke="#1a242c" stroke-width="4"/><path d="M-9 338V378M0 338V378M9 338V378" stroke="#7d6126" stroke-width="4" stroke-linecap="round"/></g></g>`;
+      b += `<g data-drag="loop"><rect x="8" y="322" width="404" height="72" fill="#000" opacity="0"/><rect x="18" y="350" width="384" height="16" rx="8" fill="${INK}"/><path d="M26 365H394" stroke="#8fb0ec" stroke-width="2" stroke-linecap="round" opacity=".7"/>`
+        + Array.from({ length: 17 }, (_, i) => `<path d="M${n1(L + i * (R - L) / 16)} ${i % 4 ? 339 : 332}V345" stroke="#dfe9ff" stroke-width="${i % 4 ? 2 : 3}"/>`).join('')
+        + `<g data-p="knob"><path d="M-20 390H26L18 396H-26Z" fill="${INK}" opacity=".5"/>${slab(rect(-21, 330, 42, 58), -4, -4, '#fff0c8', 'url(#dr-k)')}<path d="M-10 340V379M0 340V379M10 340V379" stroke="#7a3f24" stroke-width="4.400" stroke-linecap="round"/><path d="M-8 340V379M2 340V379M12 340V379" stroke="#ffe9b8" stroke-width="1.400" stroke-linecap="round"/></g></g>`;
       return A.svg(W, H, b);
     },
 

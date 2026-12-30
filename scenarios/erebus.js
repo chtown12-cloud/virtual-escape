@@ -38,10 +38,10 @@ const flag = (x, y, h, c = '#d8452f', pole = '#2a2350') => inkline(`M${x} ${y}V$
 const it = (x, y, h, o = {}) => {
   const { rim = FROST, flip = 1, c = IT, face: f = '#e6f1f6', arms = 1, ice = '#a8dcf6', lean = 0, look = 0 } = o, k = (h / 400).toFixed(4);
   return `<g transform="translate(${x} ${y})${lean ? ` rotate(${lean})` : ''} scale(${flip < 0 ? '-' : ''}${k} ${k})"><path d="M-50 0Q-62 -110 -57 -214Q-55 -286 -35 -318Q-44 -396 0 -400Q44 -396 35 -318Q55 -286 57 -214Q62 -110 50 0Q34 8 18 2L7 -74H-7L-18 2Q-34 8 -50 0Z" fill="${c}"/>`
-    + (arms ? `<path d="M-46 -278Q-82 -214 -72 -112M46 -278Q82 -214 72 -112" fill="none" stroke="${c}" stroke-width="25" stroke-linecap="round"/><path d="M-80 -116L-88 -52M-74 -110L-76 -34M-67 -110L-65 -36M-61 -116L-54 -58M80 -116L88 -52M74 -110L76 -34M67 -110L65 -36M61 -116L54 -58" fill="none" stroke="${c}" stroke-width="5.500" stroke-linecap="round"/>` : '')
-    + (ice ? (arms ? icicles([[-83, 30], [-76, 48], [-68, 24], [70, 40], [78, 54], [84, 26]], -196, ice, 3.6) : '') + icicles([[-30, 22], [-22, 34], [24, 28], [31, 18]], -318, ice, 3) : '')
+    + (arms === 2 ? `<path d="M-42 -272Q-112 -318 -96 -432M42 -272Q112 -318 96 -432" fill="none" stroke="${c}" stroke-width="24" stroke-linecap="round"/><path d="M-103 -430L-116 -486M-98 -436L-101 -504M-92 -436L-86 -502M-86 -430L-72 -480M103 -430L116 -486M98 -436L101 -504M92 -436L86 -502M86 -430L72 -480" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>` : arms ? `<path d="M-46 -278Q-82 -214 -72 -112M46 -278Q82 -214 72 -112" fill="none" stroke="${c}" stroke-width="25" stroke-linecap="round"/><path d="M-80 -116L-88 -52M-74 -110L-76 -34M-67 -110L-65 -36M-61 -116L-54 -58M80 -116L88 -52M74 -110L76 -34M67 -110L65 -36M61 -116L54 -58" fill="none" stroke="${c}" stroke-width="5.500" stroke-linecap="round"/>` : '')
+    + (ice ? (arms === 1 ? icicles([[-83, 30], [-76, 48], [-68, 24], [70, 40], [78, 54], [84, 26]], -196, ice, 3.6) : '') + icicles([[-30, 22], [-22, 34], [24, 28], [31, 18]], -318, ice, 3) : '')
     + `<path d="M-23 -352Q-23 -384 0 -384T23 -352Q22 -326 0 -321Q-22 -326 -23 -352Z" fill="${f}"/><path d="M-23 -352Q-23 -384 0 -384T23 -352Q14 -370 0 -371T-23 -352Z" fill="${c}" opacity=".28"/><g fill="${c}"><circle cx="${-8.5 + look}" cy="-353" r="3.700"/><circle cx="${8.5 + look}" cy="-353" r="3.700"/></g><path d="M9 -380L4 -368L10 -360M-14 -336L-8 -330L-9 -323" fill="none" stroke="#8fb6cc" stroke-width="1.700"/>`
-    + (rim ? `<path d="M14 -397Q43 -384 35 -318Q55 -286 57 -214Q62 -110 50 -2" fill="none" stroke="${rim}" stroke-width="4"/>` + (arms ? `<path d="M56 -272Q92 -208 84 -118" fill="none" stroke="${rim}" stroke-width="3"/>` : '') : '') + '</g>';
+    + (rim ? `<path d="M14 -397Q43 -384 35 -318Q55 -286 57 -214Q62 -110 50 -2" fill="none" stroke="${rim}" stroke-width="4"/>` + (arms === 1 ? `<path d="M56 -272Q92 -208 84 -118" fill="none" stroke="${rim}" stroke-width="3"/>` : '') : '') + '</g>';
 };
 /** The lights in the south: a curtain of narrow strips that run into one another, from x0 to x1, with its hem about y. */
 const curtain = (x0, x1, y, step, tall, id, sway = 44, a = 1) => some(Math.floor((x1 - x0) / step), (i) => { const k = i * step / 1300, x = x0 + i * step, w = Math.sin(k * 6) * sway + Math.sin(k * 13 + 1) * sway * 0.32, h = tall * (0.7 + 0.3 * Math.sin(k * 8 + 2) + 0.1 * Math.sin(k * 29)), e = Math.min(1, k * 4, (x1 - x) / 240); return `<path d="M${n1(x)} ${n1(y + w - h)}h${step * 3}V${n1(y + w)}h-${step * 3}Z" fill="url(#${id})" opacity="${Math.max(0, a * e * (0.42 + 0.17 * Math.sin(k * 17) + 0.08 * Math.sin(k * 71))).toFixed(2)}"/>`; });
@@ -265,62 +265,75 @@ SCENES.corelab = () => {
 };
 
 /* ---------- Room 4: The Radio Tower ---------- */
-SCENES.radiotower=()=>`
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-<defs>
- <linearGradient id="eT" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#04070f"/><stop offset=".7" stop-color="#0e1c30"/><stop offset="1" stop-color="#1c2e44"/></linearGradient>
- <linearGradient id="eSnow2" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#8aa4ba"/><stop offset="1" stop-color="#5c7488"/></linearGradient>
-</defs>
-<rect width="1600" height="640" fill="url(#eT)"/>
-<g class="aurora">
-  <path d="M150 80 q260 -50 480 20 q260 70 500 -20 q160 -50 320 0 l0 100 q-170 -50 -330 -10 q-240 80 -500 15 q-220 -60 -470 -5z" fill="#3fd68c" opacity=".2"/>
-</g>
-${Array.from({length:30},(_,i)=>`<circle class="tw" cx="${(i*59+14)%1600}" cy="${(i*19)%180+8}" r="${.6+(i%3)*.6}" fill="#dfe8ff" style="animation-delay:${(i*.5)%4}s"/>`).join('')}
-<path d="M0 580 q400 -30 800 -8 t800 -10 v340 h-1600z" fill="url(#eSnow2)"/>
-<!-- ground blizzard streaking the runway -->
-<line class="gust" x1="0" y1="700" x2="320" y2="692" stroke="#dce8f2" stroke-width="3" opacity=".4" stroke-linecap="round"/>
-<line class="gust g2" x1="0" y1="800" x2="280" y2="794" stroke="#dce8f2" stroke-width="3" opacity=".35" stroke-linecap="round"/>
-<!-- the mast -->
-<g>
-  <path d="M760 580 L800 60 L840 580z" fill="none" stroke="#2a3a48" stroke-width="9"/>
-  ${[0,1,2,3,4].map(i=>`<line x1="${768+i*3}" y1="${500-i*90}" x2="${832-i*3}" y2="${500-i*90}" stroke="#2a3a48" stroke-width="5"/>`).join('')}
-  <line x1="800" y1="60" x2="500" y2="580" stroke="#22303e" stroke-width="3"/>
-  <line x1="800" y1="60" x2="1100" y2="580" stroke="#22303e" stroke-width="3"/>
-  <circle class="slowblink" cx="800" cy="52" r="9" fill="#c94a3d"/>
-</g>
-<!-- the plane's lights, far off -->
-<g class="shiplights">
-  <circle class="slowblink" cx="1420" cy="240" r="4" fill="#ffd98c"/>
-  <circle class="slowblink" cx="1444" cy="246" r="3" fill="#8cd9c0" style="animation-delay:.8s"/>
-</g>
-<!-- the radio hut -->
-<g>
-  <rect x="1150" y="430" width="380" height="210" fill="#2a3a48" stroke="#1a242c" stroke-width="6"/>
-  <path d="M1130 436L1340 360L1550 436Z" fill="#dce8f2" stroke="#8aa4ba" stroke-width="4"/>
-  <rect x="1340" y="470" width="70" height="56" rx="4" fill="#3a3020" stroke="#1a242c" stroke-width="5"/>
-  <rect class="flick" x="1346" y="476" width="58" height="44" fill="#ffd98c" opacity=".25"/>
-  <rect x="1432" y="496" width="70" height="144" rx="4" fill="#1e2a36" stroke="#1a242c" stroke-width="5"/>
-  <circle cx="1490" cy="572" r="5" fill="#8aa4ba"/>
-  <path d="M1150 640H1530" stroke="#dce8f2" stroke-width="10"/>
-  <path d="M1236 398V368" stroke="#1a242c" stroke-width="7"/><circle cx="1236" cy="348" r="19" fill="none" stroke="#1a242c" stroke-width="8"/><circle cx="1236" cy="348" r="19" fill="none" stroke="#5c7488" stroke-width="3.5"/>
-</g>
-<!--SPRITES-->
-<g class="atmo">
-<!-- something in here is still running -->
-<circle id="rl-radiotower" cx="230" cy="210" r="6" fill="#ff9b6a" opacity=".12"/>
-<circle cx="230" cy="210" r="20" fill="#ff9b6a" opacity=".05"/>
-<!-- and something here answers back when the room gives way -->
-<ellipse id="rx-radiotower" class="surge" cx="580" cy="430" rx="96" ry="70" fill="#7fe0ff" opacity="0"/>
-<g class="aurora" style="animation-delay:4s;animation-duration:30s" opacity=".55">
-  <path d="M-60 140 q400 -80 800 -10 q400 70 920 -26 l0 90 q-520 100 -920 26 q-400 -74 -800 6z" fill="#5fd8b0" opacity=".12"/>
-  <path d="M-60 200 q440 -60 860 10 q420 70 860 -18 l0 58 q-440 92 -860 18 q-420 -70 -860 -2z" fill="#8f7fe8" opacity=".08"/>
-</g>
-<circle class="tw" cx="60" cy="30" r="1.6" fill="#e8f0ff" style="animation-delay:0.0s"/><circle class="tw" cx="251" cy="77" r="1.6" fill="#e8f0ff" style="animation-delay:0.55s"/><circle class="tw" cx="442" cy="124" r="1.6" fill="#e8f0ff" style="animation-delay:1.1s"/><circle class="tw" cx="633" cy="171" r="1.6" fill="#e8f0ff" style="animation-delay:1.6500000000000001s"/><circle class="tw" cx="824" cy="218" r="1.6" fill="#e8f0ff" style="animation-delay:2.2s"/><circle class="tw" cx="1015" cy="35" r="1.6" fill="#e8f0ff" style="animation-delay:2.75s"/><circle class="tw" cx="1206" cy="82" r="1.6" fill="#e8f0ff" style="animation-delay:3.3000000000000003s"/><circle class="tw" cx="1397" cy="129" r="1.6" fill="#e8f0ff" style="animation-delay:3.8500000000000005s"/><circle class="tw" cx="108" cy="176" r="1.6" fill="#e8f0ff" style="animation-delay:4.4s"/><circle class="tw" cx="299" cy="223" r="1.6" fill="#e8f0ff" style="animation-delay:4.95s"/><circle class="tw" cx="490" cy="40" r="1.6" fill="#e8f0ff" style="animation-delay:0.5s"/><circle class="tw" cx="681" cy="87" r="1.6" fill="#e8f0ff" style="animation-delay:1.0500000000000007s"/><circle class="tw" cx="872" cy="134" r="1.6" fill="#e8f0ff" style="animation-delay:1.6000000000000005s"/><circle class="tw" cx="1063" cy="181" r="1.6" fill="#e8f0ff" style="animation-delay:2.1500000000000004s"/><circle class="tw" cx="1254" cy="228" r="1.6" fill="#e8f0ff" style="animation-delay:2.700000000000001s"/><circle class="tw" cx="1445" cy="45" r="1.6" fill="#e8f0ff" style="animation-delay:3.25s"/><circle class="tw" cx="156" cy="92" r="1.6" fill="#e8f0ff" style="animation-delay:3.8000000000000007s"/><circle class="tw" cx="347" cy="139" r="1.6" fill="#e8f0ff" style="animation-delay:4.350000000000001s"/>
-<ellipse class="spindrift" cx="1560" cy="800" rx="34" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:0.0s;animation-duration:5s"/><ellipse class="spindrift" cx="1560" cy="824" rx="54" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:1.1s;animation-duration:6s"/><ellipse class="spindrift" cx="1560" cy="848" rx="74" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:2.2s;animation-duration:7s"/><ellipse class="spindrift" cx="1560" cy="872" rx="34" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:3.3000000000000003s;animation-duration:5s"/><ellipse class="spindrift" cx="1560" cy="800" rx="54" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:4.4s;animation-duration:6s"/><ellipse class="spindrift" cx="1560" cy="824" rx="74" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:5.5s;animation-duration:7s"/><ellipse class="spindrift" cx="1560" cy="848" rx="34" ry="2.4" fill="#eaf6ff" opacity=".28" style="animation-delay:6.6000000000000005s;animation-duration:5s"/>
-<circle class="slowblink" cx="1360" cy="150" r="4" fill="#ff9b6a" opacity=".8" style="animation-delay:1.5s"/></g>
-</svg>`;
+SCENES.radiotower = () => {
+  const POST = '#0d1640', DAWN = '#ffb8a0', MINT = '#8ff4cc', INK = '#0a1130', W0 = 1600;
+  // everything here is lit twice: by the lights overhead, and by a dawn that is still under the ice, there between the tower and the hut
+  const flip = (x, w, s) => `<g transform="translate(${2 * x + w} 0) scale(-1 1)">${s}</g>`;
+  let b = `<defs>${fade('et-s', [0, '#050b2a'], [0.34, '#0c2456'], [0.6, '#17537a'], [0.8, '#4a86a0'], [0.91, '#d08fa8'], [0.97, '#ffb493'], [1, '#ffdcae'])}${fade('et-n', [0, '#ffd2ba'], [0.05, '#d3b9d0'], [0.16, '#7fb4cf'], [0.42, '#3f7fb4'], [0.74, '#20498a'], [1, '#11235c'])}${fade('et-a', [0, '#7a5cf0', 0], [0.28, '#3f9fd8', 0.26], [0.58, '#38e09c', 0.6], [0.83, '#b4ffdc', 0.86], [0.93, '#45d89c', 0.4], [1, '#2fae90', 0])}${fade('et-v', [0, '#c070ff', 0], [0.5, '#8a6af0', 0.4], [0.86, '#5fe0c0', 0.5], [1, '#2fae90', 0])}${glow('et-g', '#7affc0', 0.55)}${glow('et-d', '#ffc49a', 0.95)}${glow('et-l', LAMP, 0.95)}${fade('et-w', [0, '#c8463c'], [0.5, '#8e2c42'], [1, '#451a44'])}${fade('et-t', [0, '#2f8f8a'], [1, '#143a5e'])}${fade('et-1', [0, '#7fc0d8'], [1, '#5a9cc6', 0])}${fade('et-2', [0, '#74aede'], [1, '#3f7fb4', 0])}${fade('et-3', [0, '#4f8fc8'], [1, '#2a5a9c', 0])}</defs>`;
+  b += face(rect(-10, -10, 1620, 590), 'url(#et-s)') + stars(150, 0, 0, 1600, 430, 9) + curtain(-40, 1660, 214, 9, 230, 'et-v', 46, 0.8) + curtain(-60, 1660, 356, 6.500, 330, 'et-a', 62, 0.96);
+  b += `<ellipse cx="560" cy="300" rx="760" ry="230" fill="url(#et-g)"/><ellipse cx="1016" cy="566" rx="520" ry="210" fill="url(#et-d)"/>`;
+  // the mountains, with the dawn on the near side of them
+  b += [[-60, 330, 86, 4], [190, 260, 112, 7], [420, 300, 78, 2], [640, 220, 58, 9]].map(([x, w, h, s]) => flip(x, w, peak(x, 566, w, h, '#e09cae', '#2d5f8e', s))).join('') + [[60, 220, 54, 5], [330, 210, 46, 3], [560, 200, 40, 6]].map(([x, w, h, s]) => flip(x, w, peak(x, 568, w, h, '#ffc0a6', '#24497e', s))).join('') + [[1090, 260, 60, 3], [1290, 330, 96, 8]].map(([x, w, h, s]) => peak(x, 566, w, h, '#ffb8a4', '#5a6ba6', s)).join('');
+  // the snow
+  b += `<path d="M-10 566Q240 552 520 562T1010 558T1610 566V910H-10Z" fill="url(#et-n)"/><ellipse cx="1016" cy="572" rx="460" ry="46" fill="url(#et-d)"/><ellipse cx="420" cy="690" rx="700" ry="120" fill="url(#et-g)" opacity=".5"/>`;
+  b += flip(-80, 640, bank(-80, 180, 560, 676, 40, 'url(#et-1)', '#d6fff0')) + flip(240, 700, bank(240, 560, 940, 668, 26, 'url(#et-1)', '#ffd9cc', 3)) + bank(820, 1180, 1700, 706, 44, 'url(#et-2)', '#ffd2c2') + flip(-160, 760, bank(-160, 160, 600, 772, 36, 'url(#et-3)', '#a8f4de'));
+  b += inkline('M430 610q44 -7 88 -1M930 606q40 -7 76 0M560 700q54 -9 104 -1M60 742q60 -9 118 -1M1040 742q48 -8 96 0M720 672q30 -6 60 0', '#e6fff6', 4, 'stroke-linecap="round" opacity=".6"') + inkline('M436 617q44 -7 88 -1M936 613q40 -7 76 0M568 709q54 -9 104 -1M70 751q60 -9 118 -1M1048 751q48 -8 96 0M726 679q30 -6 60 0', '#173a78', 4, 'stroke-linecap="round" opacity=".4"');
+
+  // the tower: four legs that lean on one another, and what hangs on them
+  const HW = (y) => 13 + 74 * Math.pow(Math.max(0, (y - 150) / 456), 1.35), T = [606, 530, 460, 396, 338, 286, 238, 194, 150], leg = (k, y) => n1(800 + k * HW(y)), cable = (d, w = 3) => inkline(d, INK, w) + inkline(d, '#6fd8c4', 1, 'transform="translate(-1 -1)" opacity=".7"');
+  b += face([[716, 604], [884, 604], [650, 640], [420, 640]], '#173a78', 'opacity=".36"');
+  b += cable('M794 112L486 592M794 300L560 596M806 112L1118 596M806 300L1040 600') + cable('M806 214Q1010 430 1204 392', 4);
+  b += [[486, 592], [560, 596], [1040, 600], [1118, 596]].map(([x, y]) => slab(rect(x - 11, y - 6, 22, 14), x < 800 ? 4 : -4, -3, '#ffd9c8', '#2a4a86')).join('');
+  b += inkline(T.slice(1).map((y, i) => `M${n1(800 - HW(T[i]) * 0.5)} ${T[i] - 8}V${y - 8}M${n1(800 + HW(T[i]) * 0.5)} ${T[i] - 8}V${y - 8}`).join(''), '#1f3f7c', 4) + inkline(T.slice(1).map((y, i) => `M${leg(-1, T[i])} ${T[i]}L${leg(1, y)} ${y}M${leg(1, T[i])} ${T[i]}L${leg(-1, y)} ${y}`).join(''), POST, 5) + inkline(T.slice(1).map((y, i) => `M${n1(+leg(-1, T[i]) + 2)} ${T[i] - 2}L${n1(+leg(1, y) - 2)} ${y - 2}`).join(''), '#4fc0a8', 1.4, 'opacity=".6"');
+  b += T.slice(0, -1).map((y, i) => face(rect(+leg(-1, y) - 3, y - (i ? 4 : 8), HW(y) * 2 + 6, i ? 8 : 12), POST) + face(rect(+leg(-1, y) - 3, y - (i ? 5 : 9), HW(y) * 2 + 6, 2), '#5fd0b4', 'opacity=".8"')).join('');
+  b += face([...T.map((y) => [800 - HW(y) - 6, y]), ...T.slice().reverse().map((y) => [800 - HW(y) + 5, y])], POST) + face([...T.map((y) => [800 + HW(y) - 5, y]), ...T.slice().reverse().map((y) => [800 + HW(y) + 6, y])], POST) + inkline('M' + T.map((y) => `${n1(800 + HW(y) + 5)} ${y}`).join('L'), DAWN, 3) + inkline('M' + T.map((y) => `${n1(800 - HW(y) - 5)} ${y}`).join('L'), MINT, 2.2, 'opacity=".85"');
+  b += face(rect(795, 46, 10, 106), POST) + inkline('M804.500 48V150', DAWN, 2) + inkline('M770 92H830M776 118H824M772 84V100M786 84V100M814 84V100M828 84V100M778 111V125M822 111V125', POST, 4) + slab(rect(752, 186, 96, 10), 0, -4, MINT, POST) + inkline('M754 186V160H846V186M786 160V186M814 160V186', POST, 4) + inkline('M754 159H846', MINT, 1.8);
+  // two dishes, a ladder
+  b += `<ellipse cx="752" cy="262" rx="17" ry="32" fill="${POST}"/><ellipse cx="746" cy="262" rx="15" ry="30" fill="#cfe8ff"/><path d="M746 232a15 30 0 0 1 0 60Q756 262 746 232Z" fill="#6f8fd0"/><path d="M746 262H728" stroke="${POST}" stroke-width="4"/><ellipse cx="856" cy="318" rx="20" ry="36" fill="${POST}"/><ellipse cx="863" cy="318" rx="18" ry="34" fill="#ffd9c8"/><path d="M863 284a18 34 0 0 0 0 68Q851 318 863 284Z" fill="#a876a8"/><path d="M863 318H884" stroke="${POST}" stroke-width="4"/>`;
+  b += inkline('M790 604V196M810 604V196', '#0a1130', 3.4) + inkline(some(28, (i) => `M790 ${598 - i * 14.4}h20`), '#0a1130', 2.6) + `<circle cx="800" cy="42" r="10" fill="${POST}"/><circle cx="800" cy="40" r="7" fill="#ff6a5a"/><circle cx="800" cy="386" r="8" fill="${POST}"/><circle cx="800" cy="385" r="5" fill="#ff6a5a"/>`;
+
+  // the hut, red as anything out here has to be, and half of it already under the snow
+  b += face([[1140, 646], [1560, 646], [1620, 690], [1180, 690]], '#173a78', 'opacity=".5"') + slab(rect(1160, 424, 388, 224), -26, -8, '#ff9a7a', 'url(#et-w)') + inkline(some(8, (i) => `M1160 ${450 + i * 26}H1548`), '#4a1838', 3, 'opacity=".55"') + inkline(some(8, (i) => `M1160 ${453 + i * 26}H1548`), '#ff8a6a', 1.6, 'opacity=".35"');
+  b += face([[1160, 424], [1548, 424], [1548, 438], [1160, 438]], '#2a1236', 'opacity=".6"') + slab(rect(1128, 404, 446, 20), 0, 0, DAWN, '#3a1a3c');
+  // its stove pipe, and on the roof the twin of the loop that stands at the foot of the tower
+  b += slab(rect(1478, 330, 22, 78), -4, 0, DAWN, '#33457e') + slab(rect(1472, 324, 34, 11), -3, -3, '#ffd8bc', '#26326a') + `<path d="M1236 396V372" stroke="${INK}" stroke-width="9"/><circle cx="1236" cy="342" r="28" fill="none" stroke="${INK}" stroke-width="11"/><circle cx="1236" cy="342" r="28" fill="none" stroke="#f0a070" stroke-width="5"/><path d="M1211 330a28 28 0 0 1 20 -16" fill="none" stroke="#fff0dc" stroke-width="4" stroke-linecap="round"/>` + slab(rect(1222, 372, 28, 10), 0, -3, '#ffd8bc', INK);
+  b += cap(1130, 1572, 406, 27, 12, '#eafff8', '#6fa8d0') + cap(1470, 1508, 324, 9, 4, '#eafff8', '#6fa8d0') + icicles([[1146, 22], [1162, 40], [1176, 18], [1328, 26], [1344, 46], [1360, 20], [1418, 30], [1520, 24], [1536, 44], [1552, 20]], 416, '#dcfff4', 4.6);
+  // a window with somebody's lamp behind it
+  b += `<circle class="warm" cx="1376" cy="508" r="190" fill="url(#et-l)"/>` + slab(rect(1330, 462, 92, 92), -4, -4, '#ffd9a8', '#2a1236') + face(rect(1339, 471, 74, 74), '#ffd98a') + face([[1339, 545], [1339, 520], [1362, 520], [1362, 508], [1386, 508], [1386, 528], [1413, 528], [1413, 545]], '#c9743a') + `<path d="M1376 471V545M1339 506H1413" stroke="#2a1236" stroke-width="6"/>` + cap(1328, 1424, 556, 9, 6, '#fff4e2', '#b06a7a');
+  // the door
+  b += slab(rect(1440, 466, 92, 180), -4, -4, '#ffd9a8', '#2a1236') + face(rect(1450, 476, 72, 170), 'url(#et-t)') + inkline('M1452 646V478H1520', '#8ff4cc', 2.6, 'opacity=".8"') + `<circle cx="1486" cy="524" r="17" fill="#0a1130"/><circle cx="1486" cy="524" r="12" fill="#ffc56a"/><path d="M1456 592H1516M1456 614H1516" stroke="#0a1130" stroke-width="4" opacity=".5"/><circle cx="1511" cy="570" r="6" fill="#ffc56a"/>`;
+  b += `<ellipse cx="1376" cy="672" rx="190" ry="32" fill="url(#et-l)" opacity=".7"/>` + `<path d="M1084 664Q1130 620 1190 632T1300 640T1420 640T1540 628T1640 610V694H1070Q1074 676 1084 664Z" fill="#6faed4"/><path d="M1084 664Q1130 620 1190 632T1300 640T1420 640T1540 628" fill="none" stroke="#ffe2d0" stroke-width="4" stroke-linecap="round"/>`;
+  // a sledge nobody has unpacked
+  b += inkline('M1030 676Q1016 676 1018 662M1030 676H1120', '#0a1130', 5, ROUND) + slab(rect(1040, 646, 66, 22), -4, -4, '#ffd2ae', '#4a3a80') + slab(rect(1048, 626, 44, 18), -4, -4, '#ffc9a0', '#c8463c') + inkline('M1062 622V668M1084 622V668', '#ffe2b8', 3);
+
+  // nearest of all: where one of the wires comes down, and a flag that has given up
+  const front = `<path d="M790 112L92 846" stroke="#070c24" stroke-width="4.600"/><path d="M788 111L90 844" stroke="#7fe8c8" stroke-width="1.300" opacity=".7"/><path d="M118 818L88 850" stroke="#070c24" stroke-width="17" stroke-linecap="round"/><path d="M128 800a13 13 0 1 0 1 1M98 832a13 13 0 1 0 1 1" fill="none" stroke="#070c24" stroke-width="7"/><path d="M113 812L84 843" stroke="#5fd0b4" stroke-width="2.600"/><path d="M-20 910V842L18 836L128 850L150 910Z" fill="#070c24"/><path d="M-20 842L18 836L128 850L148 904" fill="none" stroke="#5fd0b4" stroke-width="3.200"/>`
+    + `<path d="M1420 910Q1470 866 1530 862T1640 836V910Z" fill="#0a1236"/><path d="M1420 910Q1470 866 1530 862T1640 836" fill="none" stroke="#6fa8d8" stroke-width="3.400"/><path d="M1552 880L1566 640" stroke="#070c24" stroke-width="9"/><path d="M1549 876L1562 642" stroke="#ff9a7a" stroke-width="2.200"/><path d="M1566 642Q1544 652 1538 684Q1532 720 1540 752L1550 736L1557 750Q1556 700 1564 672Z" fill="#8e2c42"/><path d="M1566 642Q1544 652 1538 684Q1532 720 1540 752" fill="none" stroke="#ff9a7a" stroke-width="3"/>`;
+
+  const lamp = (x, y, r, c, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${more}/>`;
+  const plane = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-30 3Q-28 -4 -16 -5L-9 -10H2L6 -6L22 -5L30 -18H36L34 1Q14 6 -8 7Q-26 7 -30 3Z" fill="#0a1130"/><path d="M-16 -11L14 -13L15 -9L-15 -7Z" fill="#0a1130"/><path d="M-12 7V12M4 7V12M-20 13H12" stroke="#0a1130" stroke-width="2"/><path d="M-30 3Q-28 -4 -16 -5L-9 -10H2" fill="none" stroke="#8ff4cc" stroke-width="1.400"/></g>`;
+  const far = `<g class="shiplights">${plane(1080, 240, 1)}${lamp(1050, 243, 4.5, '#fff3c4')}${lamp(1050, 243, 20, 'url(#et-p)')}${lamp(1113, 221, 3, '#ff6a5a', ' class="slowblink"')}</g>`;
+  const fires = some(6, (k) => { const [r, c] = [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [1, 3]][k], [x, y, s] = DRUM_AT(r, c); return `<circle class="flick" cx="${n1(x)}" cy="${n1(y - 52 * s)}" r="${n1(74 * s)}" fill="url(#et-f)" style="animation-delay:-${n1(k * 0.7)}s"/><path class="flame" d="M${n1(x - 11 * s)} ${n1(y - 42 * s)}Q${n1(x - 15 * s)} ${n1(y - 62 * s)} ${n1(x)} ${n1(y - 88 * s)}Q${n1(x + 15 * s)} ${n1(y - 62 * s)} ${n1(x + 11 * s)} ${n1(y - 42 * s)}Z" fill="#fff0b0" style="animation-delay:-${n1(k * 0.13)}s"/>`; });
+  const print = (x, y, a, s, t) => `<g style="animation:cardin .12s ${t}s both"><g transform="translate(${x} ${y}) rotate(${a}) scale(${s} ${n1(s * 6) / 10})"><path d="M-7 -14Q-10 2 -5 18Q0 24 5 18Q8 4 8 -14Q0 -20 -7 -14Z" fill="#12306c"/><path d="M-6 -20l-1 -5M-1 -22v-6M4 -21l1 -6M8 -18l2 -5" stroke-width="4" stroke-linecap="round" stroke="#12306c"/></g></g>`;
+  const air = `<defs>${glow('et-b', '#ff5a4a', 0.95)}${glow('et-m', LAMP, 0.9)}${glow('et-f', '#ff9a3c', 0.8)}${glow('et-p', '#ffe9b0', 0.9)}${fade('et-k', [0, '#7ff0c4', 0], [0.7, '#8ff4cc', 0.5], [1, '#54dba6', 0])}</defs>`
+    + `<g class="aurora">${[[150, 60, 150, 300], [300, 20, 130, 330], [440, 70, 150, 270], [980, 40, 130, 290], [1120, 16, 150, 320], [1290, 60, 140, 290]].map(([x, y, w, h]) => `<path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="url(#et-k)" opacity=".5"/>`).join('')}</g>`
+    + [[80, 60], [260, 34], [430, 110], [600, 40], [930, 70], [1240, 40], [1400, 130], [1540, 60]].map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="${1.6 + (i % 3) * 0.5}" fill="#f0fff8" style="animation-delay:${n1(i * 0.55)}s"/>`).join('')
+    + `<circle id="rl-radiotower" cx="800" cy="40" r="90" fill="url(#et-b)" opacity=".12"/><circle class="slowblink" cx="800" cy="40" r="6" fill="#ffd0c0"/><circle class="slowblink" cx="800" cy="385" r="34" fill="url(#et-b)" style="animation-delay:-1.1s"/><ellipse id="rx-radiotower" class="surge" cx="700" cy="250" rx="820" ry="210" fill="#7fffd0" opacity="0"/>`
+    + `<path class="steam" d="M1489 316q-18 -18 0 -36t0 -36M1503 308q-14 -16 2 -32t0 -30" fill="none" stroke="#dffff4" stroke-width="8" stroke-linecap="round" opacity=".45"/>`
+    + [[640, 300, 632, 3.4, ''], [728, 260, 721, 2.8, ' g2'], [806, 340, 799, 3.8, ' g3']].map(([y, x2, y2, w, k]) => `<line class="gust${k}" x1="0" y1="${y}" x2="${x2}" y2="${y2}" stroke="#eafff8" stroke-width="${w}" opacity=".55" stroke-linecap="round"/>`).join('')
+    // the far end of one of the wires, and what is trying it
+    + `<g class="lurk" data-at="0">${far}${it(468, 596, 104, { rim: '', c: '#0a1130', arms: 0, ice: '' })}<path d="M478 524Q494 536 508 556" fill="none" stroke="#0a1130" stroke-width="6" stroke-linecap="round"/><path d="M458 526Q448 548 452 572" fill="none" stroke="#0a1130" stroke-width="6" stroke-linecap="round"/><path class="arcflick" d="M794 112Q646 342 486 592" fill="none" stroke="#d8fff2" stroke-width="2.600"/><path class="arcflick a2" d="M794 112Q634 362 486 592" fill="none" stroke="#d8fff2" stroke-width="2.600"/></g>`
+    // up the tower
+    + `<g class="lurk" data-at="1">${far}<g transform="rotate(180 800 222)">${it(800, 222, 206, { rim: '#8ff4cc', c: '#050a20', arms: 2, ice: '' })}</g></g>`
+    // the T burns, and something has come to stand by it
+    + `<g class="lurk" data-at="2"><g style="animation:cardin .4s both">${fires}</g>${far}${it(1108, 806, 270, { rim: '#ffb45e', c: '#0a0c24', flip: -1 })}</g>`
+    // in the hut; and then it is not in the hut
+    + `<g class="lurk" data-at="3"><g>${fires}</g>${plane(1000, 436, 1.8)}${lamp(946, 442, 8, '#fff6d8')}${lamp(946, 442, 66, 'url(#et-p)')}`
+    + `<clipPath id="et-y"><rect x="1339" y="471" width="74" height="74"/></clipPath><g opacity="0" style="animation:cardin .05s 1.8s reverse both"><g clip-path="url(#et-y)">${it(1376, 700, 232, { rim: '', c: '#1a0c24', ice: '' })}</g></g><g style="animation:cardin .06s 1.8s both">${face(rect(1339, 471, 74, 74), '#0a1130')}<path d="M1376 471V545M1339 506H1413" stroke="#2a1236" stroke-width="6"/><circle cx="1486" cy="524" r="12" fill="#101c4c"/></g><g style="animation:cardin .06s 2.7s both">${face([[1450, 476], [1522, 476], [1522, 631], [1486, 634], [1450, 640]], '#04071a')}${face([[1450, 476], [1424, 466], [1424, 652], [1450, 640]], '#2f8f8a')}${inkline('M1424 652V466L1450 476', MINT, 2.4)}</g>`
+    + [[1470, 664, 200], [1452, 690, 196], [1476, 716, 188], [1446, 744, 190], [1474, 776, 180], [1438, 812, 184], [1472, 852, 180]].map(([x, y, a], i) => print(x, y, a, n1((0.62 + i * 0.13) * 100) / 100, n1((3.2 + i * 0.36) * 100) / 100)).join('')
+    + `<g style="animation:cardin .05s 6s both">${it(1330, 1010, 800, { rim: MINT, flip: -1, c: '#050919' })}</g></g>`;
+  return { back: b, front, air };
+};
 
 const WRONG_BEATS=[
   "Out in the white, one of the route flags goes down. There is no wind just now.",
@@ -1055,101 +1068,119 @@ const WIND_FROM = (SOCK_TO + 180) % 360;              // and so the wind's own b
 const LOCKBOX = String(WIND_FROM).padStart(3, '0').split('');
 const ROSE_ROT = -35;                                 // the deck is not square to anything: north is up and to the left
 const rosePt = (cx, cy, b, r) => { const a = (b + ROSE_ROT) * Math.PI / 180; return [cx + Math.sin(a) * r, cy - Math.cos(a) * r]; };
+const SOCK = [['#ff8a4a', '#c8463c'], ['#fff3e4', '#cdb8d4']];           // a band of it: the side to the light, and the other
 const sockArt = { w: 560, h: 470, body: (() => {
-  const cx = 280, cy = 236;
-  let b = `<rect width="560" height="470" fill="#4e4234"/>` + Array.from({ length: 12 }, (_, i) => `<path d="M0 ${18 + i * 40}H560" stroke="#3e3428" stroke-width="3"/>`).join('');
-  b += `<circle cx="${cx}" cy="${cy}" r="200" fill="none" stroke="#e8eef2" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="158" fill="none" stroke="#e8eef2" stroke-width="2.5" opacity=".7"/>`;
+  const cx = 280, cy = 236, PAINT = '#eef6ff';
+  let b = `<defs>${fade('sk-w', [0, '#4a68b8'], [1, '#26336e'])}</defs><rect width="560" height="470" fill="url(#sk-w)"/>` + planks(0, 0, 560, 470, { n: 12, seam: '#141d50', seed: 5, joints: 16, lie: true, sw: 3.4, nail: 2.2, a: 0.9 }) + inkline(some(11, (i) => `M0 ${n1(41.5 + i * 39.17)}H560`), '#7f9ce0', 1.6, 'opacity=".5"');
+  // snow, where nobody has swept: into the corners, and nowhere near a number
+  b += `<path d="M0 0H128Q112 30 76 34T34 78T0 118ZM560 0H452Q462 28 492 36T528 74T560 104ZM0 470V372Q26 380 34 410T78 440T118 470ZM560 470V366Q530 378 524 408T484 438T440 470Z" fill="#dcefff"/><path d="M0 118Q30 108 34 78T76 34T128 0M452 0Q462 28 492 36T528 74T560 104M0 372Q26 380 34 410T78 440T118 470M560 366Q530 378 524 408T484 438T440 470" fill="none" stroke="#8fb0e0" stroke-width="5"/>`;
+  b += `<circle cx="${cx}" cy="${cy}" r="179" fill="none" stroke="${PAINT}" stroke-width="42" opacity=".13"/><circle cx="${cx}" cy="${cy}" r="200" fill="none" stroke="${PAINT}" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="158" fill="none" stroke="${PAINT}" stroke-width="3"/>`;
   for (let d = 0; d < 360; d += 10) {
-    const long = d % 30 === 0, [x1, y1] = rosePt(cx, cy, d, long ? 158 : 176), [x2, y2] = rosePt(cx, cy, d, 198);
-    b += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#e8eef2" stroke-width="${long ? 4 : 2.5}"/>`;
+    const long = d % 30 === 0, [x1, y1] = rosePt(cx, cy, d, long ? 158 : 178), [x2, y2] = rosePt(cx, cy, d, 198);
+    b += `<path d="M${n1(x1)} ${n1(y1)}L${n1(x2)} ${n1(y2)}" stroke="${PAINT}" stroke-width="${long ? 5 : 2.6}"/>`;
     // the numbers stand outside the ring, where nothing lying on the deck can cover one
-    if (long) { const [tx, ty] = rosePt(cx, cy, d, 224); b += W(tx, ty + 6, d === 0 ? 'N' : String(d), { size: d === 0 ? 24 : 17, fill: d === 0 ? '#ffd9a0' : '#e8eef2', weight: 700, face: 'num' }); }
+    if (long) { const [tx, ty] = rosePt(cx, cy, d, 224); b += W(tx, ty + (d ? 7 : 10), d === 0 ? 'N' : String(d), { size: d === 0 ? 30 : 20, fill: d === 0 ? LAMP : PAINT, weight: 700, face: 'num' }); }
   }
-  // the sock: its mouth at the pole, streaming away downwind
-  const a = (SOCK_TO + ROSE_ROT) * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), nx = -uy, ny = ux;
+  b += inkline(line([rosePt(cx, cy, 0, 122), rosePt(cx, cy, 0, 178)]), LAMP, 10) + face([rosePt(cx, cy, 0, 207), rosePt(cx, cy, -7.5, 172), rosePt(cx, cy, 7.5, 172)], LAMP);
+  // the sock: its mouth at the pole, streaming away downwind, and its shadow on the boards
+  const a = (SOCK_TO + ROSE_ROT) * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), nx = -uy, ny = ux, at = (r, h) => [cx + ux * r + nx * h, cy + uy * r + ny * h];
   const half = (r) => 26 - (r - 16) * 17 / 168;
+  b += face([at(10, 27), at(184, 9), at(184, -9), at(10, -27)], '#0a1130', 'opacity=".45" transform="translate(-10 16)"');
   for (let k = 0; k < 6; k++) {
-    const r1 = 16 + k * 28, r2 = r1 + 28, h1 = half(r1), h2 = half(r2);
-    const pts = [[r1, h1], [r2, h2], [r2, -h2], [r1, -h1]].map(([r, h]) => `${(cx + ux * r + nx * h).toFixed(1)},${(cy + uy * r + ny * h).toFixed(1)}`).join(' ');
-    b += `<polygon points="${pts}" fill="${k % 2 ? '#f2f2ea' : '#e0662a'}" stroke="#3a1e10" stroke-width="2"/>`;
+    const r1 = 16 + k * 28, r2 = r1 + 28, h1 = half(r1), h2 = half(r2), [light, dark] = SOCK[k % 2];
+    b += face([at(r1, h1), at(r2, h2), at(r2, -h2), at(r1, -h1)], light) + face([at(r1, h1), at(r2, h2), at(r2, h2 * 0.12), at(r1, h1 * 0.12)], dark) + inkline(line([at(r1, h1), at(r1, -h1)]), '#5f1c3e', 2.4);
   }
-  b += `<circle cx="${cx}" cy="${cy}" r="14" fill="#22303e" stroke="#0a1018" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="5" fill="#8aa4ba"/>`;
-  return b;
+  const m1 = at(16, 29), m2 = at(16, -29);
+  b += inkline(line([m1, m2]), '#0a1130', 9, ROUND) + inkline(line([m1, m2]), '#c9d8f4', 3.4, ROUND);
+  return b + `<circle cx="${cx - 3}" cy="${cy + 5}" r="17" fill="#0a1130" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="16" fill="#0a1130"/><circle cx="${cx}" cy="${cy}" r="11" fill="#6f8fd0"/><circle cx="${cx + 2}" cy="${cy - 2}" r="5" fill="#e6f1ff"/>`;
 })() };
-// from across the snow: the pole, the sock blowing out to the right and a little away, the rose a smudge on the deck
+// from across the snow: the pole and its ladder, the sock blowing out to the right and a little away, the rose a smudge on the deck
 const sockSprite = (() => {
-  let b = `<ellipse cx="150" cy="268" rx="130" ry="26" fill="#4e4234"/><ellipse cx="150" cy="268" rx="104" ry="18" fill="none" stroke="#e8eef2" stroke-width="2" opacity=".6"/>`
-    + `<rect x="144" y="40" width="10" height="230" fill="#22303e"/><circle cx="149" cy="40" r="6" fill="#8aa4ba"/>`;
+  const cx = 150, cy = 256, el = (b, r) => { const [x, y] = rosePt(0, 0, b, r); return [cx + x * 0.62, cy + y * 0.125]; };
+  let b = `<defs>${across('sd-r', [0, '#0d1640'], [0.6, '#33357c'], [0.86, '#b87a94'], [1, '#ffb8a0'])}${across('sd-d', [0, '#26336e'], [1, '#6f86c8'])}${across('sd-p', [0, '#0d1640'], [0.6, '#2f4688'], [1, '#ffc9ae'])}</defs><path d="M2 270Q60 296 160 292L120 300Q30 296 -30 280Z" fill="#173a78" opacity=".45"/><path d="M12 256V268A138 28 0 0 0 288 268V256Z" fill="url(#sd-r)"/><ellipse cx="${cx}" cy="${cy}" rx="138" ry="28" fill="url(#sd-d)"/>`;
+  b += inkline('M36 240H264M16 249H284M13 259H287M28 269H272', '#141d50', 2, 'opacity=".7"') + `<ellipse cx="${cx}" cy="${cy}" rx="124" ry="25" fill="none" stroke="#eef6ff" stroke-width="3"/><ellipse cx="${cx}" cy="${cy}" rx="98" ry="19.600" fill="none" stroke="#eef6ff" stroke-width="1.600" opacity=".8"/>` + inkline(some(35, (i) => { const [x, y] = el(10 + i * 10, (i + 1) % 3 ? 178 : 160), [X, Y] = el(10 + i * 10, 198); return `M${n1(x)} ${n1(y)}L${n1(X)} ${n1(Y)}`; }), '#eef6ff', 2) + inkline(line([el(0, 150), el(0, 212)]), LAMP, 5);
+  // the ladder one looks down from
+  b += inkline('M112 262L138 62M126 264L150 66', '#0d1640', 4.6) + inkline(some(10, (i) => `M${n1(114.6 + i * 2.6)} ${242 - i * 20}l14 1`), '#0d1640', 3.4) + inkline('M128 262L151.500 66', '#ffb8a0', 1.6);
+  b += `<ellipse cx="150" cy="260" rx="15" ry="5" fill="#0a1130" opacity=".6"/>` + face(rect(144, 38, 12, 222), 'url(#sd-p)') + face(rect(141, 252, 18, 9), '#0d1640') + `<circle cx="150" cy="34" r="8" fill="#0d1640"/><circle cx="152" cy="32" r="4" fill="#ffd9c8"/>`;
   for (let k = 0; k < 5; k++) {
-    const x = 154 + k * 24, h1 = 17 - k * 2.4, h2 = 17 - (k + 1) * 2.4, y = 50 + k * 3;
-    b += `<polygon points="${x},${y - h1} ${x + 24},${y + 3 - h2} ${x + 24},${y + 3 + h2} ${x},${y + h1}" fill="${k % 2 ? '#f2f2ea' : '#e0662a'}" stroke="#3a1e10" stroke-width="1.5"/>`;
+    const x = 158 + k * 25, h1 = 20 - k * 2.6, h2 = 20 - (k + 1) * 2.6, y = 52 + k * 3 + Math.sin(k * 1.3) * 1.6, Y = 55 + k * 3 + Math.sin((k + 1) * 1.3) * 1.6, [light, dark] = SOCK[k % 2];
+    b += face([[x, y - h1], [x + 25.4, Y - h2], [x + 25.4, Y + h2], [x, y + h1]], light) + face([[x, y + h1 * 0.2], [x + 25.4, Y + h2 * 0.2], [x + 25.4, Y + h2], [x, y + h1]], dark);
   }
-  return b;
+  return b + `<ellipse cx="158" cy="52" rx="6" ry="21" fill="#5f1c3e"/><ellipse cx="158" cy="52" rx="6" ry="21" fill="none" stroke="#c9d8f4" stroke-width="2.600"/><path d="M152 38L158 34M152 66L158 71" stroke="#0d1640" stroke-width="3"/>`;
 })();
 
 /* ---- the flare box at the foot of the mast ---- */
-const lockboxPlate = ART.svg(520, 96, `<rect width="520" height="96" rx="10" fill="#22303e"/>`
-  + `<rect x="34" y="18" width="6" height="64" fill="#8aa4ba"/>` + [0, 1, 2].map(k => `<polygon points="${40 + k * 26},${30 - k * 2 + 0} ${66 + k * 26},${32 - k * 2} ${66 + k * 26},${50 + k * 2} ${40 + k * 26},${52 + k * 2}" fill="${k % 2 ? '#f2f2ea' : '#e0662a'}"/>`).join('')
-  + W(190, 60, 'WIND', { size: 30, fill: '#cfd8e0', weight: 700, face: 'num', spacing: 3 })
-  + [0, 1, 2].map(i => `<rect x="${276 + i * 50}" y="22" width="40" height="52" rx="6" fill="#0b1014" stroke="#8aa4ba" stroke-width="2.5"/>`).join('')
-  + `<circle cx="438" cy="30" r="8" fill="none" stroke="#cfd8e0" stroke-width="4"/>`);
+const lockboxPlate = ART.svg(520, 96, `<defs>${fade('lk-b', [0, '#6a86cc'], [1, '#2a3672'])}</defs>` + slab(rect(4, 5, 510, 88), 4, -4, GLINT, 'url(#lk-b)') + dots([[14, 15], [504, 15], [14, 83], [504, 83]], 3, IRONS)
+  + face(rect(34, 16, 8, 68), IRONS) + [0, 1, 2, 3].map(k => face([[42 + k * 24, 26 + k * 2.4], [66 + k * 24, 28.4 + k * 2.4], [66 + k * 24, 57.6 - k * 2.4], [42 + k * 24, 60 - k * 2.4]], SOCK[k % 2][0]) + face([[42 + k * 24, 47], [66 + k * 24, 47], [66 + k * 24, 57.6 - k * 2.4], [42 + k * 24, 60 - k * 2.4]], SOCK[k % 2][1])).join('')
+  + W(208, 60, 'WIND', { size: 32, fill: '#fff', weight: 700, face: 'num', spacing: 3 })
+  + [0, 1, 2].map(i => slab(rect(284 + i * 50, 22, 40, 52), -2, -2, IRONS, '#070c24') + inkline(`M${284 + i * 50} 75H${324 + i * 50}`, GLINT, 2, 'opacity=".7"')).join('')
+  + `<circle cx="446" cy="30" r="8" fill="none" stroke="#fff" stroke-width="4.500"/>`);
 function lockboxBody(st) {
-  let b = `<rect x="6" y="24" width="118" height="70" rx="6" fill="#7c2a1e" stroke="#3a1410" stroke-width="4"/>`;
-  if (st.solved) b += `<path d="M6 30L22 0H108L124 30Z" fill="#9a3a2a" stroke="#3a1410" stroke-width="4"/>` + [0, 1, 2, 3].map(i => `<rect x="${28 + i * 20}" y="14" width="12" height="40" rx="4" fill="#c94a3d" stroke="#3a1410" stroke-width="2"/>`).join('');
-  else b += `<rect x="6" y="18" width="118" height="18" rx="5" fill="#9a3a2a" stroke="#3a1410" stroke-width="4"/><rect x="46" y="44" width="38" height="26" rx="4" fill="#20282c" stroke="#8aa4ba" stroke-width="2"/>`
-    + [0, 1, 2].map(i => `<rect x="${52 + i * 10}" y="49" width="7" height="16" rx="2" fill="#5a6a72"/>`).join('');
+  const flare = (x, k) => slab(rect(x, 8 + k, 13, 50), -3, -3, '#ffb098', '#d8342c') + face(rect(x, 14 + k, 13, 6), '#5f1c3e') + face(rect(x + 2, 0 + k, 9, 9), '#ffe2b8');
+  let b = `<defs>${fade('lb-b', [0, '#d8463a'], [1, '#6a1f3c'])}${glow('lb-g', '#ff9a4a', 0.7)}</defs><path d="M0 92H128L70 104H-24Z" fill="#173a78" opacity=".5"/>`;
+  if (st.solved) b += slab([[10, 34], [20, -2], [110, -2], [120, 34]], -4, -4, '#ffb098', '#8e2c42') + face([[20, 34], [28, 6], [102, 6], [110, 34]], '#3a1230') + `<circle cx="65" cy="36" r="52" fill="url(#lb-g)"/>` + [[24, 6], [44, 0], [64, 5], [84, 1]].map(([x, k]) => flare(x, k)).join('');
+  b += slab(rect(8, 36, 114, 58), -5, 0, '#ff9a7a', 'url(#lb-b)') + face(rect(8, 84, 114, 10), '#3a1230', 'opacity=".5"') + slab(rect(20, 72, 12, 22), -2, 0, '#ffd2ae', '#33457e') + slab(rect(98, 72, 12, 22), -2, 0, '#ffd2ae', '#33457e');
+  if (!st.solved) b += slab(rect(4, 22, 122, 19), -5, -6, '#ffc0a8', '#a8323c') + cap(2, 124, 17, 9, 8, '#eafff8', '#8fb8dc');
+  // three wheels, and the picture of what is in it
+  b += slab(rect(40, 48, 50, 30), -3, -3, '#ffd2ae', '#141b48') + [0, 1, 2].map(i => face(rect(45 + i * 14.5, 52, 11, 22), '#c9d8f4') + face(rect(45 + i * 14.5, 52, 11, 6), '#6f8fd0') + face(rect(45 + i * 14.5, 68, 11, 6), '#6f8fd0')).join('');
   return b;
 }
-const flaresFig = ART.svg(440, 200, `<rect width="440" height="200" fill="#1a1410"/>`
-  + [0, 1, 2, 3, 4].map(i => `<g transform="rotate(${-8 + i * 4} 220 100)"><rect x="70" y="${40 + i * 26}" width="290" height="22" rx="6" fill="#c94a3d" stroke="#3a1410" stroke-width="3"/>`
-    + `<rect x="330" y="${40 + i * 26}" width="30" height="22" rx="4" fill="#e8e0c8"/><rect x="70" y="${48 + i * 26}" width="260" height="5" fill="#8a2a20"/></g>`).join(''));
+const flaresFig = ART.svg(440, 200, `<defs>${fade('ff-b', [0, '#3a1a44'], [1, '#170b26'])}${glow('ff-g', '#ff9a4a', 0.55)}${fade('ff-r', [0, '#ff7a5c'], [0.4, '#d8342c'], [1, '#7a1c38'])}</defs><rect width="440" height="200" fill="url(#ff-b)"/><ellipse cx="220" cy="104" rx="240" ry="110" fill="url(#ff-g)"/>`
+  + [0, 1, 2, 3, 4].map(i => `<g transform="rotate(${-8 + i * 4} 220 100)"><rect x="66" y="${46 + i * 26}" width="290" height="22" rx="6" fill="#0a0618" opacity=".5"/><rect x="70" y="${40 + i * 26}" width="290" height="22" rx="6" fill="url(#ff-r)"/><path d="M78 ${44 + i * 26}H326" stroke="#ffc0a8" stroke-width="3" stroke-linecap="round"/><rect x="326" y="${40 + i * 26}" width="34" height="22" rx="4" fill="#ffe9c8"/><path d="M328 ${57 + i * 26}h30" stroke="#c9a08c" stroke-width="5"/><rect x="104" y="${40 + i * 26}" width="34" height="22" fill="#5f1c3e"/></g>`).join(''));
 
 /* ---- the pilot's card, by the hut door ---- */
-const dotsT = (x, y, s, dir) => {           // a landing T in drums: three across, three down the stem; dir -1 = crossbar on the left
+const dotsT = (x, y, s, dir) => {           // a landing T in fires: three across, three down the stem; dir -1 = crossbar on the left
   const cross = dir < 0 ? x : x + 3 * s, pts = [[cross, y - s], [cross, y], [cross, y + s]];
   for (let k = 1; k <= 3; k++) pts.push([cross - dir * k * s, y]);
-  return pts.map(([px, py]) => `<circle cx="${px}" cy="${py}" r="${s * 0.32}" fill="#e0662a" stroke="#3a1e10" stroke-width="2"/>`).join('');
+  return dots(pts, n1(s * 0.42), '#ffb98a', 'opacity=".5"') + dots(pts, n1(s * 0.32), '#e8532c') + dots(pts, n1(s * 0.14), '#ffe9a8');
 };
-const planeIcon = (x, y, dir) => `<g transform="translate(${x} ${y}) scale(${dir} 1)"><path d="M-22 0H20M4 -16V16M-18 -7V7" stroke="#22303e" stroke-width="5" stroke-linecap="round"/></g>`;
-const cardSock = (x, y) => `<rect x="${x}" y="${y}" width="4" height="40" fill="#22303e"/>` + [0, 1, 2].map(k => `<polygon points="${x + 4 + k * 16},${y + 1 + k} ${x + 20 + k * 16},${y + 2 + k} ${x + 20 + k * 16},${y + 14 - k} ${x + 4 + k * 16},${y + 15 - k}" fill="${k % 2 ? '#f2f2ea' : '#e0662a'}" stroke="#3a1e10" stroke-width="1"/>`).join('');
-const pilotArt = { w: 460, h: 320, body: `<rect width="460" height="320" fill="#f1ede2"/><rect x="8" y="8" width="444" height="304" fill="none" stroke="#2c4a7a" stroke-width="5"/>`
-  + `<path d="M8 160H452" stroke="#2c4a7a" stroke-width="2"/>`
+const planeIcon = (x, y, dir) => `<path transform="translate(${x} ${y}) scale(${dir * 1.15} 1.15)" d="M25 0Q23 -4.500 14 -5H8L3 -25H-5L-2 -5L-15 -3.500L-19 -11H-25L-22 0L-25 11H-19L-15 3.500L-2 5L-5 25H3L8 5H14Q23 4.500 25 0Z" fill="#1c2560"/>`;
+const cardSock = (x, y) => face(rect(x, y, 5, 46), '#1c2560') + [0, 1, 2, 3].map(k => face([[x + 5 + k * 14, y + 1 + k * 1.2], [x + 19 + k * 14, y + 2.2 + k * 1.2], [x + 19 + k * 14, y + 16.8 - k * 1.2], [x + 5 + k * 14, y + 18 - k * 1.2]], ['#e8532c', '#fff'][k % 2])).join('') + inkline(`M${x + 5} ${y + 1}L${x + 61} ${y + 5.8}V${y + 13.2}L${x + 5} ${y + 18}`, '#1c2560', 1.8) + inkline(`M${x + 10} ${y + 32}q10 -5 20 0t20 0M${x + 20} ${y + 42}q10 -5 20 0t20 0`, '#6f8fd0', 3, 'stroke-linecap="round"');
+const pilotArt = { w: 460, h: 320, body: `<defs>${across('pc-p', [0, '#fff7e8'], [0.7, '#f3e2d2'], [1, '#dccad2'])}</defs><rect width="460" height="320" fill="url(#pc-p)"/>` + soft(14, 14, 432, 140, 6, '#cfe2f4') + soft(14, 166, 432, 140, 6, '#cfe2f4')
   // the right way: wind from the left, crossbar on the left, landing toward it
-  + cardSock(34, 40) + dotsT(150, 104, 30, -1) + planeIcon(320, 52, -1) + `<path d="M380 52H350" stroke="#22303e" stroke-width="3" stroke-dasharray="6 6"/>`
-  + `<path d="M404 96l14 16l28 -34" stroke="#2f7a3a" stroke-width="8" fill="none" stroke-linecap="round"/>`
+  + cardSock(34, 44) + dotsT(148, 84, 30, -1) + planeIcon(300, 84, -1) + `<path d="M374 84H336" stroke="#1c2560" stroke-width="4" stroke-dasharray="8 7"/>`
+  + `<circle cx="412" cy="84" r="24" fill="#177a5c"/><path d="M400 85l9 10l16 -21" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
   // and the wrong way, the same wind
-  + cardSock(34, 196) + dotsT(150, 260, 30, 1) + planeIcon(170, 208, 1) + `<path d="M110 208H140" stroke="#22303e" stroke-width="3" stroke-dasharray="6 6"/>`
-  + `<path d="M406 240l32 32M438 240l-32 32" stroke="#a3322a" stroke-width="8" stroke-linecap="round"/>` };
+  + cardSock(34, 196) + dotsT(236, 236, 30, 1) + planeIcon(174, 236, 1) + `<path d="M108 236H140" stroke="#1c2560" stroke-width="4" stroke-dasharray="8 7"/>`
+  + `<circle cx="412" cy="236" r="24" fill="#b8303a"/><path d="M403 227l18 18M421 227l-18 18" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` };
 
 /* ---- the runway: twelve drums of fuel on the snow, for a T ---- */
+/** Where a drum stands on the strip, as the room shows it (row, column → x, y of its foot, and how big it is there). */
+const STRIP = { far: (x) => 780 - 0.056 * (x + 20), near: (x) => 912 - 0.104 * (x + 20) };
+const DRUM_AT = (r, c) => { const x = [452, 640, 800, 938][c], v = [0.2, 0.52, 0.86][r], y = STRIP.far(x) + (STRIP.near(x) - STRIP.far(x)) * v; return [x - (r - 1) * (15 - c * 2), y, (0.98 - c * 0.12) * (0.86 + 0.14 * r)]; };
 const RW = { cols: 4, rows: 3, x: 170, y: 150, dx: 92, dy: 52 };
 const drumKey = (r, c) => `r${r}c${c}`;
 const RUNWAY_T = [drumKey(0, 0), drumKey(1, 0), drumKey(2, 0), drumKey(1, 1), drumKey(1, 2), drumKey(1, 3)];   // crossbar at the west end
-const drumTop = (x, y, s, lit) => `<circle cx="${x}" cy="${y}" r="${s}" fill="#4a3a2c" stroke="#1a120c" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${s * 0.55}" fill="#2a2018"/>`
-  + (lit ? `<circle cx="${x}" cy="${y}" r="${s * 1.5}" fill="#ffb45e" opacity=".35"/><circle cx="${x}" cy="${y}" r="${s * 0.7}" fill="#ffd98c"/>` : '');
+const drumTop = (x, y, s, lit) => (lit ? `<circle cx="${x}" cy="${y}" r="${n1(s * 2.1)}" fill="url(#rw-f)"/>` : `<circle cx="${n1(x - s * 0.3)}" cy="${n1(y + s * 0.4)}" r="${s}" fill="#1d3f80" opacity=".6"/>`)
+  + `<circle cx="${x}" cy="${y}" r="${s}" fill="#0d1640"/><circle cx="${x}" cy="${y}" r="${n1(s * 0.84)}" fill="${lit ? '#8e2c42' : '#4a66b8'}"/>`
+  + (lit ? `<path d="${some(10, (i) => { const a = i * Math.PI / 5, r = s * (i % 2 ? 0.52 : 1.02); return `${i ? 'L' : 'M'}${n1(x + Math.cos(a - 0.3) * r)} ${n1(y + Math.sin(a - 0.3) * r)}`; })}Z" fill="#ff9a3c"/><circle cx="${x}" cy="${y}" r="${n1(s * 0.44)}" fill="#fff0b0"/>` : `<path d="M${n1(x - s * 0.52)} ${n1(y - s * 0.66)}Q${n1(x - s * 0.1)} ${n1(y - s * 0.5)} ${n1(x + s * 0.06)} ${n1(y - s * 0.04)}T${n1(x + s * 0.72)} ${n1(y + s * 0.42)}A${n1(s * 0.84)} ${n1(s * 0.84)} 0 0 0 ${n1(x - s * 0.52)} ${n1(y - s * 0.66)}Z" fill="#f2faff"/>`);
 const runwayPlan = (lit, keys) => {
-  let b = `<rect width="640" height="420" fill="#c9d6e2"/>` + [[120, 40], [330, 330], [480, 52], [60, 360], [250, 372], [520, 350]].map(([x, y]) => `<path d="M${x} ${y}q40 -10 80 0" stroke="#e8eef2" stroke-width="4" fill="none"/>`).join('');
-  b += `<rect x="60" y="100" width="560" height="204" fill="#e8eef2" stroke="#8aa4ba" stroke-width="4"/>` + [0, 1, 2, 3].map(i => `<path d="M${590 - i * 22} 202h12" stroke="#8aa4ba" stroke-width="4"/>`).join('');
+  let b = `<defs>${fade('rw-s', [0, '#4a86c0'], [1, '#28549a'])}${across('rw-r', [0, '#cfe6f6'], [0.7, '#e6eefa'], [1, '#ffe0d2'])}${glow('rw-f', '#ff9a3c', 0.95)}</defs><rect width="640" height="420" fill="url(#rw-s)"/>` + inkline('M136 40q44 -12 88 0M330 336q44 -12 88 0M470 52q44 -12 88 0M50 366q44 -12 88 0M250 384q44 -12 88 0M520 356q44 -12 88 0', '#bfe4f6', 5, 'stroke-linecap="round" opacity=".75"') + inkline('M144 49q44 -12 88 0M338 345q44 -12 88 0M478 61q44 -12 88 0M58 375q44 -12 88 0M258 393q44 -12 88 0M528 365q44 -12 88 0', '#173a78', 4, 'stroke-linecap="round" opacity=".45"');
+  b += side(rect(60, 100, 560, 204), -7, 9, '#173a78') + face(rect(60, 100, 560, 204), 'url(#rw-r)') + inkline('M60 116H620M60 288H620', '#a9c4e4', 2.4, 'opacity=".8"') + inkline(some(4, (i) => `M${590 - i * 24} 202h13`), '#6f8fd0', 5);
   // north, as the survey plan has it: the runway runs west-south-west to east-north-east
-  b += `<g transform="translate(64 64) rotate(20)"><path d="M0 34V-30M-12 -16L0 -32L12 -16" stroke="#22303e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
-    + W(78, 30, 'N', { size: 22, fill: '#22303e', weight: 700, face: 'num' });
+  b += `<g transform="translate(64 64) rotate(20)"><path d="M0 34V-26M-12 -14L0 -32L12 -14Z" stroke="#fff" stroke-width="5.500" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/></g>`
+    + W(100, 40, 'N', { size: 26, fill: '#fff', weight: 700, face: 'num' });
   for (let r = 0; r < RW.rows; r++) for (let c = 0; c < RW.cols; c++) {
     const x = RW.x + c * RW.dx, y = RW.y + r * RW.dy, k = drumKey(r, c);
-    b += keys ? `<g data-key="${k}"><circle cx="${x}" cy="${y}" r="30" fill="#000" opacity="0"/><g class="sw-off">${drumTop(x, y, 18, false)}</g><g class="sw-on">${drumTop(x, y, 18, true)}</g></g>`
-      : drumTop(x, y, 18, lit && RUNWAY_T.includes(k));
+    b += keys ? `<g data-key="${k}"><circle cx="${x}" cy="${y}" r="30" fill="#000" opacity="0"/><g class="sw-off">${drumTop(x, y, 20, false)}</g><g class="sw-on">${drumTop(x, y, 20, true)}</g></g>`
+      : drumTop(x, y, 20, lit && RUNWAY_T.includes(k));
   }
   return b;
 };
+/** One of the drums, standing in the snow; `s` is how near it is. */
+const drumUp = (x, y, s, lit) => { const w = 17 * s, h = 46 * s, e = 5.4 * s, X = (v) => n1(x + v), Y = (v) => n1(y + v);
+  return (lit ? '' : `<path d="M${X(-w)} ${Y(-e)}L${X(-w * 3.2)} ${Y(e * 0.9)}L${X(-w * 1.8)} ${Y(e * 1.8)}L${X(w * 0.6)} ${Y(e)}Z" fill="#173a78" opacity=".5"/>`)
+    + `<path d="M${X(-w)} ${Y(-h)}V${Y(-e * 0.4)}A${n1(w)} ${n1(e)} 0 0 0 ${X(w)} ${Y(-e * 0.4)}V${Y(-h)}Z" fill="url(#${lit ? 'rs-h' : 'rs-b'})"/><path d="M${X(-w)} ${Y(-h * 0.68)}A${n1(w)} ${n1(e)} 0 0 0 ${X(w)} ${Y(-h * 0.68)}M${X(-w)} ${Y(-h * 0.36)}A${n1(w)} ${n1(e)} 0 0 0 ${X(w)} ${Y(-h * 0.36)}" fill="none" stroke="#0d1640" stroke-width="${n1(2.6 * s)}"/><ellipse cx="${X(0)}" cy="${Y(-h)}" rx="${n1(w)}" ry="${n1(e)}" fill="${lit ? '#ffe9a8' : '#8fa8e4'}"/><ellipse cx="${X(0)}" cy="${Y(-h)}" rx="${n1(w * 0.76)}" ry="${n1(e * 0.7)}" fill="${lit ? '#fff6d0' : '#26336e'}"/>`
+    + (lit ? `<path d="M${X(-w * 0.86)} ${Y(-h)}Q${X(-w * 1.5)} ${Y(-h * 1.5)} ${X(-w * 0.5)} ${Y(-h * 1.9)}Q${X(-w * 0.5)} ${Y(-h * 1.6)} ${X(-w * 0.1)} ${Y(-h * 1.56)}Q${X(-w * 0.3)} ${Y(-h * 2.1)} ${X(w * 0.44)} ${Y(-h * 2.44)}Q${X(w * 0.3)} ${Y(-h * 2)} ${X(w * 0.9)} ${Y(-h * 1.72)}Q${X(w * 1.5)} ${Y(-h * 1.3)} ${X(w * 0.86)} ${Y(-h)}Z" fill="#ff7a3c"/><path d="M${X(-w * 0.6)} ${Y(-h)}Q${X(-w * 0.9)} ${Y(-h * 1.4)} ${X(-w * 0.1)} ${Y(-h * 1.7)}Q${X(w * 0.1)} ${Y(-h * 1.5)} ${X(w * 0.5)} ${Y(-h * 1.46)}Q${X(w * 0.95)} ${Y(-h * 1.24)} ${X(w * 0.6)} ${Y(-h)}Z" fill="#ffd36a"/>` : '')
+    + `<path d="M${X(-w * 1.3)} ${Y(e * 0.9)}Q${X(-w * 0.9)} ${Y(-e * 1.3)} ${X(-w * 0.2)} ${Y(-e * 0.2)}Q${X(w * 0.5)} ${Y(-e * 1.4)} ${X(w * 1.3)} ${Y(e * 0.8)}Q${X(0)} ${Y(e * 1.7)} ${X(-w * 1.3)} ${Y(e * 0.9)}Z" fill="${lit ? '#ffcf9a' : '#dff2fc'}"/>`; };
 function runwaySprite(st) {
   // from the tower: the strip running away to the right, the drums smaller as it goes
-  const L = [70, 132], R = [1160, 40];
-  let b = `<path d="M${L[0] - 40} ${L[1] + 46}L${R[0] + 30} ${R[1] + 14}L${R[0] + 20} ${R[1] - 12}L${L[0] - 60} ${L[1] - 40}Z" fill="#e8eef2" opacity=".55"/>`;
-  for (let c = 0; c < RW.cols; c++) for (let r = 0; r < RW.rows; r++) {
-    const t = 0.2 + c * 0.12, hw = 42 - 28 * t, x = L[0] + (R[0] - L[0]) * t + (r - 1) * 6, y = L[1] + (R[1] - L[1]) * t + (r - 1) * hw * 0.8, s = 12 - 7 * t;
-    const lit = st.solved && RUNWAY_T.includes(drumKey(r, c));
-    b += `<rect x="${(x - s * 0.7).toFixed(1)}" y="${(y - s).toFixed(1)}" width="${(s * 1.4).toFixed(1)}" height="${(s * 1.6).toFixed(1)}" rx="2" fill="#4a3a2c"/>`;
-    if (lit) b += `<circle cx="${x.toFixed(1)}" cy="${(y - s * 1.6).toFixed(1)}" r="${(s * 1.1).toFixed(1)}" fill="#ffb45e" opacity=".9"/>`;
-  }
+  const X0 = 300, Y0 = 700, F = (x) => [x - X0, n1(STRIP.far(x) - Y0)], N = (x) => [x - X0, n1(STRIP.near(x) - Y0)], M = (v) => [-30, 1640].map((x) => [x - X0, n1(STRIP.far(x) + (STRIP.near(x) - STRIP.far(x)) * v - Y0)]);
+  let b = `<defs>${across('rs-s', [0, '#8fc4e4', 0.85], [0.5, '#c9e2f4', 0.9], [1, '#ffd9cc', 0.95])}${across('rs-b', [0, '#26336e'], [0.55, '#4a66b8'], [0.86, '#8fa8e4'], [1, '#ffc9ae'])}${across('rs-h', [0, '#5f1c3e'], [0.6, '#b8303a'], [1, '#ff9a5e'])}${glow('rs-g', '#ff9a4a', 0.9)}</defs>`;
+  b += face([F(-30), F(1640), N(1640), N(-30)], 'url(#rs-s)') + inkline(line(M(0.36)) + line(M(0.7)), '#7fa8d4', 2.4, 'opacity=".55"') + inkline(line([F(-30), F(1640)]), '#f4fbff', 5, 'opacity=".9"') + inkline(line(M(0.06)), '#6f9ccc', 3, 'opacity=".6"') + inkline(line([N(-30), N(1640)]), '#f4fbff', 8) + inkline(line([[-330, n1(STRIP.near(-30) - Y0 + 7)], [1340, n1(STRIP.near(1640) - Y0 + 6)]]), '#1d3f80', 5, 'opacity=".55"');
+  const at = [];
+  for (let r = 0; r < RW.rows; r++) for (let c = 0; c < RW.cols; c++) { const [x, y, s] = DRUM_AT(r, c); at.push([x - X0, y - Y0, s, st.solved && RUNWAY_T.includes(drumKey(r, c))]); }
+  b += at.filter((d) => d[3]).map(([x, y, s]) => `<ellipse class="warm" cx="${n1(x)}" cy="${n1(y - 8)}" rx="${n1(120 * s)}" ry="${n1(40 * s)}" fill="url(#rs-g)"/>`).join('') + at.map(([x, y, s, lit]) => (lit ? `<circle class="warm" cx="${n1(x)}" cy="${n1(y - 60 * s)}" r="${n1(84 * s)}" fill="url(#rs-g)" opacity=".8"/>` : '') + drumUp(x, y, s, lit)).join('');
   return b;
 }
 
@@ -1164,24 +1195,26 @@ const RADIO_MARKS = [['mountain', 236, 42], ['flag', 294, 157], ['snowcat', 145,
   ['gull', 44, 118], ['snowflake', 112, 56], ['star', 334, 62], ['skull', 380, 184], ['bell', 46, 186], ['hut', 336, 240]].map(([id, x, y]) => ({ id, at:[x, y] }));
 const VOICE_AT = ['mountain', 'flag', 'hut'];
 function radioBody(st) {
-  const glow = st.solved ? '#5fd08a' : st.live ? E.lamp : '#26323c';
-  let b = `<ellipse cx="76" cy="154" rx="74" ry="9" fill="#0a1018" opacity=".35"/><rect x="16" y="108" width="118" height="46" rx="3" fill="#5a4632" stroke="${E.dark}" stroke-width="4"/><path d="M16 130H134M46 108V154M104 108V154" stroke="#3a2c1e" stroke-width="3"/>`;
-  b += `<path d="M75 66V52" stroke="${E.dark}" stroke-width="10"/><circle cx="75" cy="28" r="25" fill="none" stroke="${E.dark}" stroke-width="11"/><circle cx="75" cy="28" r="25" fill="none" stroke="#8aa4ba" stroke-width="5"/>`;
-  b += `<rect x="24" y="62" width="102" height="48" rx="6" fill="#33424e" stroke="${E.dark}" stroke-width="4"/><rect x="33" y="70" width="50" height="22" rx="3" fill="${glow}" opacity="${st.live || st.solved ? .95 : 1}"/>` + (st.live && !st.solved ? `<rect x="24" y="62" width="68" height="38" rx="8" fill="${E.lamp}" opacity=".2"/><path class="flick" d="M70 72V90" stroke="${E.red}" stroke-width="3"/>` : `<path d="M42 72V90" stroke="${E.dark}" stroke-width="3" opacity=".6"/>`);
-  b += `<circle cx="106" cy="86" r="11" fill="#c9a24a" stroke="${E.dark}" stroke-width="3"/><path d="M106 86V77" stroke="${E.dark}" stroke-width="3"/><path d="M38 101H80" stroke="#1a242c" stroke-width="4" stroke-dasharray="3 4"/>`;
-  return b + `<path d="M126 96Q146 100 148 116T172 122" fill="none" stroke="${E.dark}" stroke-width="4"/>`;
+  const on = st.live || st.solved, HOT = '#ffc9ae';
+  let b = `<defs>${fade('rb-c', [0, '#b8605a'], [1, '#4a1f48'])}${fade('rb-s', [0, '#6a86cc'], [1, '#26336e'])}${glow('rb-g', st.solved ? '#7affc0' : LAMP, 0.9)}</defs><path d="M10 152H136L60 166H-40Z" fill="#173a78" opacity=".5"/>`;
+  b += slab(rect(16, 110, 114, 46), 5, -4, HOT, 'url(#rb-c)') + inkline('M16 126H130M16 141H130', '#32133a', 3) + slab(rect(24, 110, 11, 46), 0, 0, HOT, '#7a3450') + slab(rect(110, 110, 11, 46), 0, 0, HOT, '#7a3450') + dots([[29, 118], [29, 133], [29, 148], [115, 118], [115, 133], [115, 148]], 1.8, '#ffd2ae');
+  // the loop, which turns
+  b += face(rect(70, 50, 11, 16), IRONS) + `<circle cx="75" cy="28" r="24" fill="none" stroke="${IRONS}" stroke-width="12"/><circle cx="75" cy="28" r="24" fill="none" stroke="#f0a070" stroke-width="6"/><path d="M80 5.200a23.500 23.500 0 0 1 18 18" fill="none" stroke="#fff0dc" stroke-width="4" stroke-linecap="round"/>`;
+  b += slab(rect(24, 63, 100, 46), 5, -5, HOT, 'url(#rb-s)') + (on ? `<circle cx="58" cy="82" r="46" fill="url(#rb-g)"/>` : '') + slab(rect(32, 69, 52, 25), -2, -2, IRONS, st.solved ? '#8ff4cc' : st.live ? '#ffe2a0' : '#0d1640') + inkline('M38 75V80M46 75V79M54 75V80M62 75V79M70 75V80M78 75V79', on ? '#1c2560' : '#4a66b8', 2) + inkline(on ? 'M70 74L58 94' : 'M40 76L56 94', on ? '#d8342c' : '#4a66b8', 3.4);
+  b += `<circle cx="106" cy="83" r="13" fill="${IRONS}"/><circle cx="106" cy="83" r="9.500" fill="#ffc56a"/><path d="M106 83V75" stroke="#7a3a2c" stroke-width="3.400" stroke-linecap="round"/>` + dots([[36, 101], [43, 101], [50, 101], [57, 101], [64, 101], [71, 101], [78, 101]], 1.8, IRONS) + `<path d="M24 109V63H124" fill="none" stroke="#c9d8f4" stroke-width="2.400" opacity=".7"/>`;
+  return b + `<path d="M129 96Q148 100 149 122T172 130" fill="none" stroke="${IRONS}" stroke-width="5"/>` + cap(14, 60, 110, 7, 5, '#eafff8', '#a8c4e4') + `<path d="M6 162Q14 148 34 154T76 152T116 156T142 162Q74 170 6 162Z" fill="#dff2fc"/>`;
 }
 
 const POS4 = {
-  windsock:  { x: 7.5,   y: 36.7, w: 18.75, h: 33.3 },
-  lockbox:   { x: 55,    y: 65.6, w: 8.1,   h: 11.1 },
-  pilotcard: { x: 75,    y: 52.2, w: 6.9,   h: 10 },
-  runway:    { x: 18.75, y: 77.8, w: 75,    h: 20 },
-  radio:     { x: 38.4,  y: 52.6, w: 9.4,   h: 17.8 },
+  windsock:  spot(120, 330, 300, 300),
+  lockbox:   spot(880, 590, 130, 100),
+  pilotcard: spot(1184, 462, 128, 89),
+  runway:    spot(300, 700, 1200, 180),
+  radio:     spot(614, 473, 150, 160),
 };
 
 const ROOM4 = {
-  id:'radiotower', name:'Room 4 — The Radio Tower', floor:'#28394a', scene:'radiotower',
+  id:'radiotower', name:'Room 4 — The Radio Tower', floor:'#0f1f56', scene:'radiotower',
   relays:[{el:'rl-radiotower',mode:'pulse',period:3.0}],
   wrongVfx:'shake',
   intro:"Dawn is a rumour on the horizon, and the plane is up there waiting. Light the runway and bring it down.",
@@ -1210,8 +1243,8 @@ const ROOM4 = {
     { id:'pilotcard', icon:'🛩️', name:"The Pilot's Card", pos:POS4.pilotcard,
       desc:"Pinned by the hut door, for whoever is on the ground when a plane needs to come in.",
       figure:ART.svg(pilotArt.w, pilotArt.h, pilotArt.body),
-      sprite:ART.sprite(POS4.pilotcard, pilotArt.w, pilotArt.h, pilotArt.body) },
-    { id:'runway', icon:'🔥', name:'The Runway', pos:POS4.runway, needs:'lockbox',
+      sprite:ART.sprite(POS4.pilotcard, pilotArt.w, pilotArt.h, side(rect(0, 0, 460, 320), -14, 14, '#2a1236') + pilotArt.body + [[24, 20], [436, 20]].map(([x, y]) => slab(rect(x - 13, y - 26, 26, 32), -5, -5, '#ffd9a8', '#33457e')).join('')) },
+    { id:'runway', icon:'🔥', name:'The Runway', pos:POS4.runway, needs:'lockbox', ringAt:[66, 40],
       desc:"The survey plan of the runway, and twelve drums of fuel set out on it. Light the ones that make the T.",
       deadDesc:"Twelve drums of fuel set out on the runway, and nothing to light them with.",
       deadFigure:ART.svg(640, 420, runwayPlan(false, false)),
@@ -1230,7 +1263,7 @@ const ROOM4 = {
     { id:'radio', icon:'📡', name:'Direction Finders', pos:POS4.radio, needs:'runway', ringAt:[50,54],
       desc:"The pilot hears two of you, in one voice, and one of you is telling him to go round. A set can say which way that one is. Between them, two sets can say where.",
       deadDesc:"A direction finder at the foot of the mast, and its twin in the hut. Both are switched on. There is nobody on the air but the pilot, asking for a light.",
-      deadFigure:st=>ART.svg(150, 160, radioBody(st)),
+      deadFigure:st=>ART.svg(176, 180, `<g transform="translate(4 10)">${radioBody(st)}</g>`),
       sprite:st=>ART.sprite(POS4.radio, 150, 160, radioBody(st)),
       puzzle:{ type:'pair', opens:'power', hush:true, ends:[{ id:'radio-mast', label:'Set on the mast' }, { id:'radio-hut', label:'Set in the hut' }], mast:RADIO_MAST, marks:RADIO_MARKS, voice:VOICE_AT,
         gm:`both pins in the ${VOICE_AT[0]}, then both in the ${VOICE_AT[1]}, then both in the hut`,
