@@ -5,7 +5,7 @@
    and whatever opens them somewhere else in the room. An object is either a
    clue (a drawing, sometimes with something you can do to it) or a lock
    (puzzle.type: combo | dirpad | clock | toggle | press | tiles | tune |
-   simul). Each object carries its own art into the room as `sprite`; the
+   pair). Each object carries its own art into the room as `sprite`; the
    backdrops below are only the place.
    ============================================================ */
 (function(){
@@ -1179,6 +1179,9 @@ function gateWinchBody(solved) {
   return w(34) + w(206);
 }
 
+/* the order each winch hauls its ropes in — which is cut into the post beside the other one */
+const HAUL = { 'gate-near':['frog', 'leaf', 'bird', 'frog', 'snake'], 'gate-far':['sun', 'fish', 'moon', 'sun', 'beetle'] };
+
 const POS3 = {
   trailcam: { x: 5.5,  y: 44,   w: 12,   h: 23 },
   tree:     { x: 18,   y: 47.5, w: 6.2,  h: 15 },
@@ -1197,7 +1200,7 @@ const ROOM3 = {
   entryBeat:"Ten steps in, you find one of the operator's boots. Just the one. It has been placed, neatly, in the exact center of the path — facing back the way you came.",
   entrySound:'twig',
   completeText:"You cross the rope bridge at a dead sprint and cut the lines behind you. Below the cliffs lies a hidden cove — and stacked on the sand, under a tarp, materials for a raft. The operator planned an escape. You're going to finish it.",
-  chain:"The trail camera took the same clearing twice, and in the second frame the mushroom, the vine and the nest are gone; the pack's six tabs are those six things, so the three still standing stay up — cairn, flower, branch — and the others go down → in the pack are a blue-glass lantern and a card with four holes and one corner cut off → the lantern shows the numbers painted on five of the eight river stones, and they are stepped on in that order → on the old tree are sixteen carvings and a nail; with the card's cut corner laid over the nail, the four holes show snake, frog, moon, fish, top to bottom, which the box on the gate takes → the beam behind it needs both winches turned at once, so the crew splits and hauls together.",
+  chain:"The trail camera took the same clearing twice, and in the second frame the mushroom, the vine and the nest are gone; the pack's six tabs are those six things, so the three still standing stay up — cairn, flower, branch — and the others go down → in the pack are a blue-glass lantern and a card with four holes and one corner cut off → the lantern shows the numbers painted on five of the eight river stones, and they are stepped on in that order → on the old tree are sixteen carvings and a nail; with the card's cut corner laid over the nail, the four holes show snake, frog, moon, fish, top to bottom, which the box on the gate takes → the beam behind it has a winch at each end, and the post by each winch shows the other one's ropes in order, from where the beam rests upwards: the near winch hauls "+HAUL['gate-near'].join(', ')+", the far winch "+HAUL['gate-far'].join(', ')+", one rope each and both at the same moment.",
   objects:[
     { id:'trailcam', icon:'📷', name:'Trail Camera', pos:POS3.trailcam,
       desc:"A ranger's camera, lashed to a post and aimed at the same patch of ground. Its last two frames are still pinned underneath.",
@@ -1248,15 +1251,15 @@ const ROOM3 = {
         ],
         solvedText:"Four carvings line up and a pin drops inside the post. The gate is unlocked — but the beam across it has not moved." } },
     { id:'gate', icon:'🌉', name:'Gorge Gate', pos:POS3.gate, hiddenUntil:'gatebox',
-      desc:"A counterweight beam bars the bridge, and the two winches that lift it stand at opposite ends of the platform — too far apart for one pair of hands.",
+      desc:"A counterweight beam bars the bridge. There is a winch at each end of the platform with a carved post beside it, and one winch on its own lifts nothing.",
       sprite:st=>ART.sprite(POS3.gate, 240, 92, gateWinchBody(st.solved)),
-      puzzle:{ type:'simul', opens:'gate',
-        stations:[{id:'gate-port',label:'Near Winch',icon:'⚙️'},{id:'gate-star',label:'Far Winch',icon:'⚙️'}],
-        need:2, pullLabel:'HAUL ON THREE',
+      puzzle:{ type:'pair', opens:'gate', ends:[{ id:'gate-near', label:'Near winch' }, { id:'gate-far', label:'Far winch' }],
+        ropes:{ 'gate-near':['leaf', 'snake', 'bird', 'frog'], 'gate-far':['moon', 'sun', 'beetle', 'fish'] }, haul:HAUL,
+        gm:`five heaves, both winches at the same moment — near: ${HAUL['gate-near'].join(', ')}; far: ${HAUL['gate-far'].join(', ')}`,
         hints:[
-          "This one needs people in two places at once. Anyone on a phone can take a winch.",
-          "Split the crew between the near winch and the far winch.",
-          "Once both winches show somebody on them, press HAUL ON THREE."
+          "Four ropes on your winch, and five pictures cut into the post beside it — and not one of them the same. Ask whoever is at the other winch what is on their ropes.",
+          "Each post is the order for the other winch. Start at the bottom, where the beam is resting: the collar is round the next picture. Tell each other what yours shows, then haul at the same moment.",
+          `The near winch hauls ${HAUL['gate-near'].join(', ')}. The far winch hauls ${HAUL['gate-far'].join(', ')}. One rope each, together, five times.`
         ],
         solvedText:"The beam lifts a foot, then two, then swings clear — and at that exact moment the undergrowth behind you erupts. You don't look. You run, boots hammering the planks, the whole bridge bucking under something that steps onto it behind you." } },
   ]

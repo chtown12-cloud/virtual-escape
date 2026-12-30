@@ -874,6 +874,8 @@ const frame = (keys, pulled = []) => {
 /* ---- the whistle, and the regulator ---- */
 function whistleBody(st) {
   let b = `<rect x="10" y="80" width="220" height="170" rx="14" fill="#241a0c" stroke="#5c4423" stroke-width="6"/>`
+    // the road book, open on its shelf
+    + `<path d="M22 226H112" stroke="#5c4423" stroke-width="7"/><path d="M28 176Q48 166 66 176Q84 166 104 176V220Q84 212 66 220Q48 212 28 220Z" fill="${M.paper}" stroke="#120c08" stroke-width="3.5"/><path d="M66 176V220M36 192H46L54 184M36 206H56M76 190H86L94 198M76 206H96" fill="none" stroke="${M.ink}" stroke-width="2.6"/>`
     + `<path d="M70 96V30" stroke="${M.brass}" stroke-width="8"/><circle cx="70" cy="24" r="14" fill="${M.brass}"/><path d="M70 30q30 -10 60 4" stroke="#8a7448" stroke-width="3" fill="none"/>`
     + `<rect x="120" y="150" width="90" height="56" rx="8" fill="#0d0805"/>`;
   // worked, the regulator is thrown wide and the whistle is blowing
@@ -884,6 +886,19 @@ function whistleBody(st) {
       + (st.live ? `<ellipse class="steam" cx="70" cy="0" rx="20" ry="10" fill="#c8ccda" opacity=".45"/>` : '');
   return b;
 }
+
+/* ---- the last mile ----
+   What stands beside the line between here and the junction, in the order it
+   comes out of the fog, and the road book: what the line does after each (up,
+   level or down) and which of them want a whistle. The book has things in it
+   that are not on this road, and every one of them has a twin that is. How it
+   is driven is in pairs/midnight.js. */
+const LAST_MILE = ['stones3', 'treeright', 'crowhat', 'platwho', 'crowbare', 'stones2', 'crown'];
+const ROAD_BOOK = [
+  { id:'treeleft', way:1 }, { id:'crowhat', way:0 }, { id:'stones3', way:1 }, { id:'platwho', way:-1, whistle:true },
+  { id:'stones2', way:0 }, { id:'platempty', way:1 }, { id:'treeright', way:-1 }, { id:'crowbare', way:1 },
+  { id:'crown', way:1, whistle:true },
+];
 
 const POS4 = {
   routecard: { x: 27.5,  y: 13.3, w: 5,     h: 11.1 },
@@ -896,12 +911,12 @@ const ROOM4 = {
   id:'locomotive', name:'Room 4 — The Locomotive', scene:'locomotive', stageFx:'rocking',
   relays:[{el:'rl-locomotive',mode:'pulse',period:2.4}],
   wrongVfx:'sparks',
-  intro:"The cab is empty, the fire is roaring, and the regulator is wide open. The junction is coming up fast.",
-  objective:"Set the road home at the junction, then <b>whistle and go</b>. Whatever opens a lock is somewhere else in this cab.",
+  intro:"The cab is empty and the fire is roaring. The Special has slowed to a crawl, a mile short of the junction, as though it were waiting to be told which way.",
+  objective:"Set the road home at the junction, then <b>take her there</b>. Whatever opens a lock is somewhere else in this cab.",
   entryBeat:"Nobody is driving. The firebox door swings open and shut on its own, feeding the fire, and the punch clicks once in the tender behind you.",
   entrySound:'firedoor',
   completeText:"The whistle screams, the points clatter under the wheels, and the Special leans onto the road home.",
-  chain:`The driver's route card shows this train, the crescent, going home to the crown: the terminus. On the diagram the road to the crown leaves the main line at point 2 and climbs again at point 5, both on the roads drawn with a gap (reverse), past signal 1 at the entry and signal 4 at the top; the ground frame wants exactly levers ${ROAD_HOME.slice().sort((a, b) => a - b).join(', ')} pulled → then the whistle and the regulator together.`,
+  chain:`The driver's route card shows this train, the crescent, going home to the crown: the terminus. On the diagram the road to the crown leaves the main line at point 2 and climbs again at point 5, both on the roads drawn with a gap (reverse), past signal 1 at the entry and signal 4 at the top; the ground frame wants exactly levers ${ROAD_HOME.slice().sort((a, b) => a - b).join(', ')} pulled → then the last mile, in fog: whoever is at the regulator sees each thing beside the line, and the road book says what the ground does after it and where to whistle. Three stones (up, full steam), a tree leaning right (down, shut), a scarecrow in a hat (level, half), somebody on a platform (down, shut, and whistle), a scarecrow with no hat (up, full), two stones (level, half), and the junction's signal with the crown (up, full, and whistle).`,
   objects:[
     { id:'routecard', icon:'🪪', name:"The Driver's Route Card", pos:POS4.routecard,
       desc:"Pinned by the cab window: where this train goes at the junction.",
@@ -924,17 +939,16 @@ const ROOM4 = {
         ],
         solvedText:"The levers go over with a long iron groan, and out in the dark ahead, the points swing for home." } },
     { id:'whistle', icon:'🚂', name:'Whistle & Regulator', pos:POS4.whistle, needs:'levers',
-      desc:"The road is set. Somebody on the whistle cord, somebody on the regulator, at the same moment.",
+      desc:"The road is set, and the fog is down on it. One of you sees what goes by. The other has the road book, which says what the line does after it.",
       deadDesc:"The whistle and the regulator. Go now and the train takes whatever road the junction is set to.",
       deadFigure:st=>ART.svg(240, 260, whistleBody(st)),
       sprite:st=>ART.sprite(POS4.whistle, 240, 260, whistleBody(st)),
-      puzzle:{ type:'simul', opens:'valve',
-        stations:[{id:'loco-whistle',label:'Whistle Cord',icon:'📯'},{id:'loco-regulator',label:'Regulator',icon:'🎚️'}],
-        need:2, pullLabel:'WHISTLE AND GO',
+      puzzle:{ type:'pair', opens:'points', ends:[{ id:'loco-regulator', label:'Regulator' }, { id:'loco-book', label:'Road book' }], road:LAST_MILE, book:ROAD_BOOK,
+        gm:'three stones: full. Tree leaning right: shut. Scarecrow in a hat: half. Somebody on the platform: shut, and whistle. Scarecrow with no hat: full. Two stones: half. The signal with the crown: full, and whistle',
         hints:[
-          "This takes two pairs of hands at once. Anyone on a phone can take the whistle or the regulator.",
-          "Split up: one of you on the whistle cord, one on the regulator.",
-          "Once both show somebody in place, press WHISTLE AND GO."
+          "Whoever has the regulator sees things come out of the fog, and not the ground past them. The road book has a picture of each, and of what the line does after it. Say exactly what you see: there are two of everything, not quite alike.",
+          "Full steam going up, half on the level, shut going down, and set before you are past the thing. Where the book draws a whistle, pull the cord just as it goes by: the one at the window has to say when.",
+          "Three stones: full. Tree leaning right: shut. Scarecrow in a hat: half. Somebody on the platform: shut, and whistle. Scarecrow with no hat: full. Two stones: half. The signal with the crown: full, and whistle."
         ] } },
   ]
 };

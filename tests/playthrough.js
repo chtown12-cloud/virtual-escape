@@ -10,6 +10,7 @@
    confirms the score card and the chains.
 */
 const { launch } = require('./browser');
+const PAIRS = require('./pairmoves');
 
 const BASE = process.env.BASE || 'http://localhost:8787';
 const ALL = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
@@ -198,8 +199,11 @@ async function work(page, lock) {
     }), lock.want);
   } else if (t === 'tune') {
     await page.evaluate((v) => { const s = document.getElementById('tune-slider'); s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); }, lock.want);
-  } else if (t === 'simul') {
-    await page.click('#simul-pull', { force: true });
+  } else if (t === 'pair') {
+    // two ends and one pair of hands: both of them are on this screen (a crew's turn at them is tests/pairs.js)
+    if (await page.locator('#modal .pair-end').count() !== 2) throw new Error(`${lock.id}: somebody alone was not given both ends`);
+    await PAIRS.hurry(page, 'midnight/whistle');
+    await PAIRS.open(() => page, `${await page.evaluate(() => ACTIVE.id)}/${lock.id}`);
   } else if (t === 'keypad') {
     for (const d of lock.want.split('')) await page.click(`.pad-key[data-k="${d}"]`, { force: true });
     await page.click('.pad-key.go', { force: true });

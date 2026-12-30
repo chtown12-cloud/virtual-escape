@@ -16,7 +16,7 @@ and race the clock.
 | ❄️ **Station Erebus** | Silent Antarctic research station | Something that thawed out of core E-9 |
 | 🚂 **The Midnight Special** | A 1927 express that never arrives | The Conductor, punching tickets nobody bought |
 
-Every scenario: 4 rooms, 10 to 17 locks, illustrated animated scenes (SVG parallax,
+Every scenario: 4 rooms, 11 to 17 locks, illustrated animated scenes (SVG parallax,
 fog, snow, fireflies, film grain), discoverable glowing hotspots, an unseen
 monster delivered through narrative beats, and a synthesized soundscape in which
 every room has its own echo and half a dozen things that can happen in it (surf,
@@ -42,6 +42,14 @@ frame; no lock carries
 instructions, and no clue says which lock it belongs to. An open lock changes
 the room, not just its own close-up. Expect to be properly stuck now and
 then: a hint or two per room is normal.
+
+**And one lock in every story takes two people.** It has two ends, each of you
+gets one, and what you can see is what the *other* one needs — so you have to
+tell each other. Two winches, each with the other's ropes carved beside it. A
+crawler in a duct: one of you has its camera, the other has the tracker, and
+there is something else on the tracker. Two tuning forks drawing a shape in
+light. Two direction finders on one voice. A train in fog, with one of you at
+the window and the other holding the book of what the road does next.
 
 The rules are written down in
 [PUZZLES.md](PUZZLES.md), and the ones a machine can check are enforced by
@@ -88,9 +96,12 @@ physical room.
   itself if the host was only reloading.
 - Nobody is ever locked out: any number of people can join the same puzzle, and
   one person **can** solve alone.
-- The **Gorge Gate** in the island scenario is a *simultaneity lock* — two
-  winches that must be manned at the same time by different people. Its
-  requirement scales to your crew size, so a team of two or three is never stuck.
+- The lock with **two ends** in each story gives one to each of two people,
+  wherever they are: the shared screen and a phone, or two phones. While only
+  one is manned, everybody else's screen says *one more needed*. If nobody
+  comes, whoever is there is offered both ends; if somebody turns up later, one
+  of them is theirs, as it was left. They can swap ends, and anybody watching
+  can take over. On your own you have both from the start.
 
 ### Setting up live phone sync (one-time, ~2 minutes)
 
@@ -161,14 +172,17 @@ Nothing ever hard-fails.
 an in-memory store, so you can try phone play with no accounts or setup at all.
 
 **A note on privacy:** the only things stored are a self-chosen nickname, an
-emoji, which puzzle each person is sitting at, and which puzzles are solved. No
-accounts, no cookies, no email, no analytics. The game never writes puzzle
-answers or hint text to the database, and a finished game deletes itself when
-the host closes the tab or hits Play Again.
+emoji, which puzzle each person is sitting at, which puzzles are solved, and how
+the two ends of a lock stand while somebody is at it. No accounts, no cookies,
+no email, no analytics. The game never writes puzzle answers or hint text to the
+database, and a finished game deletes itself when the host closes the tab or
+hits Play Again.
 
 **What it costs:** effectively nothing. A whole 45-minute game with five phones
 moves on the order of **1 MB** — the session is about 1.5 KB and gets pushed to
-each device whenever something changes. Firebase's free tier includes 10 GB of
+each device whenever something changes. A lock with two ends says more while it
+is being worked: about 0.1 MB a minute for the train, which never stands still,
+and less than half that for the others. Firebase's free tier includes 10 GB of
 downloads a month, which is roughly **ten thousand games**; on a paid plan the
 rate is $1/GB, so a game costs about **a tenth of a cent**. Storage is
 negligible and self-cleaning. The only free-tier limit worth knowing is 100
@@ -204,7 +218,8 @@ quick-reference version.
 
 # GAME MASTER QUICK REFERENCE
 
-Answers per scenario, in solve order. (Full chains and all hint text: in-game GM panel.)
+Answers per scenario, in solve order. 👥 marks the lock that takes two people.
+(Full chains and all hint text: in-game GM panel.)
 
 ## 🏝️ The Wreck of the Eldermoor
 
@@ -212,7 +227,7 @@ Answers per scenario, in solve order. (Full chains and all hint text: in-game GM
 |------|---------|
 | 1 · The Beach | crate **2457** (glass floats, counted by ring colour: blue, red, white, yellow) → chest **CORAL** (the flags on the mast, read with the signal-book page) → the torn chart, pieced together → binnacle **W N W S W N N** (the chart's course; its rose puts north to the right) |
 | 2 · The Radio Station | breakers **2, 5, 6** up (antenna, receiver, lamp — followed along the cables) → receiver tuned to **103.7** → drawer **RAVEN** (morse off the tape) → hatch clock **9:40** (the logbook) → plugs **blue, yellow, red, green** (the photograph is a reflection) |
-| 3 · The Jungle Path | pack: **cairn, flower, branch** left up (what is still standing in the second trail-camera frame) → stones **1st, 3rd, 4th, 6th, 8th** (numbered, in the lantern's light) → gate box **snake, frog, moon, fish** (cut card on the carvings, missing corner to the nail) → Gorge Gate = **both winches at once** |
+| 3 · The Jungle Path | pack: **cairn, flower, branch** left up (what is still standing in the second trail-camera frame) → stones **1st, 3rd, 4th, 6th, 8th** (numbered, in the lantern's light) → gate box **snake, frog, moon, fish** (cut card on the carvings, missing corner to the nail) → Gorge Gate 👥 near winch **frog, leaf, bird, frog, snake**, far winch **sun, fish, moon, sun, beetle**, one rope each at the same moment (each post is the other winch's order, bottom up) |
 | 4 · The Escape Raft | flare locker **61835** (the photographs in the order they were taken) → logs: middling, longest, shortest, second longest, second shortest → winch clock **6:00** (the crescent moon's tide; anything from 5:30 to 6:30 opens it) → flares **· · · — — — · · ·** |
 
 ## 🚀 Derelict: The Prospero
@@ -222,7 +237,7 @@ Answers per scenario, in solve order. (Full chains and all hint text: in-game GM
 | 1 · The Cryo Bay | locker **7385** (bolt, snowflake, trefoil, drop: each picture's pipe colour, then that colour's number on the crate) → terminal: **snowflake, medic, kettle, leaf, antenna, bulb, lift** (the one way through the evacuation plan) → lift **39567** (pods 1, 2, 3, 5, 6: top half of each digit on the terminal, bottom half on the pod) |
 | 2 · The Bridge | log **ORBIT** (the five worn keys) → helm **crown, key, fish, snake** (the four ringed constellations, named from the chart) → comms **blue, yellow, red, blue, green, yellow** (the speaker's lamp) → chronometer **8:00** (star wheel turned to match the sky; read the pointer) → reactor rods **4, 2, 5, 1, 3** (red, yellow, green, blue, white, off the core scope) |
 | 3 · Hydroponics | specimen case **vine, mushroom, branch, flower, leaf** (ranked by height) → seed vault **7234** (leaf 7, vine 2, mushroom 3, flower 4, from the weigh log) → manifold: bed 1 **yellow + blue**, bed 2 **red + yellow**, bed 3 **red + blue** (to mix the feed card's green, orange, purple) → airlock **3524** (the knocks in the vent) |
-| 4 · The Escape Pod Bay | clamp release **up, right, down, up, left, down** (the tags, one to six) → tanks **white 5, orange 4, blue 2** (the three-engine row, matched by cap colour) → door timer **4:35** (station five marks out, bay clock at 11:35) → ignition: hold to **6.4** and let go |
+| 4 · The Escape Pod Bay | clamp release **up, right, down, up, left, down** (the tags, one to six) → tanks **white 5, orange 4, blue 2** (the three-engine row, matched by cap colour) → duct crawler 👥 **ahead, right, left, right, left**; set off the **square** knocker; **left, right, right, left, left**, straight on (the camera sees walls, the tracker sees what is waiting) → door timer **4:35** (station five marks out, bay clock at 11:35) → ignition: hold to **6.4** and let go |
 
 ## ⚡ Castle Vorstag
 
@@ -230,7 +245,7 @@ Answers per scenario, in solve order. (Full chains and all hint text: in-game GM
 |------|---------|
 | 1 · The Gatehouse Court | well face **right, down, left, left, up, right** (the six gargoyles' gazes) → strongbox **crown, key, tower, raven** (what each row of the shield wall is missing) → keep door pins **3, 4, 1, 5, 2** (the raven key's teeth, tip first from the right-hand keyhole) |
 | 2 · The Library | cabinet **CAGED** (the white pieces' columns) → organ pipes **2, 5, 1, 3, 4, 5, 2** counted from the left (the music box: short tooth, short pipe) → lectern **9376** (the missing volumes by ribbon: gold IX, red III, green VII, blue VI) → orrery **snake, crab, raven, beetle** (sun, moon, star, comet, through the opera glass) |
-| 3 · The Laboratory | locker **6284** (the four gauges) → jars **green, yellow, purple, red, blue**, feather to anvil (the chalkboard's weighings) → dumbwaiter **blue, red, yellow, green** (the slab's clamps at head, heart, hand, foot) |
+| 3 · The Laboratory | locker **6284** (the four gauges) → jars **green, yellow, purple, red, blue**, feather to anvil (the chalkboard's weighings) → the forks 👥 weight on the wall's fork at the **2nd** notch from the handle, on the plate's at the **4th**, and strike both (five humps along the top, three up the side) → dumbwaiter **blue, red, yellow, green** (the slab's clamps at head, heart, hand, foot) |
 | 4 · The Tower | winch **anticlockwise, clockwise, still, anticlockwise, anticlockwise, clockwise** (sun, moon, star, bell, crown, key, off the gear train) → capacitor **4, 1, 3** (red, yellow, blue: the photograph is a negative) → great clock **8:05** (the church clock, the right way up) → rod: sweep to **73** |
 
 ## ❄️ Station Erebus
@@ -240,7 +255,7 @@ Answers per scenario, in solve order. (Full chains and all hint text: in-game GM
 | 1 · The Perimeter | sign-out tags **hole, snowcat, antenna, drum** (zigzag, chevrons, bars, dots: sweep the new snow off the boot prints and follow each tread) → snowcat **2834** (the full drums, sunk in the snow, left to right) → storm door **4:30** (the mast's shadow halfway between 16 and 17) |
 | 2 · Crew Quarters | foot locker **white, red, black, yellow** (fish, crab, penguin, bird: each player's two dice from the start, ladders and snakes taken) → generator room door **3, 8, 1, 6, 9** (the warm prints through the thermal camera, faintest first) → generator panel **red 5, yellow 2, green 4, blue 1** (the day tanks' fuel, glowing through the camera) |
 | 3 · The Ice Core Lab | cold safe **187** (E-9's piece found in the core log, its red arrow pointing up) → airlock **diatom, beetle, amoeba** (wells one, two and three under the microscope, each sharp at its own turn of the knob) |
-| 4 · The Radio Tower | flare box **250** (the sock streams toward 70; the wind comes from the other side) → runway: the T's **crossbar across the left (west) end, its stem along the middle row** |
+| 4 · The Radio Tower | flare box **250** (the sock streams toward 70; the wind comes from the other side) → runway: the T's **crossbar across the left (west) end, its stem along the middle row** → direction finders 👥 both pins in the **mountain**, then the **flag**, then the **hut** (the one mark that is on both lines; the third time, the hut's own set is loud whichever way it points) |
 
 ## 🚂 The Midnight Special
 
@@ -249,7 +264,7 @@ Answers per scenario, in solve order. (Full chains and all hint text: in-game GM
 | 1 · The Baggage Car | mail cage **blue, green, red, yellow** (the trunks in the order their stations come on the line: anchor, key, star, fish) → strongbox **4, 7, 5** (seats on the tickets punched with the Conductor's crescent: fish, anchor, star) → gangway ticket punched at **anchor, key, star, leaf, fish** (the crescent stops on the line) |
 | 2 · The Sleeper Corridor | berth 13 card **2:35** (her ticket says leaf; the timetable's crescent column; anything from 2:25 wakes her in time) → gramophone up to **78** → call bells **12, 15, 11, 16, 14** (her record's five notes) |
 | 3 · The Dining Car | till **295** (two soups, a fish, two pies, three teas) → spirits cabinet **NIGHT** (the cocktail card's bottles in pouring order: square, flask, stubby, long, slim) → vestibule clock **3:10** (the platform clock of the station that keeps going past) |
-| 4 · The Locomotive | ground frame levers **1, 2, 4 and 5** pulled (the entry signal, both points over, the home signal: the road to the crown) → whistle and regulator together |
+| 4 · The Locomotive | ground frame levers **1, 2, 4 and 5** pulled (the entry signal, both points over, the home signal: the road to the crown) → the last mile 👥 three stones **full**; tree leaning right **shut**; scarecrow in a hat **half**; somebody on the platform **shut, whistle**; scarecrow with no hat **full**; two stones **half**; the signal with the crown **full, whistle** (one sees them out of the window, the other has the road book) |
 
 Room transitions hold on a title card until the team clicks ENTER.
 
@@ -282,6 +297,17 @@ Line):
   gauge — plus what a clue can let you do to it (a lantern, a card or a wheel
   you turn, something to play, something to watch). Each keeps its working
   state, so a half-set lock is as you left it.
+- **`lib/pair.js`** — what the locks with two ends have in common: who is at
+  which end, handing both to somebody alone, paying for a mistake once, and
+  naming both people for it. Each end is only ever written by whoever is holding
+  it, and goes to the other several times a second in a small record beside the
+  game's own (`NET.live`), under the same rules, so that a lever being moved does
+  not send the whole session to everybody. Where that record is refused, or there
+  is only the REST API, the same thing goes through the session, a little slower.
+- **`pairs/*.js`** — how each of those locks works, one file to a story:
+  drawings, rules, and what happens while you are at it. 4 to 9 KB on the wire,
+  fetched with `lib/pair.js` once the crew is in the game, so nobody waits for
+  them on the way in.
 - **`lib/art.js`** — the drawing kit the rebuilt scenarios draw their props
   with: one drawing serves as the close-up (`ART.svg`) and as the object
   standing in the room (`ART.sprite`), plus a shared picture alphabet
@@ -297,7 +323,7 @@ Line):
   that changed it. Firebase would — it raises a page's own write back at it
   before the write returns — and the game being re-entered half way through a
   button press is how the shared screen once walked from room 1 into room 3.
-- **`lib/session.js`** — the session rules (join, sit, begin, solve, hint, advance) as
+- **`lib/session.js`** — the session rules (join, sit, swap, begin, solve, hint, advance) as
   one pure module. It runs *inside a Firebase transaction* on the client and
   *inside the request handler* on the server, so both transports enforce
   identical rules. `normalizeRoom()` absorbs Realtime Database's habit of
@@ -339,5 +365,5 @@ Line):
   [PUZZLES.md](PUZZLES.md) for the shape of a clue and a lock.
 
 Adding a sixth scenario = one new file in `scenarios/` plus its entry in
-`scenarios/index.js`, and one in `endings/` (without it the story ends with
-the score card).
+`scenarios/index.js`, one in `pairs/` for the lock that takes two people, and
+one in `endings/` (without it the story ends with the score card).

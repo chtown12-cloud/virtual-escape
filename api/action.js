@@ -1,7 +1,7 @@
 /* ============================================================
    POST /api/action  { code, playerId, action, ... }
 
-   One endpoint for every mutation: join, ping, sit, stand, begin,
+   One endpoint for every mutation: join, ping, sit, stand, swap, live, begin,
    solve, hint, wrong, advance, finish. All validated in lib/session.js.
 
    Concurrency: sessions are tiny and writes are last-write-wins, but

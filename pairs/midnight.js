@@ -1,0 +1,207 @@
+/* ============================================================
+   MIDNIGHT — the last mile.
+
+   The road is set and the fog is down on it. Whoever has the regulator sees
+   things come up out of the fog beside the line, one at a time, and cannot
+   see the ground past them. Whoever has the road book has a picture of each,
+   and of what the line does after it, and no idea which is next. Full steam
+   going up, half on the level, shut going down: set before you are past it.
+   Some of them want a whistle as you go by. The cord is by the book, and only
+   the one at the window can say when.
+
+   There are two of everything out there, not quite alike. A mistake stops the
+   train and backs it up, and brings the Conductor a coach nearer; the third
+   one brings him to the cab.
+   ============================================================ */
+(function () {
+  const A = ART, W = 420, H = 400, S = 3, EX = 112, GY = 214;          // the picture: pixels to a metre, where the engine sits in it, and the rail
+  const FIRST = 84, GAP = 96, AFTER = 16, RUN = 46, RISE = 12;         // metres: to the first thing, between them, from each to where the ground turns, how long it goes on, how far
+  const WAY = [4, 10, 14];                                             // how fast she goes on the level: shut, half, full
+  const EARLY = 3200, LATE = 700;                                      // a whistle counts from this long before you are level with it to this long after
+  const LIVES = 3;
+  const PAPER = '#efe6cc', INK = '#2c1c0e', BRASS = '#c9a04a', RED = '#a3322a', NIGHT = '#06080e';
+  const SAYS = {
+    up: 'Not enough steam for the hill. She stops, and slides back.', down: 'Too much steam for the way down. The brakes grab her at the edge.',
+    fast: 'Too much steam. The road was flat there, and the brakes go on by themselves.', slow: 'She runs out of breath. The road was flat there.',
+    quiet: 'Nobody heard you coming. The brakes go on by themselves.', caught: '“Tickets, please.” The lamps go down. When they come up, you are back at the levers.',
+  };
+
+  const at = (i) => FIRST + GAP * i;
+  const smooth = (u) => { const q = Math.max(0, Math.min(1, u)); return q * q * (3 - 2 * q); };
+  const wayOf = (p, i) => p.book.find((e) => e.id === p.road[i]).way;
+  /** How high the line is, x metres along. */
+  const height = (p, x) => p.road.reduce((h, id, i) => h + wayOf(p, i) * RISE * smooth((x - at(i) - AFTER) / RUN), 0);
+  const lean = (p, x) => Math.atan((height(p, x + 5) - height(p, x - 5)) / 10) * -180 / Math.PI;
+  const quiet = (fn) => { try { fn(); } catch (e) { /* it can be seen as well */ } };
+
+  /* ---------- what stands beside the line: drawn once, for the window and for the book ---------- */
+  const tree = (c) => `<path d="M-13 0Q-5 -34 6 -56L24 -84L32 -79L18 -48Q9 -26 9 0Z" fill="${c}"/><path d="M8 -54Q-6 -66 -10 -92M-4 -70L-24 -80M15 -64Q34 -64 48 -56M26 -82Q22 -100 26 -118M24 -98L10 -110M30 -80Q46 -92 62 -94M46 -90L54 -108" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/>`;
+  const stone = (x, h, w, t, c) => `<path d="M${x - w / 2} 0L${x - w / 2 + 3 + t} ${-h + 10}Q${x + t} ${-h - 6} ${x + w / 2 - 4 + t} ${-h + 7}L${x + w / 2} 0Z" fill="${c}"/>`;
+  const crow = (c) => `<path d="M-3.5 0V-104H3.5V0Z" fill="${c}"/><path d="M-47 -82H47V-75H-47Z" fill="${c}"/><path d="M-24 -84H24L31 -34L19 -42L10 -26L-2 -40L-14 -27L-20 -42L-32 -32Z" fill="${c}"/>
+    <path d="M-48 -82L-24 -83V-62L-33 -50L-37 -62L-46 -54ZM48 -82L24 -83V-62L33 -50L37 -62L46 -54Z" fill="${c}"/><circle cy="-95" r="12.5" fill="${c}"/>`;
+  const plat = (c, l) => `<path d="M-52 0V-15H52V0Z" fill="${c}"/><path d="M-56 -19H56V-13H-56Z" fill="${c}"/><path d="M-35 -16V-88M-35 -88Q-35 -98 -22 -98" fill="none" stroke="${c}" stroke-width="5"/><path d="M-30 -98H-14L-10 -84H-34Z" fill="${c}"/><circle cx="-22" cy="-81" r="6" fill="${l}"/><path d="M-8 -16V-30H8M8 -16V-44" fill="none" stroke="${c}" stroke-width="4"/>`;
+  const waits = (c) => `<path d="M24 -18L26 -58Q26 -70 34 -71Q43 -70 43 -58L45 -18Z" fill="${c}"/><circle cx="34.5" cy="-79" r="8" fill="${c}"/><path d="M24 -84H45M28 -85V-93H41V-85" stroke="${c}" stroke-width="3.6" fill="${c}"/><path d="M46 -36H60V-20H46Z" fill="${c}"/><path d="M50 -36V-40H56V-36" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+  const THINGS = {
+    treeleft: (c) => `<g transform="scale(-1 1)">${tree(c)}</g>`, treeright: tree,
+    stones2: (c) => stone(-21, 84, 27, 3, c) + stone(20, 60, 25, -2, c),
+    stones3: (c) => stone(-35, 56, 25, 3, c) + stone(0, 90, 27, 0, c) + stone(35, 66, 24, -3, c),
+    crowhat: (c) => crow(c) + `<path d="M-25 -102Q0 -97 25 -102Q22 -107 11 -106L8 -123Q0 -127 -8 -123L-11 -106Q-22 -107 -25 -102Z" fill="${c}"/>`,
+    crowbare: (c) => crow(c) + `<path d="M-6 -106L-10 -114M0 -107V-117M6 -106L11 -113" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+    platempty: plat, platwho: (c, l) => plat(c, l) + waits(c),
+    crown: (c, l) => `<path d="M-4 0V-112H4V0Z" fill="${c}"/><path d="M4 -112H46V-99H4Z" fill="${l}" stroke="${c}" stroke-width="3" transform="rotate(${l === '#5fd08a' ? -34 : 0} 4 -106)"/><circle cx="-11" cy="-105" r="7.5" fill="${l}" stroke="${c}" stroke-width="3"/><circle cy="-62" r="20" fill="${PAPER}" stroke="${c}" stroke-width="4"/>${A.glyph('crown', -13, -75, 26, INK)}`,
+  };
+  const pipe = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 16V2H5V16ZM-8 0V-12Q-8 -19 0 -19T8 -12V0Z" fill="${c}"/><path d="M-8 -5H8" stroke="${PAPER}" stroke-width="2.6"/><path d="M-13 -12L-22 -16M-13 -4H-23M13 -12L22 -16M13 -4H23" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/></g>`;
+  /** The three plates: shut, half and full. The same three are on the regulator and in the book. */
+  const plate = (x, y, r, n) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${n === 2 ? INK : PAPER}"/>` + (n === 1 ? `<path d="M${x} ${y - r}A${r} ${r} 0 0 0 ${x} ${y + r}Z" fill="${INK}"/>` : '') + `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="${(r / 5).toFixed(1)}"/>`;
+
+  /* ---------- the regulator, and the window over it ---------- */
+  const engine = `<g fill="${NIGHT}"><path d="M-58 -10V-54H-24V-10Z"/><path d="M-62 -58H-20V-52H-62Z"/><path d="M-24 -14V-42Q-24 -45 -20 -45H34Q42 -45 42 -30T34 -14Z"/><path d="M-8 -44Q-8 -54 0 -54T8 -44ZM22 -44L20 -64H36L33 -44Z"/><path d="M-60 -14H46L56 -4H-60Z"/></g>
+    <rect x="-52" y="-48" width="20" height="16" rx="2" fill="#ffb45e"/><path d="M-20 -30H38M10 -44V-15" stroke="#4d3b1e" stroke-width="2"/><circle cx="43" cy="-34" r="4.5" fill="#ffe9b0"/>
+    ${[-44, -16, 8, 32].map((x, i) => `<circle cx="${x}" cy="-8" r="${i ? 10 : 8}" fill="${NIGHT}" stroke="#6c5a34" stroke-width="2.6"/>`).join('')}<path data-p="rod" d="M-16 -8H32" stroke="#b9a57c" stroke-width="3"/>`;
+  const coach = `<path d="M-66 -10V-50Q-66 -54 -62 -54H42Q46 -54 46 -50V-10Z" fill="${NIGHT}"/><path d="M-68 -52Q-10 -64 48 -52Z" fill="${NIGHT}"/>${[-54, -30, -6, 18].map((x) => `<rect x="${x}" y="-44" width="16" height="15" rx="2" fill="#c9a04a" opacity=".8"/>`).join('')}<circle cx="-46" cy="-6" r="7" fill="${NIGHT}" stroke="#4d3b1e" stroke-width="2"/><circle cx="26" cy="-6" r="7" fill="${NIGHT}" stroke="#4d3b1e" stroke-width="2"/>`;
+  function windowAndRegulator(p) {
+    let b = `<rect width="${W}" height="${H}" rx="12" fill="#2c1c0e"/><clipPath id="mn-win"><rect x="12" y="12" width="396" height="252" rx="8"/></clipPath>`
+      + `<linearGradient id="mn-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1226"/><stop offset=".5" stop-color="#2b3655"/><stop offset=".84" stop-color="#7682a0"/><stop offset="1" stop-color="#8d98b2"/></linearGradient>`
+      + `<linearGradient id="mn-fog" gradientUnits="userSpaceOnUse" x1="${EX + 30}" y1="0" x2="${EX + 84}" y2="0"><stop offset="0" stop-color="#7f8aa6" stop-opacity="0"/><stop offset="1" stop-color="#7f8aa6"/></linearGradient>`
+      + ['#070a12', '#c4cde0'].map((c, i) => `<linearGradient id="mn-g${i}" data-p="g${i}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')
+      + `<linearGradient id="mn-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".34"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient><linearGradient id="mn-far" x1="0" y1="0" x2="1" y2="0"><stop offset=".55" stop-color="#8590ab" stop-opacity="0"/><stop offset="1" stop-color="#8590ab"/></linearGradient>`;
+    b += `<g clip-path="url(#mn-win)"><rect x="12" y="12" width="396" height="252" fill="url(#mn-sky)"/><circle cx="318" cy="54" r="34" fill="#dfe6f5" opacity=".12"/><path d="M326 36A20 20 0 1 0 326 72A16 16 0 1 1 326 36Z" fill="#e8ecf5"/>`
+      + [[60, 40], [112, 66], [164, 34], [206, 78], [250, 30], [372, 92], [36, 88]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1 + (i % 3) * 0.4}" fill="#dfe6f5" opacity=".7"/>`).join('');
+    b += `<path data-p="hills" d="M0 214V170Q60 140 120 168T260 160T420 172T560 158T700 170T840 160V214Z" fill="#46527180"/>`;
+    // the things, and the ground, which is one long drawing pulled along under the engine
+    b += `<g data-p="world">` + p.road.map((id, i) => `<g data-p="t${i}" transform="translate(${at(i) * S} ${(-height(p, at(i)) * S).toFixed(1)})">${THINGS[id](NIGHT, id === 'crown' ? RED : '#ffe9b0')}</g>`).join('');
+    const end = at(p.road.length) + 60; let d = `M-400 ${-height(p, 0) * S}`;
+    for (let x = 0; x <= end; x += 4) d += `L${x * S} ${(-height(p, x) * S).toFixed(1)}`;
+    b += `<path d="${d}V420H-400Z" fill="url(#mn-g0)"/><path d="${d}" fill="none" stroke="url(#mn-g1)" stroke-width="2.4"/></g>`;
+    b += `<path data-p="fog" d="M${EX + 30} ${GY + 2}q30 -12 62 -5t62 -3t62 2t62 -2t62 2V310H${EX + 30}Z" fill="url(#mn-fog)"/><rect x="12" y="12" width="396" height="252" fill="url(#mn-far)"/>`;
+    b += [0, 1, 2, 3, 4].map((i) => `<ellipse data-p="s${i}" rx="8" ry="6" fill="#aab4ca" opacity="0"/>`).join('') + `<ellipse data-p="blow" rx="26" ry="13" fill="#fff" opacity="0"/>`;
+    b += `<g data-p="coach">${coach}</g><g data-p="engine"><path d="M46 -34L212 -70V2Z" fill="url(#mn-beam)"/>${engine}<g data-p="sparks" opacity="0">${[[-30, 3], [4, 5], [26, 2]].map(([x, y]) => `<path d="M${x} ${y}l-16 -7M${x - 2} ${y}l-20 0M${x} ${y}l-13 5" stroke="#ffd98c" stroke-width="2.6"/>`).join('')}</g></g></g>`;
+    b += `<rect x="12" y="12" width="396" height="252" rx="8" fill="none" stroke="#120c08" stroke-width="5"/><rect x="7" y="7" width="406" height="262" rx="11" fill="none" stroke="#7d6126" stroke-width="5"/>`;
+    // the regulator: a lever that swings across three plates
+    b += `<path d="M40 398Q210 292 380 398" fill="none" stroke="#120c08" stroke-width="26" opacity=".55"/><g data-p="lever" style="transform-origin:210px 520px;transition:transform .16s"><path d="M210 420V342" stroke="#120c08" stroke-width="20" stroke-linecap="round"/><path d="M210 420V342" stroke="#8a7448" stroke-width="12" stroke-linecap="round"/><circle cx="210" cy="342" r="17" fill="${RED}" stroke="#120c08" stroke-width="4"/><path d="M203 336q4 -6 9 -6" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></g>`;
+    [[84, 316], [210, 300], [336, 316]].forEach(([x, y], n) => { b += `<g data-do="lever:${n}"><rect x="${x - 62}" y="272" width="124" height="124" fill="#000" opacity="0"/><rect data-p="lit${n}" x="${x - 34}" y="${y - 30}" width="68" height="60" rx="12" fill="#ffd98c" opacity="0"/><rect x="${x - 29}" y="${y - 25}" width="58" height="50" rx="8" fill="${PAPER}" stroke="#120c08" stroke-width="3.5"/>${plate(x, y, 17, n)}</g>`; });
+    return A.svg(W, H, b);
+  }
+
+  /* ---------- the road book, the cord, and the door behind you ---------- */
+  const CELL = [98, 126], cellOf = (i) => [14 + (i % 4) * CELL[0], 64 + Math.floor(i / 4) * CELL[1]];
+  /** The line in the book: level from x0 to x1, and then what it does, with an arrow on the end of it. */
+  const line = (x0, x1, y, way, len = 27) => { const ex = x1 + len, ey = y - way * len, a = Math.atan2(ey - y, len), head = (d) => `${(ex - 11 * Math.cos(a + d)).toFixed(1)} ${(ey - 11 * Math.sin(a + d)).toFixed(1)}`; return `<path d="M${x0} ${y}H${x1}L${ex} ${ey}M${head(0.6)}L${ex} ${ey}L${head(-0.6)}" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  function bookAndCord(p) {
+    let b = `<rect width="${W}" height="${H}" rx="12" fill="#2c1c0e"/><rect x="8" y="8" width="404" height="308" rx="6" fill="${PAPER}" stroke="#120c08" stroke-width="4"/><path d="M210 10V314" stroke="#b9a57c" stroke-width="3" opacity=".6"/>`;
+    // what each kind of ground wants
+    [[66, 1, 2], [194, 0, 1], [322, -1, 0]].forEach(([x, way, n]) => { b += `${line(x - 34, x - 18, 35 + way * 12, way, 25)}${plate(x + 34, 35, 13, n)}`; });
+    b += `<path d="M20 60H400" stroke="#b9a57c" stroke-width="2.4"/>`;
+    p.book.filter((e) => e.id !== 'crown').forEach((e, i) => {
+      const [x, y] = cellOf(i);
+      b += `<g transform="translate(${x + 35} ${y + 92}) scale(.68)">${THINGS[e.id](INK, PAPER)}</g>${line(x + 4, x + 66, y + 93, e.way)}${e.whistle ? pipe(x + 80, y + 24, 0.8, RED) : ''}<path data-p="done-${e.id}" d="M${x + 8} ${y + 50}l14 16l30 -40" fill="none" stroke="${RED}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>`;
+    });
+    // the junction, which is always last
+    const J = p.book.find((e) => e.id === 'crown');
+    b += `<rect x="8" y="324" width="146" height="68" rx="6" fill="${PAPER}" stroke="#120c08" stroke-width="4"/><g transform="translate(42 384) scale(.48)">${THINGS.crown(INK, RED)}</g>${line(20, 78, 384, J.way, 26)}${pipe(130, 366, 0.72, RED)}`;
+    // the glass in the door behind you
+    b += `<clipPath id="mn-door"><rect x="164" y="326" width="92" height="64" rx="5"/></clipPath><g clip-path="url(#mn-door)"><rect x="164" y="326" width="92" height="64" fill="#0a0705"/><path d="M196 344H224V384H196ZM164 326L196 344M256 326L224 344M164 390L196 384M256 390L224 384" fill="#140d08" stroke="#3a2a16" stroke-width="2.4"/>`
+      + `<g data-p="him"><ellipse cy="-16" rx="26" ry="26" fill="#ffd98c" opacity=".22"/><path d="M-10 10L-9 -22Q-9 -29 0 -30Q9 -29 9 -22L10 10Z" fill="#0a0f1c" stroke="#8a93ad" stroke-width="1.2"/><path d="M-6 -30V-38H6V-30M-8 -38H8L6 -43H-6Z" fill="#0a0f1c" stroke="#8a93ad" stroke-width="1.2"/><path d="M0 -20V4" stroke="#c9a04a" stroke-width="1.4" stroke-dasharray="1.6 4"/><circle cx="14" cy="-8" r="5" fill="#ffe9b0"/><path d="M14 -13V-18" stroke="#c9a04a" stroke-width="1.6"/></g></g><rect x="164" y="326" width="92" height="64" rx="5" fill="none" stroke="#7d6126" stroke-width="5"/>`;
+    // the cord
+    b += `<rect x="266" y="326" width="146" height="64" rx="8" fill="#3a2a16" stroke="#120c08" stroke-width="4"/><g data-p="puff" opacity="0"><ellipse cx="300" cy="330" rx="24" ry="10" fill="#fff"/><ellipse cx="320" cy="320" rx="15" ry="7" fill="#fff"/></g>${pipe(300, 360, 1.25, BRASS)}<g data-p="cord" style="transition:transform .1s"><path d="M364 326V350" stroke="#b79a63" stroke-width="4"/><rect x="336" y="348" width="58" height="20" rx="10" fill="#8a5a2a" stroke="#120c08" stroke-width="3.5"/><path d="M344 354H386" stroke="#c98f52" stroke-width="3" stroke-linecap="round"/></g><rect data-do="whistle" x="262" y="318" width="156" height="80" fill="#000" opacity="0"/>`;
+    return A.svg(W, H, b);
+  }
+  const HIM = [[210, 372, 0.34], [210, 376, 0.62], [208, 386, 1.05]];
+
+  PAIR.add('midnight/whistle', {
+    // the regulator: g, where the lever is; x and v, how far along and how fast; on, whether she has been started; i, how many things are behind her
+    //   ps and ok: when she drew level with the next one, and whether the lever was right; bk and to: braking (1) or backing up (2), and to where
+    //   n: mistakes since he was last in the cab; ev and kind: the last thing that happened
+    // the book: w and t, how many times the cord has been pulled, and when it last was
+    fresh: () => ({ g: 0, x: 0, v: 0, on: 0, i: 0, ps: 0, ok: 0, bk: 0, to: 0, n: 0, ev: 0, kind: '', top: 0, w: 0, t: 0 }),
+    clean: (end, r) => ({ g: PAIR.int(r.g, 0, 2), x: PAIR.num(r.x, 0, 9999), v: PAIR.num(r.v, -40, 40), on: PAIR.int(r.on, 0, 1), i: PAIR.int(r.i, 0, 6), ps: PAIR.num(r.ps), ok: PAIR.int(r.ok, 0, 1), bk: PAIR.int(r.bk, 0, 2), to: PAIR.num(r.to, 0, 9999),
+      n: PAIR.int(r.n, 0, LIVES), ev: PAIR.int(r.ev, 0, 9999), kind: SAYS[r.kind] || r.kind === 'home' || r.kind === 'past' ? r.kind : '', top: PAIR.num(r.top), w: PAIR.int(r.w, 0, 9999), t: PAIR.num(r.t) }),
+
+    do(name, arg, v) {
+      const me = v.me;
+      if (name === 'lever' && !me.bk && me.kind !== 'home') { me.g = PAIR.int(arg, 0, 2); if (me.g) me.on = 1; }
+      if (name === 'whistle') { me.w++; me.t = v.now; quiet(() => SOUND.play('whistle', { near: true, at: 0, far: 0 })); }
+    },
+    keyEnd: (k) => (k === 'space' ? 'loco-book' : 'loco-regulator'),
+    key(k, v) { if (k === 'space') this.do('whistle', '', v); else if (k === 'left' || k === 'right') this.do('lever', v.me.g + (k === 'left' ? -1 : 1), v); },
+
+    tick(v, dt) {
+      const me = v.me, p = v.o.puzzle;
+      const move = (want, k) => { me.v += (want - me.v) * Math.min(1, k * dt); me.x = Math.round((me.x + me.v * dt) * 100) / 100; me.v = Math.round(me.v * 100) / 100; };
+      if (me.kind === 'home') { move(17, 1.4); if (v.now - me.top > 1900) v.solve(); return; }
+      if (me.bk === 1) { move(0, 4.5); if (me.v < 0.6) me.bk = 2; return; }
+      if (me.bk === 2) { move(-16, 5); if (me.x <= me.to) { me.x = me.to; me.v = 0; me.bk = 0; } return; }
+      if (!me.on) return;
+      const rise = height(p, me.x + 4) - height(p, me.x - 4), want = rise > 0.5 ? Math.max(4, WAY[me.g] - 4) : rise < -0.5 ? WAY[me.g] + 8 : WAY[me.g];
+      move(want, want < me.v ? 0.32 : 0.95);
+      const due = p.road[me.i], entry = p.book.find((e) => e.id === due);
+      if (!me.ps) { if (me.x >= at(me.i)) me.ps = v.now; else return; }
+      const since = v.now - me.ps, stop = (kind) => {
+        me.n++; me.ev++; me.kind = kind; me.ps = me.ok = me.g = me.on = 0; me.bk = 1; me.to = at(me.i) - 38;
+        if (me.n >= LIVES) { me.kind = 'caught'; me.n = me.i = me.x = me.v = me.bk = 0; }
+        v.wrong(SAYS[me.kind].replace(/\.$/, ''));
+      };
+      if (!me.ok) { if (since < 300) return; if (me.g !== entry.way + 1) return stop(entry.way > 0 ? 'up' : entry.way < 0 ? 'down' : me.g ? 'fast' : 'slow'); me.ok = 1; }
+      if (entry.whistle && !(v.them.t >= me.ps - EARLY && v.them.t <= me.ps + LATE)) { if (since > (v.alone ? LATE + 200 : 2300)) stop('quiet'); return; }
+      me.i++; me.ps = me.ok = 0; me.ev++; me.kind = 'past';
+      if (me.i >= p.road.length) { me.i = p.road.length - 1; me.kind = 'home'; me.top = v.now; }
+    },
+
+    draw: (end, v) => (end === 'loco-regulator' ? windowAndRegulator(v.o.puzzle) : bookAndCord(v.o.puzzle)),
+
+    paint(root, v) {
+      const lead = v.first ? v.me : v.them, book = v.first ? v.them : v.me, part = (n) => root.querySelector(`[data-p="${n}"]`), p = v.o.puzzle, home = lead.kind === 'home';
+      if (v.first) {
+        part('lever').style.transform = `rotate(${(lead.g - 1) * 32}deg)`;
+        [0, 1, 2].forEach((n) => part('lit' + n).setAttribute('opacity', lead.g === n ? 0.85 : 0));
+        if (root._home !== home) { root._home = home; const last = part('t' + (p.road.length - 1)); last.innerHTML = THINGS.crown(NIGHT, home ? '#5fd08a' : RED); }
+        if (root._w != null && book.w > root._w) { root._blow = performance.now(); if (!v.alone) quiet(() => SOUND.play('whistle', { near: true, at: 0, far: 0.55 })); }
+        root._w = book.w;
+      } else {
+        p.book.forEach((e) => { const d = part('done-' + e.id), k = p.road.indexOf(e.id); if (d) d.setAttribute('opacity', k >= 0 && k < lead.i ? 0.8 : 0); });
+        const [x, y, s] = HIM[Math.min(lead.n, 2)]; part('him').setAttribute('transform', `translate(${x} ${y}) scale(${s})`);
+        if (root._w != null && book.w > root._w) {
+          const c = part('cord'), u = part('puff'); c.style.transform = 'translate(0,11px)'; setTimeout(() => { c.style.transform = ''; }, 260);
+          if (u.animate) u.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 1100 });
+        }
+        root._w = book.w;
+      }
+      if (root._ev != null && root._ev !== lead.ev && (!v.alone || v.first)) {
+        if (SAYS[lead.kind]) {
+          if (!v.first) v.say(SAYS[lead.kind].replace(/\.$/, ''), true);
+          quiet(() => SOUND.play('brakes', { near: true, at: 0, far: v.first ? 0.05 : 0.5, gain: 0.8 }));
+          setTimeout(() => quiet(() => SOUND.it(lead.kind === 'caught' ? 1 : 0.3 + 0.3 * lead.n, { near: true })), 700);
+        } else v.say('');
+      }
+      if (root._ev != null && root._ev !== lead.ev && lead.kind === 'caught' && root.animate) root.animate([{ opacity: 1 }, { opacity: 0.04, offset: 0.2 }, { opacity: 0.04, offset: 0.7 }, { opacity: 1 }], { duration: 2200 });
+      root._ev = lead.ev;
+    },
+
+    /** The world goes by: thirty times a second, between one tick and the next. */
+    frame(root, v, t) {
+      if (!v.first) return;
+      const me = v.me, p = v.o.puzzle, q = root._q || (root._q = Object.fromEntries([...root.querySelectorAll('[data-p]')].map((e) => [e.dataset.p, e]))), dt = Math.min(0.1, (t - (root._t || t)) / 1000), set = (n, k, x) => q[n].setAttribute(k, x);
+      root._t = t;
+      if (root._x == null || Math.abs(root._x - me.x) > 14) root._x = me.x;
+      root._x += me.v * dt; root._x += (me.x - root._x) * Math.min(1, dt * 4);
+      const x = root._x, h = height(p, x), back = x - 36;
+      set('world', 'transform', `translate(${(EX - x * S).toFixed(1)} ${(GY + h * S).toFixed(1)})`);
+      const lift = (h - height(p, at(Math.min(me.i, p.road.length - 1)))) * S;             // the fog lies about the foot of whatever is next, uphill or down
+      root._fog = root._fog == null ? lift : root._fog + (lift - root._fog) * Math.min(1, dt * 2.2); set('fog', 'transform', `translate(0 ${root._fog.toFixed(1)})`);
+      [0, 1].forEach((i) => { set('g' + i, 'x1', (x * S + 34).toFixed(1)); set('g' + i, 'x2', (x * S + 66).toFixed(1)); });
+      set('hills', 'transform', `translate(${(-((x * 0.5) % 280)).toFixed(1)} ${(h * 0.7).toFixed(1)})`);
+      set('engine', 'transform', `translate(${EX} ${GY + (me.v > 1 ? Math.sin(t / 90) * 0.5 : 0)}) rotate(${lean(p, x).toFixed(1)})`);
+      set('coach', 'transform', `translate(${EX - 108} ${(GY + (h - height(p, back)) * S).toFixed(1)}) rotate(${lean(p, back).toFixed(1)})`);
+      const turn = x / 3.2; q.rod.setAttribute('transform', `translate(${(Math.cos(turn) * 4).toFixed(1)} ${(Math.sin(turn) * 4).toFixed(1)})`);
+      p.road.forEach((id, i) => { const off = at(i) - x, o = off > 104 || off < -60 ? 0 : off > 78 ? 1 - (off - 78) / 26 : 1; if (q['t' + i]._o !== o) { q['t' + i]._o = o; set('t' + i, 'opacity', o.toFixed(2)); } });
+      const push = me.g === 2 ? 1 : me.g ? 0.65 : 0.25, a0 = lean(p, x) * Math.PI / 180, cx = EX + 28 * Math.cos(a0) + 62 * Math.sin(a0), cy = GY + 28 * Math.sin(a0) - 62 * Math.cos(a0);
+      for (let i = 0; i < 5; i++) { const a = (t / 1500 + i / 5) % 1, e = 's' + i; set(e, 'cx', (cx - a * (24 + 9 * Math.max(0, me.v))).toFixed(1)); set(e, 'cy', (cy - 8 - a * 34).toFixed(1)); set(e, 'rx', (6 + a * 20).toFixed(1)); set(e, 'ry', (5 + a * 11).toFixed(1)); set(e, 'opacity', ((1 - a) * 0.75 * push).toFixed(2)); }
+      const since = (t - (root._blow || -9e9)) / 1300; set('blow', 'opacity', since < 1 ? ((1 - since) * 0.9).toFixed(2) : 0);
+      if (since < 1) { set('blow', 'cx', (cx - 22 - since * 34).toFixed(1)); set('blow', 'cy', (cy - 12 - since * 26).toFixed(1)); }
+      set('sparks', 'opacity', me.bk === 1 ? 0.5 + Math.random() * 0.5 : 0);
+      // four beats to a turn of the wheels, and harder with the regulator open
+      const beat = Math.floor(x / 4.4); if (beat !== root._beat) { if (root._beat != null && me.v > 0.5) quiet(() => SOUND.chuff(push)); root._beat = beat; }
+    },
+    at, height, THINGS, SAYS, EARLY, LATE, LIVES,        // for the tests
+  });
+})();

@@ -223,6 +223,9 @@ SCENES.podbay=()=>`
 <!-- the console wall on the right -->
 <rect x="1196" y="160" width="372" height="372" rx="10" fill="#0f1620" stroke="#243242" stroke-width="4"/>
 <path d="M1306 532V640" stroke="#0c1119" stroke-width="14"/><path d="M1306 532V640" stroke="#1d2835" stroke-width="8"/>
+<!-- the ship's air: out of the duct in the corner, along the foot of the wall, and into the pod -->
+<path d="M1430 604H1128C1060 604 1068 716 962 706" fill="none" stroke="#080c12" stroke-width="22" stroke-linecap="round"/><path d="M1430 604H1128C1060 604 1068 716 962 706" fill="none" stroke="#33475a" stroke-width="15" stroke-linecap="round"/><path d="M1128 604C1060 604 1068 716 962 706" fill="none" stroke="#1a2531" stroke-width="15" stroke-dasharray="3 7"/>
+<path d="M1168 592h12v24h-12zM1392 592h12v24h-12z" fill="#56626e" stroke="#080c12" stroke-width="2.5"/>
 <rect x="1498" y="96" width="44" height="48" rx="8" fill="#141c28" stroke="#243242" stroke-width="3"/>
 <!-- rotating hazard glow over the bay doors -->
 <ellipse class="rippleA" cx="810" cy="86" rx="60" ry="18" fill="#c94a3d" opacity=".4"/>
@@ -1314,14 +1317,37 @@ function releaseBody(open) {
   [0, 1, 2, 3, 4, 5].forEach(i => b += `<circle cx="${50 + i * 28}" cy="20" r="6.5" fill="${open ? '#5fd08a' : '#0a0e14'}" stroke="#2a3a4a" stroke-width="2"/>`);
   return b;
 }
+/* ---- the duct in the corner ----
+   What the pod still breathes comes down it, and the valve is at the far end:
+   up through the deck by a way that turns twelve times, past something that
+   has made itself comfortable. How it is driven is in pairs/prospero.js. */
+const DUCTS = ['1113232', '3331322', '1112122', '2131232', '3311002', '1111010'];       // 1: open to the right, 2: downwards, 3: both
+const KNOCKERS = [{ mark:'triangle', at:39 }, { mark:'square', at:18 }, { mark:'circle', at:22 }];
+const DUCT_WAY = ['ahead, right, left, right, left', 'left, right, right, left, left'];  // up to where it would hear, and on from there
+function crawlerBody(st) {
+  let b = `<rect x="24" y="4" width="192" height="104" rx="8" fill="#26313e" stroke="${P.dark}" stroke-width="4"/><rect x="38" y="16" width="164" height="82" rx="4" fill="#020305"/><path d="M38 16L84 40V78L38 98M202 16L156 40V78L202 98M84 40H156M84 78H156" fill="none" stroke="#141d27" stroke-width="4"/>`;
+  [[31, 11], [209, 11], [31, 101], [209, 101]].forEach(([x, y]) => b += `<circle cx="${x}" cy="${y}" r="3.4" fill="#56626e"/>`);
+  // the grille that was over it, off, and nobody took the screws out from this side
+  b += `<g transform="rotate(17 226 150)"><rect x="206" y="84" width="34" height="112" rx="4" fill="#1a232d" stroke="#3a4856" stroke-width="3.5"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M212 ${98 + i * 17}h22" stroke="#3a4856" stroke-width="4"/>`).join('') + `</g>`;
+  // the reel its cable pays out from
+  b += `<ellipse cx="44" cy="224" rx="42" ry="10" fill="#000" opacity=".35"/><circle cx="42" cy="186" r="36" fill="#10161d" stroke="${P.edge}" stroke-width="6"/>` + [26, 20, 14].map(r => `<circle cx="42" cy="186" r="${r}" fill="none" stroke="#c98a2c" stroke-width="3.4" opacity=".85"/>`).join('') + `<circle cx="42" cy="186" r="6" fill="#56626e"/>`;
+  if (st.solved) return b + `<path d="M62 160C84 120 98 92 120 62" fill="none" stroke="${P.dark}" stroke-width="7"/><path d="M62 160C84 120 98 92 120 62" fill="none" stroke="#c98a2c" stroke-width="3.6"/><circle cx="186" cy="150" r="0"/>`;
+  b += `<path d="M66 208Q92 232 112 208" fill="none" stroke="${P.dark}" stroke-width="7"/><path d="M66 208Q92 232 112 208" fill="none" stroke="#c98a2c" stroke-width="3.6"/>`;
+  // the crawler, nose to the hole
+  b += `<ellipse cx="160" cy="232" rx="62" ry="9" fill="#000" opacity=".4"/><path d="M116 150L98 84H190L176 150Z" fill="#ffe9a8" opacity=".09"/>`;
+  [106, 184].forEach(x => { b += `<rect x="${x}" y="158" width="30" height="74" rx="13" fill="#0e141a" stroke="#3a4856" stroke-width="4"/>` + [0, 1, 2, 3].map(i => `<path d="M${x + 4} ${172 + i * 15}h22" stroke="#3a4856" stroke-width="4"/>`).join(''); });
+  b += `<rect x="126" y="150" width="68" height="70" rx="11" fill="#c98a2c" stroke="${P.dark}" stroke-width="5"/><rect x="138" y="184" width="44" height="24" rx="5" fill="#7d551b"/><path d="M160 150V126M146 122l14 8l14 -8" fill="none" stroke="#8d989e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return b + `<circle cx="140" cy="160" r="8" fill="#ffe9a8" stroke="${P.dark}" stroke-width="3"/><circle cx="180" cy="160" r="8" fill="#ffe9a8" stroke="${P.dark}" stroke-width="3"/>`;
+}
+
 /* The ignition console wears one lamp for each thing it is waiting on, so the bay itself says what is still to do. */
-const READY = [['tanks', 'droplet'], ['release', 'ring'], ['doors', 'lift']];
+const READY = [['tanks', 'droplet'], ['release', 'ring'], ['crawler', 'fan'], ['doors', 'lift']];
 function launchBody(st, big) {
   const all = st.live, done = st.solved;
   let b = `<path d="M96 104h48l12 60H84z" fill="#111925" stroke="${P.dark}" stroke-width="4"/><rect x="70" y="160" width="100" height="12" rx="4" fill="#0c1119"/>`;
   b += `<path d="M22 18h196l16 92H6z" fill="#141e2a" stroke="${P.edge}" stroke-width="6" stroke-linejoin="round"/>`;
   READY.forEach(([id, glyph], i) => {
-    const x = 44 + i * 40, on = done || (st.open && st.open[id]);
+    const x = 36 + i * 32, on = done || (st.open && st.open[id]);
     b += `<circle cx="${x}" cy="44" r="11" fill="${on ? '#5fd08a' : '#10161d'}" stroke="#2a3a4a" stroke-width="2.5"/>` + GL(glyph, x - 11, 64, 22, on ? '#5fd08a' : '#56626e');
   });
   b += `<rect x="176" y="34" width="14" height="52" rx="3" fill="#56626e" stroke="${P.dark}" stroke-width="2.5"/><rect x="152" y="14" width="62" height="28" rx="9" fill="${all ? '#c94a3d' : '#5a2a26'}" stroke="${P.dark}" stroke-width="3"${all && !done ? ' class="slowblink"' : ''}/>`;
@@ -1337,6 +1363,7 @@ const POS4 = {
   baychrono: { x: 91.1,  y: 24.7, w: 6,     h: 10.7 },
   release:   { x: 70.6,  y: 72.2, w: 15,    h: 25 },
   launch:    { x: 14.4,  y: 77.2, w: 15,    h: 19.1 },
+  crawler:   { x: 87.8,  y: 60.4, w: 11.4,  h: 20.8 },
 };
 
 const ROOM4 = {
@@ -1345,11 +1372,11 @@ const ROOM4 = {
   relays:[{el:'rl-podbay',mode:'pulse',period:2.2}],
   wrongVfx:'shake',
   intro:"One pod left. The crew never reached it. You will.",
-  objective:"Fuel her, free her, and open the doors — the beacon window won't wait. <b>Neither will the thing in the vents.</b>",
+  objective:"Fuel her, free her, seal her, and open the doors — the beacon window won't wait. <b>Neither will the thing in the vents.</b>",
   entryBeat:"The pod bay's dust is untouched except for one path — a wide, smooth track circling the pod itself. Around and around. Years of it. Something has been guarding your way out, or coveting it.",
   entrySound:'scrape',
-  completeText:"Clamps clear, tanks green, the bay doors standing open on the dark. The burn is done the moment somebody says go.",
-  chain:`The pod is held by four clamps, each tagged with when it lets go, one to six: above, right, below, above, left, below, thrown on the lever as ${RELEASE.split('').join(', ')} → the fuelling table has a row for every kind of pod, told apart by its engines; the pod in the ring has ${POD_ENGINES}, and that row reads ${TABLE_COLUMNS.map((c, i) => c + ' ' + FUEL[POD_ENGINES][i]).join(', ')} — but the tanks stand ${TANK_ORDER.join(', ')}, so they are filled to ${TANK_SET.join(', ')} → on the orbital screen the station moves one mark an hour and is ${HOURS_OUT} marks short of where the pod's path crosses its ring; the bay clock reads ${NOW.h}:${NOW.m}, so the bay doors are set for ${LAUNCH_AT} → with the doors open, the burn card says where on the gauge to let go of the ignition handle: ${BURN}.`,
+  completeText:"Clamps clear, tanks green, her own air in her lines, the bay doors standing open on the dark. The burn is done the moment somebody says go.",
+  chain:`The pod is held by four clamps, each tagged with when it lets go, one to six: above, right, below, above, left, below, thrown on the lever as ${RELEASE.split('').join(', ')} → the fuelling table has a row for every kind of pod, told apart by its engines; the pod in the ring has ${POD_ENGINES}, and that row reads ${TABLE_COLUMNS.map((c, i) => c + ' ' + FUEL[POD_ENGINES][i]).join(', ')} — but the tanks stand ${TANK_ORDER.join(', ')}, so they are filled to ${TANK_SET.join(', ')} → she is still on the ship's air, and the valve is up a duct only the crawler fits: whoever drives it sees the walls, whoever has the tracker sees where everything is, and the square knocker calls away the thing lying across the way in (going a junction at a time: ${DUCT_WAY[0]}, knock, ${DUCT_WAY[1]}, then straight on) → on the orbital screen the station moves one mark an hour and is ${HOURS_OUT} marks short of where the pod's path crosses its ring; the bay clock reads ${NOW.h}:${NOW.m}, so the bay doors are set for ${LAUNCH_AT} → with the doors open, the burn card says where on the gauge to let go of the ignition handle: ${BURN}.`,
   objects:[
     { id:'pod', icon:'🛸', name:'The Last Pod', pos:POS4.pod, watches:['release','tanks'],
       desc:"Tail toward you, nose toward the doors. Four clamps hold her in the launch ring, and each has a tag riveted to it.",
@@ -1381,6 +1408,20 @@ const ROOM4 = {
           `She has three engines. ${TANK_ORDER.map((c, i) => (i ? c : c[0].toUpperCase() + c.slice(1)) + ' ' + TANK_SET[i]).join(', ')}.`
         ],
         solvedText:"Three lines knock and run. The pod's skin ticks as the cold goes into her, and three lamps on her tail come up green." } },
+    { id:'crawler', icon:'🔦', name:'Duct Crawler', pos:POS4.crawler, ringAt:[66,74],
+      desc:"The pod is still on the ship's air, and the valve is up a duct no person would fit. A crawler will. According to the motion tracker, so will something else.",
+      sprite:st=>ART.sprite(POS4.crawler, 240, 246, crawlerBody(st)),
+      puzzle:{ type:'pair', opens:'valve', ends:[{ id:'duct-crawler', label:'Crawler' }, { id:'duct-tracker', label:'Tracker' }],
+        ducts:DUCTS, mouth:36, valve:0, lair:3, knockers:KNOCKERS,
+        gm:`from the mouth of the duct, a junction at a time: ${DUCT_WAY[0]}; set off the square knocker; ${DUCT_WAY[1]}, then straight on to the wheel`,
+        hints:[
+          "The crawler has a lamp and sees the walls around it. The tracker sees the crawler, the wheel you are after and everything that moves, and no walls at all. Neither of you can do this without talking.",
+          "It only moves when the crawler does. Come too near and it comes for you; knock, and it goes to see what knocked. So stop well short, call it somewhere that is not on your way, and go past. Watch which ducts it uses.",
+          `One junction at a time from the mouth: ${DUCT_WAY[0]}, and stop. Set off the square knocker. Then ${DUCT_WAY[1]}, and straight on to the wheel.`
+        ],
+        solvedText:"The claw closes on the wheel and leans. Behind the pod a line thumps and goes slack: she is breathing her own air now. On the tracker, the other blip has come up beside the crawler, and stopped.",
+        solveBeat:"The crawler's cable goes tight, and slack, and tight again. Nobody is at the reel.",
+        beatSound:'links' } },
     { id:'orbit', icon:'🪐', name:'Orbital Screen', pos:POS4.orbit,
       desc:"The planet you never reached, and what is still circling it. One thing on the ring is moving. The pod can only fly the one line.",
       figure:ART.svg(orbitArt.w, orbitArt.h, orbitArt.body),
@@ -1405,7 +1446,7 @@ const ROOM4 = {
         inside:{ name:'The burn card', figure:burnFig } } },
     { id:'launch', icon:'🔥', name:'Ignition', pos:POS4.launch, needs:READY.map(r=>r[0]), ringAt:[76,22],
       desc:"One handle. Pull it and hold and the burn builds; let go and she goes with whatever she has. There is no second pull.",
-      deadDesc:"The ignition handle, locked out, under three lamps. It will not move until she is fuelled, free of her clamps, and has open doors in front of her.",
+      deadDesc:"The ignition handle, locked out, under four lamps. It will not move until she is fuelled, unclamped, off the ship's air, and has open doors in front of her.",
       deadFigure:st=>ART.svg(240, 176, launchBody(st)),
       sprite:st=>ART.sprite(POS4.launch, 240, 176, launchBody(st)),
       puzzle:{ type:'hold', opens:'core', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'HOLD THE BURN',

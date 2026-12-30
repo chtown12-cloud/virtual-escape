@@ -21,6 +21,8 @@
         well as played, note by note, on the clue and on the lock.
      9. FIVE GAMES, NOT ONE IN FIVE COSTUMES. No kind of lock more than twice
         in a scenario; no two scenarios with the same shape or the same ending.
+    10. SOMETHING FOR TWO. Every story has a lock with two ends, and neither end
+        is enough: what one of them shows, only the other can use.
 
    Every scenario is built on this grammar; one that is not fails outright.
 
@@ -48,6 +50,9 @@ for (const id of SCENARIOS) {
   SOURCE[id] = fs.readFileSync(path.join(root, 'scenarios', id + '.js'), 'utf8');
   vm.runInThisContext(SOURCE[id], { filename: id });
 }
+
+// how the locks with two ends work comes in files of its own (pairs/), over the part they share
+for (const f of ['lib/pair.js', ...SCENARIOS.map(id => `pairs/${id}.js`)]) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 
 let fails = 0;
 const fail = (where, msg) => { console.log(`  FAIL  ${where}\n        ${msg}`); fails++; };
@@ -78,9 +83,9 @@ const list = (a) => Array.isArray(a) ? a.map(String) : String(a == null ? '' : a
    THE RESET GRAMMAR
    ====================================================================== */
 
-const HANDS_ON = new Set(['combo', 'dirpad', 'clock', 'toggle', 'press', 'tiles', 'tune', 'levels', 'keypad', 'hold', 'simul']);
+const HANDS_ON = new Set(['combo', 'dirpad', 'clock', 'toggle', 'press', 'tiles', 'tune', 'levels', 'keypad', 'hold', 'pair']);
 // locks that are their own puzzle: nothing has to be carried to them
-const SELF_CONTAINED = new Set(['tune', 'simul', 'hold']);
+const SELF_CONTAINED = new Set(['tune', 'pair', 'hold']);
 const DESC_MAX = 170, SOLVED_MAX = 260;
 
 /** What is on the wheels, so that digits and colours count as different locks. */
@@ -102,6 +107,105 @@ function faceIds(p) {
   return f.map(x => typeof x === 'string' ? x : x.id);
 }
 const minutes = (t) => { const [h, m] = String(t).split(':').map(Number); return (h % 12) * 60 + m; };
+
+/* 10 ── neither end is enough
+   What has to be told from one end to the other is different in each of these, so each is looked at in its
+   own way. Every one gives back the answer in words, in order, and the third hint, the chain and the game
+   master's note all have to say it. (tests/pairs.js opens each of them by those words, from both ends.) */
+const NTH = ['first', 'second', 'third', 'fourth', 'fifth'];
+const TWO_ENDS = {
+  /* Each post is the order for the other winch: no picture is on both sides, so nobody can use what they can see. */
+  'eldermoor/gate'(p, bad) {
+    const [a, b] = p.ends.map(e => e.id);
+    if (p.ropes[a].some(x => p.ropes[b].includes(x))) bad('has the same picture on both winches: whoever has it could read their own post');
+    if (p.haul[a].length !== p.haul[b].length) bad('has more heaves at one winch than at the other');
+    for (const e of [a, b]) {
+      if (!p.haul[e].every(x => p.ropes[e].includes(x))) bad(`wants a rope that the ${e} winch does not have`);
+      if (p.haul[e].some((x, i) => x === p.haul[e][i - 1])) bad(`wants the same rope twice running at ${e}: nobody could tell that the post had moved on`);
+    }
+    return { says: [p.haul[a].join(', '), p.haul[b].join(', ')] };
+  },
+  /* The camera shows walls, the tracker shows where everything is; and without the tracker's knockers there is no way past. */
+  'prospero/crawler'(p, bad, def) {
+    const { net, stir, STEP, STAYS } = def.rules, m = net(p);
+    const reach = (knocks) => {                 // the fewest junctions to the wheel, if there is any way there at all
+      const key = (s) => [s.c, s.t, s.g, s.w, s.u].join(), first = { c: p.mouth, t: p.lair, g: -1, w: 0, u: 0, n: 0 }, seen = new Set([key(first)]), line = [first];
+      for (const s of line) {
+        const next = STEP.map((d, k) => m.open[s.c][k] && { ...s, c: s.c + d, n: s.n + 1 });
+        for (const q of next) {
+          if (!q) continue;
+          if (q.c === p.valve) return q.n;
+          const c = q.c; q.c = s.c; if (stir(m, p, q, c)) continue; q.c = c;
+          if (!seen.has(key(q))) { seen.add(key(q)); line.push(q); }
+        }
+        if (knocks) p.knockers.forEach((k, i) => { if (s.u >> i & 1) return; const q = { ...s, u: s.u | 1 << i, g: k.at, w: STAYS }; if (!seen.has(key(q))) { seen.add(key(q)); line.push(q); } });
+      }
+      return 0;
+    };
+    if (reach(false)) bad('can be driven all the way without a single knock: whoever has the tracker is not needed');
+    if (!reach(true)) bad('cannot be driven to the wheel at all');
+    const way = (text) => (text.match(/\b(ahead|right|left|square|triangle|circle)\b/g) || []).join(' ');
+    const [hint, note] = [way(p.hints[2]), way(p.gm)];
+    if (hint !== note) bad(`has a hint that drives "${hint}" and a game master's note that drives "${note}"`);
+    return { says: hint.split(/ (?=square|triangle|circle)|(?<=square|triangle|circle) /).filter(w => w.includes(' ')).map(w => w.split(' ').join(', ')) };
+  },
+  /* One draws the light, the other has the plate of it: and no other two notches draw the same shape. */
+  'vorstag/forks'(p, bad, def) {
+    const [i, j] = p.notches, B = def.BEATS, same = [];
+    B.forEach((x, a) => B.forEach((y, b) => { if (x * B[j] === y * B[i]) same.push([a, b]); }));
+    if (same.length !== 1) bad(`draws the plate's shape at ${same.length} settings: ${JSON.stringify(same)}`);
+    if (p.notches.includes(def.fresh().n)) bad('starts with a weight already where it belongs');
+    return { says: [NTH[i], NTH[j]] };
+  },
+  /* A set says which way and never how far: each line runs through three marks, clear of all the rest, and the two lines share one. */
+  'erebus/radio'(p, bad, def) {
+    const off = (from, to, q) => { const r = def.bearing(from, to) * Math.PI / 180, x = q[0] - from[0], y = q[1] - from[1], u = [Math.sin(r), -Math.cos(r)]; return x * u[0] + y * u[1] < 0 ? 999 : Math.abs(x * u[1] - y * u[0]); };
+    p.marks.forEach((a, i) => p.marks.slice(i + 1).forEach(b => { const d = Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]); if (d < 40) bad(`has its ${a.id} and its ${b.id} only ${d.toFixed(0)} apart: too close to say which a line goes through`); }));
+    p.voice.forEach((id, stage) => {
+      const src = def.spot(p, stage), on = p.ends.map(e => {
+        const from = def.seat(p, e.id); if (from[0] === src.at[0] && from[1] === src.at[1]) return null;      // it is standing on it: loud whichever way it points
+        const far = p.marks.filter(m => Math.hypot(m.at[0] - from[0], m.at[1] - from[1]) > 1).map(m => [m.id, off(from, src.at, m.at)]), through = far.filter(x => x[1] < 13).map(x => x[0]), close = far.filter(x => x[1] >= 13 && x[1] < 16).map(x => x[0]);
+        if (through.length !== 3 || close.length) bad(`from ${e.id} the line to the ${id} runs through ${through.join(', ')}${close.length ? ` and close by ${close.join(', ')}` : ''}: it should be three marks, and nothing near it`);
+        return through;
+      });
+      const shared = on[0] && on[1] ? on[0].filter(x => on[1].includes(x)) : [id];
+      if (shared.join() !== id) bad(`has lines to the ${id} that meet on ${shared.join(' and ')}`);
+    });
+    return { says: p.voice };
+  },
+  /* The window shows what comes, the book says what to do about it — and nothing in the book is alone, so it has to be told exactly. */
+  'midnight/whistle'(p, bad, def) {
+    const TWINS = { treeleft: 'treeright', stones2: 'stones3', crowhat: 'crowbare', platempty: 'platwho' }, does = (e) => e.way + (e.whistle ? '!' : '');
+    const entry = (id) => p.book.find(e => e.id === id), drawn = p.book.map(e => def.THINGS[e.id] ? def.THINGS[e.id]('#000', '#fff') : bad(`has no drawing of ${e.id}`));
+    if (new Set(drawn).size !== drawn.length) bad('has two things in its book that are drawn the same');
+    for (const [a, b] of Object.entries(TWINS)) if (!entry(a) || !entry(b) || does(entry(a)) === does(entry(b))) bad(`does the same after ${a} as after ${b}: it would not matter which was seen`);
+    p.road.forEach((id, i) => { if (!entry(id)) bad(`has ${id} beside the road and not in the book`); else if (i && entry(p.road[i - 1]).way === entry(id).way) bad(`wants the regulator left alone at ${id}: nothing would have to be said`); });
+    if (p.road.filter(id => entry(id).whistle).length < 2) bad('hardly wants a whistle');
+    const NAMES = { stones2: 'two stones', stones3: 'three stones', treeleft: 'tree leaning left', treeright: 'tree leaning right', crowhat: 'scarecrow in a hat', crowbare: 'scarecrow with no hat', platwho: 'somebody on (?:the|a) platform', platempty: 'empty platform', crown: 'signal with the crown' };
+    return { says: p.road.map(id => new RegExp(`${NAMES[id]}[^a-z]+(?:(?:up|down|level), )?${['shut', 'half', 'full'][entry(id).way + 1]}${entry(id).whistle ? '(?: steam)?, and whistle' : '(?!, and whistle)'}`, 'i')) };
+  },
+};
+function checkTwoEnds(at, id, o, room) {
+  const p = o.puzzle, def = PAIR.defs[id], bad = (msg) => fail(at, msg);
+  if (!def) return bad(`has two ends and nothing that says how they work (pairs/${id.split('/')[0]}.js)`);
+  for (const f of ['fresh', 'clean', 'draw', 'paint']) if (typeof def[f] !== 'function') bad(`pairs/ does not say how to ${f} it`);
+  if (!Array.isArray(p.ends) || p.ends.length !== 2) return bad(`has ${(p.ends || []).length} ends`);
+  for (const e of p.ends) if (!e.label || !/^[a-z][a-z0-9-]{2,30}$/.test(e.id || '')) bad(`has an end with no name for people, or none for the session: ${JSON.stringify(e)}`);
+  if (!p.gm) bad('has no answer for a game master to read out (gm)');
+  const look = p.ends.map(e => def.draw(e.id, { o, end: e.id, first: e === p.ends[0], me: def.fresh(e.id), them: def.fresh(p.ends.find(x => x !== e).id), now: 0 }));
+  if (look[0] === look[1]) bad('shows the same thing at both ends');
+  for (const e of p.ends) { const s = JSON.stringify(def.clean(e.id, def.fresh(e.id))); if (s !== JSON.stringify(def.fresh(e.id))) bad(`does not get back what it sent from ${e.id}: ${s}`); if (s.length > 700) bad(`takes ${s.length} characters to say how ${e.id} stands; the session takes 900`); }
+  if (!TWO_ENDS[id]) return bad('is not looked at here: say what makes it need two people (TWO_ENDS)');
+  const { says } = TWO_ENDS[id](p, bad, def);
+  for (const [label, text] of [['third hint', p.hints[2]], ['game master\'s note', p.gm], ['room\'s chain', room.chain]]) {
+    let from = 0;
+    for (const w of says) {
+      const rest = text.slice(from), i = typeof w === 'string' ? rest.toLowerCase().indexOf(w.toLowerCase()) : rest.search(w);
+      if (i < 0) { bad(`${label} does not say "${w}", or not in its place`); break; }
+      from += i + 1;
+    }
+  }
+}
 
 /** 5 ── the answer is something this lock's own face can show */
 function checkBuilt(at, o) {
@@ -279,6 +383,7 @@ function auditClassic(s) {
 
       /* 5 ── built right */
       checkBuilt(at, o);
+      if (p.type === 'pair') { checkTwoEnds(at, `${s.id}/${o.id}`, o, room); (p.ends || []).forEach(e => { if (ids.has(e.id)) fail(at, `has an end called ${e.id}, which something else in this story is called too`); ids.add(e.id); }); }
 
       /* 6 ── hints land */
       if (!p.hints || p.hints.length !== 3) fail(at, `has ${(p.hints || []).length} hints, expected 3`);
@@ -320,6 +425,7 @@ function auditClassic(s) {
   for (const [kind, where] of kinds) {
     if (where.length > 2) fail(s.id, `uses the ${kind} lock ${where.length} times (${where.join(', ')}): twice is the limit`);
   }
+  if (!kinds.has('pair')) fail(s.id, 'has nothing in it that needs two people');
   if (kinds.size < 7) fail(s.id, `has only ${kinds.size} kinds of lock in the whole game`);
 
   console.log(`  ok    ${s.id}: ${s.rooms.length} rooms, ${locks} locks, ${clues} clues, ${kinds.size} kinds of lock`);
@@ -354,7 +460,7 @@ const finales = loaded.map(s => {
   const last = s.rooms[s.rooms.length - 1];
   const o = last.objects[last.objects.length - 1];
   const p = o.puzzle || {};
-  return [s.id, kindLabel(o) + ':' + JSON.stringify(p.answer != null ? p.answer : p.target != null ? p.target : (p.answers || [''])[0])];
+  return [s.id, kindLabel(o) + ':' + JSON.stringify(p.answer != null ? p.answer : p.target != null ? p.target : p.gm || '')];
 });
 const fseen = new Map();
 for (const [id, f] of finales) {

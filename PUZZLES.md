@@ -80,7 +80,10 @@ herrings and no hotspots that are only scenery.
 **12. Hints narrow, they do not leap.** The first says where to look, the
 second says what connects to what, the third says the answer.
 
-`tests/audit.js` enforces what it can of this: 2, 4, 10 and 11 outright, that
+**13. One lock in every story takes two.** It has two ends, and what either of
+them shows only the other can use. See [below](#two-ends).
+
+`tests/audit.js` enforces what it can of this: 2, 4, 10, 11 and 13 outright, that
 a room can actually be finished from what is in hand, and that every lock is
 built so its own face can show its answer. The rest takes a person.
 
@@ -109,7 +112,7 @@ A lock is a `puzzle` of one of these kinds:
 | `levels` | set rods or tanks to a height, each under its own marker | one height per column |
 | `keypad` | key in a number, then the tick | the number |
 | `hold` | hold a handle while a gauge climbs, and let go | where you let go |
-| `simul` | two people, two places, at once | everyone there |
+| `pair` | work one end while somebody else works the other, and talk | what neither of you can see alone |
 
 What comes out of an open lock is its `inside`: another drawing, which is
 then a clue for something else. Two more things shape the order of a room.
@@ -126,6 +129,50 @@ given its own state (`solved`, `live`) and the state of any lock it `needs`
 or says it `watches`, so the pod lets go of its clamps when the lever across
 the bay is thrown. The one prop whose open state repaints something large at
 the back of the room (the bay doors) is drawn `behind` the others.
+
+### Two ends
+
+The first lock for two people was two winches that had to be held at the same
+moment. It wanted two people and had nothing for them to say to each other: a
+button, twice. So a lock with two ends is held to this:
+
+- **Neither end is enough.** What you can see is what the *other* one needs:
+  their order is carved on your post, their hill is in your book. Not two halves
+  of one picture, which is only a clue torn up.
+- **There is something to say, and it has to be said well.** Things come in
+  near-twins (a tree leaning left, a tree leaning right; a scarecrow, and a
+  scarecrow with a hat), and nothing is numbered or named on the drawing. The
+  puzzle is finding words for it.
+- **It answers.** Something moves whenever either of you does anything: the beam
+  comes up a notch, the light bends, a needle climbs. Neither has to ask the
+  other whether that was right.
+- **Nobody is shut out.** Alone, you have both ends from the start. In a crew,
+  whoever is waiting is offered both if nobody comes; whoever turns up later
+  gets an end as it was left. An end belongs to the first person at it, and
+  anybody watching can ask for it. Coming back, everything is where you left it.
+- **A mistake costs what any mistake costs**, once, however many of you were
+  looking. It puts you back a little, and at the very worst to the start of
+  something that takes a minute.
+- **Whatever is in the story comes nearer while you are both busy.** One of the
+  trees behind the gate is not a tree. The other thing on the tracker moves when
+  you do.
+
+And no two of them ask for the same thing:
+
+| | you have | they have | together |
+|---|---|---|---|
+| gorge gate | your ropes, and their order | their ropes, and yours | read for each other, then haul at one moment |
+| duct crawler | the walls | where everything is, and three knockers | find a way, and call away what is lying across it |
+| the Baron's forks | the light on the wall | the plate of what it should be | match a shape by describing it |
+| direction finders | which way, from the mast | which way, from the hut | cross two lines |
+| the last mile | what is coming out of the fog | what the road does after it | say it fast enough |
+
+The object in the room is an ordinary one, with a `puzzle` of
+`{ type:'pair', ends:[{ id, label }, { id, label }], gm, hints, … }` and
+whatever else the lock needs to know. How it works is in `pairs/<story>.js`: a
+drawing for each end, what a press does, and the score, kept by the first end in
+the list. `lib/pair.js` says what such a lock supplies, and looks after the rest
+— who is where, and getting each end to the other person.
 
 ### Drawn once, placed twice
 
@@ -169,7 +216,7 @@ here, and a new puzzle is checked against the table before it is built.
 | R3 | pack — 6 picture tabs | two frames from a trail camera | spot the difference |
 | | stones — press 5 of 8 | the lantern from the pack | light shows what is hidden |
 | | gate box — 4 picture wheels | carvings on a tree + the cut card from the pack | lay a mask and turn it |
-| | gate — two winches | (the crew) | be in two places at once |
+| | gate 👥 — two winches, four ropes each | a post beside each, carved with the other one's order | read for each other, and haul together |
 | R4 | flare locker — 5 digit wheels | five photographs, numbered | put a story in order |
 | | raft — five logs | the same photographs | match a silhouette |
 | | winch — a tide clock | a tide card + the moon over the cove | pick the right curve, read a graph |
@@ -193,6 +240,7 @@ here, and a new puzzle is checked against the table before it is built.
 | | airlock — keypad, 4 digits | whatever is in the vent | listen, and count |
 | R4 | clamp release — a lever, 6 throws | the tags on the pod's four clamps | a numbered place is a direction |
 | | fuel panel — 3 tanks under colour caps | the pod's engines + the fuelling table | find your row; go by colour, not by position |
+| | duct crawler 👥 — drive it to a valve at the far end of a duct | the walls on its camera, everything else on the tracker | make a map between you, and send something away from the way through |
 | | door timer — a clock | the orbital screen + the bay clock | count the marks, add the hours |
 | | ignition — a handle and a gauge | the burn card from the door timer | let go on the mark |
 
@@ -209,7 +257,8 @@ here, and a new puzzle is checked against the table before it is built.
 | | orrery — 4 picture wheels, each under a heavenly body | the painted ceiling, through the opera glass from the lectern | look closer than the floor allows |
 | R3 | locker — keypad, 4 figures | four gauges | read each instrument by its own scale |
 | | jar rack — five jars | a chalkboard of weighings | put in order from comparisons |
-| | dumbwaiter — 4 colour wheels: head, heart, hand, foot | the slab, once the jars wake it | match each clamp to where it lay |
+| | the Baron's forks 👥 — two tuning forks, a weight on each | the light they draw between them, and his plate of it | count the humps each way, and slow the fork that has too many |
+| | dumbwaiter — 4 colour wheels: head, heart, hand, foot | the slab, once the jars and the forks wake it | match each clamp to where it lay |
 | R4 | winch — six clutches: clockwise, anticlockwise or still | the drive gears | work out which way each gear turns |
 | | capacitor — 3 jars | the Baron's photograph of it | read a negative: every colour its opposite |
 | | great clock | the telescope on the village church | read a clock that is upside down |
@@ -229,6 +278,7 @@ here, and a new puzzle is checked against the table before it is built.
 | | airlock — 3 picture wheels, each under a well's dots | E-9's slide, under the microscope | turn the focus until each well is sharp |
 | R4 | flare box — 3 digit wheels | the windsock, over a compass rose painted on the deck | read a bearing on a rose that is not north-up; a wind is where it comes from |
 | | runway — twelve drums, light the ones that make a T | the pilot's card + the runway plan | lay the T into the wind |
+| | direction finders 👥 — two aerials, and a pin for each | which way a voice is, from two places | the mark that is on both lines; and what it means when a set is loud all the way round |
 
 ### Midnight (the train)
 
@@ -244,7 +294,7 @@ here, and a new puzzle is checked against the table before it is built.
 | | spirits cabinet — 5 letter wheels | the house cocktail card from the till + the bottles on the bar | match each outline to its bottle, and read its letter |
 | | vestibule — a clock (dead until the cabinet gives up its key) | the station that keeps sliding past the window | catch the time on a clock going by |
 | R4 | ground frame — ten levers | the junction diagram + the driver's route card | set the road: the points that turn off it, and the signals on it |
-| | whistle and regulator | (the crew) | two pairs of hands at once |
+| | whistle and regulator 👥 — steam up, half, or shut, and when to pull the cord | what comes out of the fog, and the road book | describe a thing exactly, before you are past it |
 
 ## Writing one
 

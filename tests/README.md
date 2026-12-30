@@ -1,6 +1,6 @@
 # Tests
 
-Nine checks, all run straight from the repo with no build step.
+Ten checks, all run straight from the repo with no build step.
 
 ```sh
 node tests/audit.js                 # static: the puzzle standard, enforced
@@ -8,6 +8,7 @@ node dev-server.js &                # serves the game on :8787
 node tests/playthrough.js           # live: all five scenarios, start to victory
 node tests/playthrough.js vorstag   # …or just one
 node tests/sync.js                  # live: phones wait for START, then a screen and a phone in step, on both transports
+node tests/pairs.js                 # live: the locks that take two people, opened by two, by one, and by whoever is left
 node tests/locks.js                 # live: every lock worked wrong on purpose, every drawing measured
 node tests/camera.js eldermoor      # live: the examine camera, at three window shapes
 node tests/onescreen.js             # live: nothing scrolls, at three window shapes
@@ -39,8 +40,12 @@ which players are shown on the end card; and — the one that matters most —
 that the room can actually be finished, opening locks only from what is
 visible and what has already come out of an open one. It prints that order for
 every room. It also holds a scenario to no more than two of any kind of lock,
-and all five to different shapes and different endings. It needs nothing but
-node.
+and all five to different shapes and different endings. A lock with two ends is
+asked what makes it need both: that no picture is on both winches, that no way
+through the ducts exists without a knock, that no other two notches draw the
+Baron's shape, that the two bearings share one mark and pass clear of every
+other, and that nothing in the road book is without a near-twin that wants
+something else. It needs nothing but node.
 
 **`playthrough.js`** drives a real browser through every scenario from the
 title to the score card. On the reset grammar it has no answer key: it reads
@@ -50,7 +55,8 @@ in the order the room allows, looking first at every object the lock says its
 answer comes from. Along the way it checks that nothing hidden is in the room
 early and nothing dead can be worked early, takes a wrong try and two hints on
 the first lock to check the clock maths, and presses the scenario's own final
-button. Needs Playwright and the dev server.
+button. The locks with two ends it works alone, both ends on one screen. Needs
+Playwright and the dev server.
 
 **`sync.js`** starts with the muster: a phone that joins while the screen is
 still showing the code must wait, with the clock stopped, and go in when the
@@ -70,11 +76,26 @@ from *inside* the call that made it. (Checked against the real SDK.) That is
 the difference that let the screen skip a room on the live site while every
 suite here was green.
 
+**`pairs.js`** puts a shared screen and a phone at each of the locks with two
+ends and opens it from both, by the words of its own last hint (the crawler is
+driven by them, so a hint that does not get you there fails here): on Firebase
+and on the REST path. Then it does what people do. Nobody comes, and one phone
+is given both ends; somebody turns up late and gets theirs as it was left; a
+third takes over from one of two; they change places half way; one wanders off,
+comes back, and drops off the line; a game ends with one half open, and nothing
+of it is left in the database. And what networks do: a database that will not
+have the lock's own record, and rubbish arriving where the other half should be,
+which has to become an ordinary state that can be drawn, or nothing. A mistake
+must be paid for once however many devices saw it, and both people must be named
+for the lock at the end. `pairmoves.js` holds the hands; the playthrough and
+`locks.js` borrow them.
+
 **`loading.js`** holds a story up, or loses it, and checks what the game does:
 the front page downloads none of the five, picking one downloads that one, a
 slow one is waited for, and one that never arrives says so and can be tried
 again — on the title screen, on a phone that is joining, and on a device taking
-over the shared screen.
+over the shared screen. The locks with two ends come after everybody is in, and
+one that was lost can be asked for again from the lock itself.
 
 **`sound.js`** cannot hear, so it measures. It renders every sound in the game
 into memory with the code that plays them live, and checks that each can be
@@ -99,24 +120,26 @@ room, everybody who joined is in it, the phones leave the sound to the screen,
 a press skips it, somebody who has asked for less movement is given stills, and
 a film that never arrives leaves a score card that tells the story in words.
 
-**`locks.js`** is the other half of the playthrough: each kind of lock worked *wrong*.
-Wheels come back round; the face is a button too; a wrong try holds and costs
-five seconds; a wrong run on the compass clears itself; a lock you walk away
-from is as you left it; the tide clock holds one step either side of the span
-it accepts; the picture does not open while it is still wrong; the dial does
-not open for a sweep that only passes through; rods go where they are put and
-one a step out is enough to fail; a keypad's tick is not a try until every
+**`locks.js`** is the other half of the playthrough: each kind of lock worked
+*wrong*. Wheels come back round; the face is a button too; a wrong try holds and
+costs five seconds; a wrong run on the compass clears itself; a lock you walk
+away from is as you left it; the tide clock holds one step either side of the
+span it accepts; the picture does not open while it is still wrong; the dial
+does not open for a sweep that only passes through; rods go where they are put
+and one a step out is enough to fail; a keypad's tick is not a try until every
 place is filled; a handle let go too soon, or held straight through the mark,
-does not fire. Then the tools — the lantern shows nothing until you have it
-and goes where you point it, a card or a wheel turns, stays turned and comes
-back round after its own number of steps, a lamp that pulses is seen both lit
-and dark in every colour it claims, snow dragged across comes away and stays
-away, and a focus knob walked end to end brings each thing under it sharp at
-exactly one setting — and the drawings: every object is standing in the
-room under its own ring, a lock drawn open looks different once it is, and
-every close-up arrives big enough to read on the shared screen and on a phone
-without running off the side. It runs on whichever scenarios are on the reset
-grammar, from their own data.
+does not fire; a lock with two ends gives one person both, says what went wrong,
+and stands as it was left when you come back to it. Then the tools — the lantern
+shows nothing until you have it and goes where you point it, a card or a wheel
+turns, stays turned and comes back round after its own number of steps, a lamp
+that pulses is seen both lit and dark in every colour it claims, snow dragged
+across comes away and stays away, and a focus knob walked end to end brings each
+thing under it sharp at exactly one setting — and the drawings: every object is
+standing in the room under its own ring, a lock drawn open looks different once
+it is, and every close-up arrives big enough to read on the shared screen and on
+a phone without running off the side, under a title that is clear of the button
+that closes it. It runs on whichever scenarios are on the reset grammar, from
+their own data.
 
 **`camera.js`** drives every object in a scenario at three window shapes and
 checks the geometry rather than the look: that leaning in never shows more of
@@ -134,8 +157,11 @@ it — and checks that it fits inside the window, that neither the examine layer
 nor the document scrolls, and that it never has to be shrunk to manage it. A
 room of six reads what is on the screen and nobody scrolls a screen they are
 not holding. It also checks the two cases that broke it in play: a puzzle with
-all three hints revealed, which is the tallest a puzzle ever gets, and a story
-beat raised mid-puzzle, which has to wait rather than land on top of the clue.
+all three hints revealed, which is the tallest a puzzle ever gets (they go
+beside the lock when there is no room under it, so that nothing has to be made
+small; a lock with two ends is tried with one of them showing and with both),
+and a story beat raised mid-puzzle, which has to wait rather than land on top of
+the clue.
 One check there is not about scrolling but about the same layer: two rooms
 arriving together must leave one gate card, not a stack.
 
