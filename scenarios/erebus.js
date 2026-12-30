@@ -32,8 +32,9 @@ const bank = (x0, cx, x1, y, h, fill, crest, w = 4) => `<path d="M${x0} ${y}Q${n
 const peak = (x, y, w, h, sun, shade, seed) => { const r = seeded(seed), k = 0.42 + r() * 0.16, top = [x + w * k, y - h], j = (a, b, t, s) => [a[0] + (b[0] - a[0]) * t + s * (r() - 0.3) * w * 0.05, a[1] + (b[1] - a[1]) * t + (r() - 0.5) * h * 0.08];
   const l = [x, y], q = [x + w, y], m = [x + w * (k + 0.1), y], a = [j(l, top, 0.35, -1), j(l, top, 0.7, -1)], b = [j(top, q, 0.3, 1), j(top, q, 0.66, 1)], fold = [[top[0] + w * 0.06, y - h * 0.72], [top[0] - w * 0.04, y - h * 0.5], [top[0] + w * 0.09, y - h * 0.24]];
   return face([l, ...a, top, ...b, q], shade) + face([l, ...a, top, ...fold, m], sun); };
-/** One of the flags along the way out. */
-const flag = (x, y, h, c = '#d8452f', pole = '#2a2350') => inkline(`M${x} ${y}V${n1(y - h)}`, pole, Math.max(1.6, h * 0.055)) + `<path class="flag" d="M${x} ${n1(y - h)}Q${n1(x + h * 0.2)} ${n1(y - h * 1.06)} ${n1(x + h * 0.42)} ${n1(y - h * 0.9)}L${x} ${n1(y - h * 0.74)}Z" fill="${c}"/>`;
+/** One of the flags along the way out. The near ones wave: their poles stay in the still picture (c: 0) and their cloth goes in `air`. */
+const cloth = (x, y, h, c = '#d8452f', cls = '') => `<path${cls} d="M${x} ${n1(y - h)}Q${n1(x + h * 0.2)} ${n1(y - h * 1.06)} ${n1(x + h * 0.42)} ${n1(y - h * 0.9)}L${x} ${n1(y - h * 0.74)}Z" fill="${c}"/>`;
+const flag = (x, y, h, c, pole = '#2a2350') => inkline(`M${x} ${y}V${n1(y - h)}`, pole, Math.max(1.6, h * 0.055)) + (c === 0 ? '' : cloth(x, y, h, c));
 /** What came up with core E-9. (x, y) is the snow it stands on and `h` how tall it is. Dark, wet, hung with ice, and a face that is not one. */
 const it = (x, y, h, o = {}) => {
   const { rim = FROST, flip = 1, c = IT, face: f = '#e6f1f6', arms = 1, ice = '#a8dcf6', lean = 0, look = 0 } = o, k = (h / 400).toFixed(4);
@@ -73,7 +74,8 @@ SCENES.perimeter = () => {
   b += bank(-60, 210, 560, 640, 44, '#c5a9d2', '#ffe2cc') + bank(380, 720, 1160, 628, 30, '#b9a8da', '#ffe2d2', 3) + bank(-80, 60, 420, 724, 40, '#a096d4', '#ffd9cc') + bank(620, 900, 1400, 744, 44, '#948fd2', '#f6d6da');
   b += inkline('M420 596q50 -8 96 -2M690 584q40 -7 78 -1M60 676q60 -10 118 -2M560 772q70 -10 132 0M860 660q44 -7 84 0M300 836q70 -12 140 -2M1010 800q44 -8 90 0', '#ffe9dc', 4, 'stroke-linecap="round" opacity=".7"') + inkline('M428 604q50 -8 96 -2M698 591q40 -7 78 -1M70 685q60 -10 118 -2M572 782q70 -10 132 0M868 668q44 -7 84 0M314 847q70 -12 140 -2', BLUE, 4, 'stroke-linecap="round" opacity=".4"');
   // the way out: a line of flags, and what is standing in it, as tall as anything
-  b += [[748, 672, 74], [806, 628, 54], [848, 598, 40]].map(([x, y, h]) => face([[x, y - 2], [x + h * 2.6, y + 3], [x + h * 2.6, y + 5], [x, y + 2]], BLUE, 'opacity=".45"') + flag(x, y, h)).join('') + [[880, 580, 30], [905, 568, 23], [924, 560, 18]].map(([x, y, h]) => flag(x, y, h)).join('');
+  const near = [[748, 672, 74], [806, 628, 54], [848, 598, 40]];
+  b += near.map(([x, y, h]) => face([[x, y - 2], [x + h * 2.6, y + 3], [x + h * 2.6, y + 5], [x, y + 2]], BLUE, 'opacity=".45"') + flag(x, y, h, 0)).join('') + [[880, 580, 30], [905, 568, 23], [924, 560, 18]].map(([x, y, h]) => flag(x, y, h)).join('');
   b += `<g class="lurk" data-at="0">${face([[890, 574], [1030, 578], [1030, 583], [894, 580]], BLUE, 'opacity=".5"')}${it(893, 577, 72, { rim: '#ffb98a', flip: -1, c: '#1a1440', ice: '' })}</g>`;
   // the mast's shadow goes on past its ring
   b += face([[690, 679], [1060, 690], [1060, 694], [690, 689]], '#4a4aa0', 'opacity=".5"');
@@ -96,6 +98,7 @@ SCENES.perimeter = () => {
   const front = `<path d="M-10 910V868Q120 838 300 862T700 874T1100 884T1610 872V910Z" fill="#161d4c"/><path d="M-10 868Q120 838 300 862T700 874T1100 884T1610 872" fill="none" stroke="#a9a3e0" stroke-width="3.500" opacity=".7"/>`
     + `<g class="lurk" data-at="3">${it(250, 1040, 940, { rim: '#ffb98a', flip: -1, c: '#0c0a24', ice: '#7fb2d6' })}</g>`;
   const air = `<defs>${glow('ep-b', '#ff5a4a', 0.95)}${glow('ep-m', LAMP, 0.9)}${fade('ep-c', [0, '#7ff0c4', 0], [0.7, '#7ff0c4', 0.5], [1, '#54dba6', 0])}</defs>`
+    + near.map((f) => cloth(...f, '#d8452f', ' class="flag"')).join('')
     + `<g class="aurora">${[[900, 60, 130, 250], [1010, 34, 120, 280], [1120, 70, 130, 230], [1236, 40, 140, 260], [1370, 66, 130, 240]].map(([x, y, w, h]) => `<path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="url(#ep-c)" opacity=".5"/>`).join('')}</g>`
     + [[430, 60], [700, 34], [880, 96], [1040, 30], [1210, 84], [1420, 40], [1560, 120], [330, 130]].map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="${1.6 + (i % 3) * 0.5}" fill="#fff6dc" style="animation-delay:${n1(i * 0.55)}s"/>`).join('')
     + `<circle class="slowblink" cx="520" cy="54" r="44" fill="url(#ep-b)"/><circle class="slowblink" cx="520" cy="54" r="6" fill="#ffb0a0"/>`
