@@ -5,8 +5,9 @@
    the way a crew would: reading one picture and working the other. Then the
    ways it goes wrong for real people — somebody is alone, somebody turns up
    late, takes over, changes places, wanders off, drops off the line, or the
-   game ends with a lock half open — and the ways it goes wrong for real networks: no database of our own to write
-   to, no database at all, and rubbish arriving where the other half should be.
+   game ends with a lock half open — and the ways it goes wrong for real
+   networks: no record of our own to write to, no database at all, and rubbish
+   arriving where the other half should be.
 
    What has to be true throughout: nobody is ever shut out; an end belongs to
    one person at a time; a mistake is paid for once, however many devices saw
