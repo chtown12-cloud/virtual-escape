@@ -96,6 +96,31 @@ const fit = (p) => p.evaluate(() => {
 
   for (const scenario of SCENARIOS) {
     console.log(`--- ${scenario} ---`);
+    /* On a phone the things in a room are a list of small pictures, side by
+       side. Opening one may change something large at the back of the room
+       (the bay doors, once), and none of that belongs behind the list. A lid
+       may stand open; nothing may reach a third of its own length further. */
+    {
+      const p = await browser.newPage({ viewport: { width: 800, height: 600 } });
+      p.on('pageerror', e => errs.push(`${scenario} list: ${e.message}`));
+      await p.goto(BASE + '/?s=' + scenario);
+      await p.waitForFunction(() => ACTIVE && ACTIVE.rooms);
+      const out = await p.evaluate(async () => {
+        const N = 180, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), bad = []; cv.width = cv.height = N;
+        for (const r of ACTIVE.rooms) for (const o of r.objects) for (const solved of o.puzzle ? [false, true] : [false]) {
+          const open = {}; [].concat(o.needs || [], o.watches || []).forEach((id) => { open[id] = solved; });
+          const body = typeof o.sprite === 'function' ? o.sprite({ solved, live: true, open, alone: true }) : o.sprite, b = boxOf(o), long = Math.max(b.w, b.h), k = N / (long * 3), im = new Image();
+          im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="${b.x + b.w / 2 - long * 1.5} ${b.y + b.h / 2 - long * 1.5} ${long * 3} ${long * 3}">${body}</svg>`);
+          await im.decode(); g.clearRect(0, 0, N, N); g.drawImage(im, 0, 0);
+          const px = g.getImageData(0, 0, N, N).data, fx = (b.w / 2 + long * 0.3) * k, fy = (b.h / 2 + long * 0.3) * k; let n = 0, all = 0;
+          for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 70) { all++; if (Math.abs(x - N / 2) > fx || Math.abs(y - N / 2) > fy) n++; }
+          if (!all) bad.push(`${o.id} draws nothing`); else if (n > N * N * 0.01) bad.push(`${o.id}${solved ? ' (open)' : ''} by ${Math.round(100 * n / (N * N))}%`);
+        }
+        return bad;
+      });
+      ok('on a phone, every thing in the list keeps to its own place', !out.length, out.join(', '));
+      await p.close();
+    }
     for (const shape of SHAPES) {
       const p = await browser.newPage({ viewport: { width: shape.width, height: shape.height } });
       p.on('pageerror', e => errs.push(`${scenario} ${shape.name}: ${e.message}`));
