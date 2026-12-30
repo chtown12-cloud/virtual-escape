@@ -4,8 +4,8 @@
    shared screen and a phone (and sometimes a second phone) open each of them
    the way a crew would: reading one picture and working the other. Then the
    ways it goes wrong for real people — somebody is alone, somebody turns up
-   late, takes over, changes places, wanders off, or drops off the line — and
-   the ways it goes wrong for real networks: no database of our own to write
+   late, takes over, changes places, wanders off, drops off the line, or the
+   game ends with a lock half open — and the ways it goes wrong for real networks: no database of our own to write
    to, no database at all, and rubbish arriving where the other half should be.
 
    What has to be true throughout: nobody is ever shut out; an end belongs to
@@ -13,7 +13,7 @@
    it; and both of the people who opened it are named for it.
 
      node dev-server.js &            # port 8787, or BASE=http://…
-     node tests/pairs.js [check …]   # crew-firebase, crew-api, junk, refused, alone, company, three, swap, leaving
+     node tests/pairs.js [check …]   # crew-firebase, crew-api, junk, refused, alone, company, three, swap, leaving, tidy
 */
 const { launch } = require('./browser');
 const PAIRS = require('./pairmoves');
@@ -199,6 +199,19 @@ const checks = {
     check('somebody gone is somebody missing', await until(g.screen, () => /Nobody is at/.test(document.getElementById('pair-who').textContent)), await g.who(g.screen));
     check('and what was lost with them is said again', await until(g.screen, (lock) => { const v = JSON.parse(localStorage.getItem('fakefb:escape/' + S.code + '-live') || '{}'); return v[lock] && Object.values(v[lock]).some((h) => JSON.parse(h).n === 1); }, g.lock));
     await g.btn(g.screen, 'both'); await g.press(g.screen, 'both'); await PAIRS.open(() => g.screen, g.key); check('whoever is left can still open it', await g.isOpen(g.screen, 9000)); await g.done('leaving');
+  },
+
+  /* The game is over with a lock's own record still lying there. Neither may outlive it, however the big screen goes. */
+  async tidy(b) {
+    const g = await crew(b, 'vorstag'), left = () => g.screen.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('fakefb:escape/' + NET.code)).length);
+    const work = async () => { await PAIRS.press(g.on, g.ends[0], 'set:1'); await until(g.screen, () => { const v = JSON.parse(localStorage.getItem('fakefb:escape/' + NET.code + '-live') || 'null'); return v && v.forks; }); };
+    await g.open(g.screen); await g.open(g.phone); await until(g.phone, () => PAIR.open && PAIR.open.partner); await work();
+    const both = await left(); await g.shut(g.phone); await g.shut(g.screen);
+    const mine = await g.screen.evaluate(() => { __fakeFirebase.gone = []; NET.armCleanup(); return __fakeFirebase.gone.map((x) => x.path.replace(NET.code, 'CODE')).sort().join(); });
+    check('at the end the database is asked to forget the game, and the lock with it, when the big screen goes', both === 2 && mine === 'escape/CODE,escape/CODE-live', { both, mine });
+    await g.screen.evaluate(() => { const were = [localStorage['fakefb:escape/' + NET.code], localStorage['fakefb:escape/' + NET.code + '-live']]; window.__were = were; return Promise.all(__fakeFirebase.gone.map((x) => x.work())); });
+    const gone = await left(); await g.screen.evaluate(() => { localStorage['fakefb:escape/' + NET.code] = __were[0]; localStorage['fakefb:escape/' + NET.code + '-live'] = __were[1]; });
+    const back = await left(); await g.screen.evaluate(() => NET.endSession()); check('and playing again clears both away at once', gone === 0 && back === 2 && await left() === 0, [gone, back, await left()]); await g.done('tidy');
   },
 };
 

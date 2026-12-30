@@ -82,7 +82,8 @@ driven by them, so a hint that does not get you there fails here): on Firebase
 and on the REST path. Then it does what people do. Nobody comes, and one phone
 is given both ends; somebody turns up late and gets theirs as it was left; a
 third takes over from one of two; they change places half way; one wanders off,
-comes back, and drops off the line. And what networks do: a database that will
+comes back, and drops off the line; a game ends with one half open, and nothing
+of it is left in the database. And what networks do: a database that will
 not have the lock's own record, and rubbish arriving where the other half should
 be, which has to become an ordinary state that can be drawn, or nothing. A
 mistake must be paid for once however many devices saw it, and both people must

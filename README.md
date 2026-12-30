@@ -297,9 +297,12 @@ Line):
   you turn, something to play, something to watch). Each keeps its working
   state, so a half-set lock is as you left it.
 - **`lib/pair.js`** — what the locks with two ends have in common: who is at
-  which end, sharing how each end stands several times a second, handing both to
-  somebody alone, paying for a mistake once, and naming both people for it. Each
-  end is only ever written by whoever is holding it.
+  which end, handing both to somebody alone, paying for a mistake once, and
+  naming both people for it. Each end is only ever written by whoever is holding
+  it, and goes to the other several times a second in a small record beside the
+  game's own (`NET.live`), under the same rules, so that a lever being moved does
+  not send the whole session to everybody. Where that record is refused, or there
+  is only the REST API, the same thing goes through the session, a little slower.
 - **`pairs/*.js`** — how each of those locks works, one file to a story:
   drawings, rules, and what happens while you are at it. 4 to 9 KB on the wire,
   fetched with `lib/pair.js` once the crew is in the game, so nobody waits for
@@ -319,11 +322,6 @@ Line):
   that changed it. Firebase would — it raises a page's own write back at it
   before the write returns — and the game being re-entered half way through a
   button press is how the shared screen once walked from room 1 into room 3.
-  It also has a side channel (`NET.live`) for a lock with two ends: a small
-  record beside the game's own, under the same rules, so that a lever being
-  moved does not send the whole session to everybody. Where that record is
-  refused, or there is only the REST API, the same thing goes through the
-  session, a little slower.
 - **`lib/session.js`** — the session rules (join, sit, swap, begin, solve, hint, advance) as
   one pure module. It runs *inside a Firebase transaction* on the client and
   *inside the request handler* on the server, so both transports enforce
