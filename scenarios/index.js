@@ -28,7 +28,7 @@ registerStories([
   { id:'prospero', icon:'🚀', title:'Derelict: The Prospero',
     sub:'deep space · forty years off course · something in the vents',
     tagline:'Wake from cryo on a dead ship, find out what emptied it, and reach the last escape pod.',
-    puzzles:16,
+    puzzles:17,
     emojis:['🚀','🛰️','👾','🪐','☄️','🤖','🔧','🧊','⭐','🛸','📡','💀'],
     card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
     <rect width="300" height="130" fill="#05070d"/>
@@ -40,7 +40,7 @@ registerStories([
   { id:'vorstag', icon:'⚡', title:'Castle Vorstag',
     sub:'the Baron’s castle · the slab is empty · the storm is coming',
     tagline:'Sheltering travelers, a locked portcullis, and a laboratory missing its great work.',
-    puzzles:14,
+    puzzles:15,
     emojis:['⚡','🧟','🦇','🕯️','🏰','⚗️','🔩','🌩️','🐺','📖','🧠','💀'],
     card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="cgV" x1="0" y1="0" x2="0" y2="1">
@@ -58,7 +58,7 @@ registerStories([
   { id:'erebus', icon:'❄️', title:'Station Erebus',
     sub:'antarctica · nine days of silence · something thawed first',
     tagline:'A silent research station, an opened ice core, and one plane that can still land at dawn.',
-    puzzles:10,
+    puzzles:11,
     emojis:['❄️','🐧','⛏️','🔬','🧊','🌨️','🚩','📡','🛩️','⛽','🧣','💀'],
     card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="cgA" x1="0" y1="0" x2="0" y2="1">
