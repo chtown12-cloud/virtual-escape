@@ -45,6 +45,17 @@ const it = (x, y, h, o = {}) => {
 };
 /** The lights in the south: a curtain of narrow strips that run into one another, from x0 to x1, with its hem about y. */
 const curtain = (x0, x1, y, step, tall, id, sway = 44, a = 1) => some(Math.floor((x1 - x0) / step), (i) => { const k = i * step / 1300, x = x0 + i * step, w = Math.sin(k * 6) * sway + Math.sin(k * 13 + 1) * sway * 0.32, h = tall * (0.7 + 0.3 * Math.sin(k * 8 + 2) + 0.1 * Math.sin(k * 29)), e = Math.min(1, k * 4, (x1 - x) / 240); return `<path d="M${n1(x)} ${n1(y + w - h)}h${step * 3}V${n1(y + w)}h-${step * 3}Z" fill="url(#${id})" opacity="${Math.max(0, a * e * (0.42 + 0.17 * Math.sin(k * 17) + 0.08 * Math.sin(k * 71))).toFixed(2)}"/>`; });
+/** Ice in flat faces: a net of points pulled about, and every triangle of it one colour. `shade(x, y, chance)` says how light, counted along `colours`. */
+const ICE = ['#0a1233', '#0c1a46', '#0f2659', '#12366e', '#174a83', '#1d6398', '#2980ad', '#3fa0c2', '#6cc3d8', '#a9e4ec', '#dff8fa'];
+const facets = (x0, y0, x1, y1, nx, ny, colours, seed, shade) => {
+  const r = seeded(seed), w = (x1 - x0) / nx, h = (y1 - y0) / ny, out = colours.map(() => '');
+  const P = Array.from({ length: ny + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => [x0 + w * (i + (i % nx ? (r() - 0.5) * 0.84 : 0)), y0 + h * (j + (j % ny ? (r() - 0.5) * 0.84 : 0))]));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i + 1], d = P[j + 1][i];
+    (r() > 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]).forEach((t) => { out[Math.max(0, Math.min(colours.length - 1, Math.round(shade((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3, r()))))] += line(t) + 'Z'; });
+  }
+  return out.map((d, k) => d ? `<path d="${d}" fill="${colours[k]}" stroke="${colours[k]}" stroke-width="1"/>` : '').join('');
+};
 /** Where a thing stands, in the picture's own measure. */
 const spot = (x, y, w, h) => ({ x: x / 16, y: y / 9, w: w / 16, h: h / 9 });
 
@@ -193,51 +204,65 @@ SCENES.quarters = () => {
 };
 
 /* ---------- Room 3: The Ice Core Lab ---------- */
-SCENES.corelab=()=>`
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-<defs>
- <linearGradient id="eL" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#0a141e"/><stop offset="1" stop-color="#142430"/></linearGradient>
- <radialGradient id="eBlue"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".4"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#eL)"/>
-<!-- cold room panels -->
-${[0,1,2,3,4,5,6].map(i=>`<line x1="${i*240}" y1="0" x2="${i*240}" y2="620" stroke="#0d1a24" stroke-width="4"/>`).join('')}
-<rect y="620" width="1600" height="280" fill="#101a22"/>
-${[0,1,2,3,4].map(i=>`<line x1="${i*380-80}" y1="620" x2="${i*420-160}" y2="900" stroke="#081018" stroke-width="5"/>`).join('')}
-<!-- the drill rig -->
-<g>
-  <rect x="1310" y="120" width="14" height="480" fill="#2a3a48"/>
-  <path d="M1240 120 h150 l-20 -40 h-110z" fill="#22303e"/>
-  <rect x="1290" y="580" width="54" height="60" fill="#1a242c"/>
-  <rect x="1293" y="540" width="48" height="40" rx="6" fill="#2a3a48" stroke="#4c6478" stroke-width="4"/>
-</g>
-<!-- the bench the microscope stands on -->
-<g>
-  <rect x="990" y="650" width="280" height="16" fill="#2a3a48"/>
-  <rect x="1006" y="666" width="248" height="96" fill="#1a242c"/>
-  <path d="M1030 690h200M1030 724h200" stroke="#22303a" stroke-width="3"/>
-</g>
-<!-- E-9's meltwater, dried into prints between the case and the airlock -->
-<g fill="#7fd4ff" opacity=".13">
-<ellipse cx="812" cy="700" rx="13" ry="7" transform="rotate(-20 812 700)"/><ellipse cx="842" cy="676" rx="13" ry="7" transform="rotate(-24 842 676)"/><ellipse cx="846" cy="650" rx="13" ry="7" transform="rotate(-16 846 650)"/><ellipse cx="876" cy="636" rx="13" ry="7" transform="rotate(-28 876 636)"/><ellipse cx="884" cy="612" rx="13" ry="7" transform="rotate(-20 884 612)"/>
-</g>
-<!--SPRITES-->
-<circle class="slowblink" cx="60" cy="60" r="8" fill="#c94a3d"/>
-<text x="84" y="66" font-family="Special Elite" font-size="15" fill="#7f5a5a">COLD ROOM: −40°</text>
-<g class="atmo">
-<!-- something in here is still running -->
-<circle id="rl-corelab" cx="1220" cy="210" r="6" fill="#ff9b6a" opacity=".12"/>
-<circle cx="1220" cy="210" r="20" fill="#ff9b6a" opacity=".05"/>
-<!-- and something here answers back when the room gives way -->
-<ellipse id="rx-corelab" class="surge" cx="1140" cy="610" rx="96" ry="70" fill="#7fe0ff" opacity="0"/>
-<!-- ice crystals turning over in air kept at minus forty -->
-<circle class="sparkle" cx="120" cy="40" r="2.4" fill="#dff2ff" style="animation-delay:0.0s"/><circle class="sparkle" cx="257" cy="93" r="2.4" fill="#dff2ff" style="animation-delay:0.7s"/><circle class="sparkle" cx="394" cy="146" r="2.4" fill="#dff2ff" style="animation-delay:1.4s"/><circle class="sparkle" cx="531" cy="199" r="2.4" fill="#dff2ff" style="animation-delay:2.0999999999999996s"/><circle class="sparkle" cx="668" cy="82" r="2.4" fill="#dff2ff" style="animation-delay:2.8s"/><circle class="sparkle" cx="805" cy="135" r="2.4" fill="#dff2ff" style="animation-delay:3.5s"/><circle class="sparkle" cx="942" cy="188" r="2.4" fill="#dff2ff" style="animation-delay:4.199999999999999s"/><circle class="sparkle" cx="1079" cy="71" r="2.4" fill="#dff2ff" style="animation-delay:4.8999999999999995s"/><circle class="sparkle" cx="1216" cy="124" r="2.4" fill="#dff2ff" style="animation-delay:0.5999999999999996s"/><circle class="sparkle" cx="1353" cy="177" r="2.4" fill="#dff2ff" style="animation-delay:1.2999999999999998s"/><circle class="sparkle" cx="130" cy="60" r="2.4" fill="#dff2ff" style="animation-delay:2.0s"/><circle class="sparkle" cx="267" cy="113" r="2.4" fill="#dff2ff" style="animation-delay:2.6999999999999993s"/><circle class="sparkle" cx="404" cy="166" r="2.4" fill="#dff2ff" style="animation-delay:3.3999999999999986s"/>
-<ellipse class="steam" cx="1330" cy="600" rx="50" ry="14" fill="#dff2ff" opacity=".08"/>
-<ellipse class="steam" cx="1350" cy="570" rx="36" ry="10" fill="#dff2ff" opacity=".06" style="animation-delay:4s"/>
-<g opacity=".22"><path d="M1440 470 q30 26 22 62 M1500 500 q-18 34 6 62" stroke="#cfe8ff" stroke-width="2" fill="none"/></g>
-</g>
-</svg>`;
+SCENES.corelab = () => {
+  const POST = '#121b4a', RIM = '#bff4ff', BORE = 1342, near = (x, y, X, Y, w) => Math.exp(-((x - X) ** 2 + (y - Y) ** 2) / (2 * w * w));
+  let b = `<defs>${fade('ec-f', [0, '#3a8fb8'], [0.3, '#1d4c86'], [0.7, '#0e1c4c'], [1, DARK])}${glow('ec-c', '#7ff0ff', 0.85)}${glow('ec-l', LAMP, 0.85)}${glow('ec-r', '#ff5a4a', 0.8)}${fade('ec-b', [0, '#8ff4ff', 0], [0.5, '#8ff4ff', 0.14], [1, '#c8fbff', 0.6])}${across('ec-s', [0, '#5c78c0'], [1, '#26336e'])}${fade('ec-p', [0, '#4a66b0'], [1, '#1a2558'])}${across('ec-t', [0, '#e8fbff'], [0.3, '#9cc4e4'], [1, '#3a558e'])}<radialGradient id="ec-o" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="#f6ffff"/><stop offset=".5" stop-color="#9fe6f2"/><stop offset="1" stop-color="#2f86b4"/></radialGradient></defs>`;
+  // cut out of the ice: every wall in it, and the roof
+  b += facets(-20, -20, 1620, 640, 23, 10, ICE, 11, (x, y, r) => 0.6 + 4.6 * near(x, y, 680, 400, 230) + 7.6 * near(x, y, BORE, 660, 250) + 4.6 * near(x, y, 1530, 330, 150) + 2.2 * near(x, y, 1130, 260, 170) + 1.6 * near(x, y, 260, 520, 320) + (r - 0.5) * 2.6 - (y < 90 ? 1 : 0));
+  b += inkline('M60 470L96 520L88 566M520 96L548 150L540 210M1180 90L1160 140L1190 176M1460 80L1492 130L1480 190L1510 236M420 470L452 512L440 560M770 60L790 110', '#dff8fa', 2.4, 'stroke-linejoin="round" opacity=".42"');
+  b += `<circle class="warm" cx="1130" cy="262" r="330" fill="url(#ec-l)" opacity=".6"/><circle class="warm" cx="900" cy="150" r="250" fill="url(#ec-r)" opacity=".34"/>`;
+  // the floor of it, trodden hard
+  b += face(rect(-20, 616, 1640, 294), 'url(#ec-f)') + face([[-20, 610], [1620, 610], [1620, 622], [-20, 622]], '#0c1a46', 'opacity=".55"') + `<ellipse cx="680" cy="640" rx="330" ry="46" fill="url(#ec-c)" opacity=".42"/><ellipse cx="${BORE}" cy="694" rx="420" ry="110" fill="url(#ec-c)" opacity=".8"/><ellipse cx="1130" cy="780" rx="260" ry="40" fill="url(#ec-l)" opacity=".5"/>`;
+  b += inkline('M-10 700L120 716L210 700L330 742L470 726M600 830L720 812L840 836L980 818M330 742L372 812L352 880M1480 760L1560 742L1620 756M1090 830L1190 852L1260 836M840 836L860 900', '#0c1a46', 3.4, 'stroke-linejoin="round" opacity=".6"') + inkline('M-10 703L120 719L210 703L330 745M600 833L720 815L840 839L980 821', '#9fe6f2', 1.8, 'opacity=".4"');
+  // beams that hold the roof off it, and what runs along them
+  b += slab(rect(-20, 74, 1640, 26), 0, 6, '#3f7fb0', POST) + dots(Array.from({ length: 27 }, (_, i) => [10 + i * 61, 86]), 2.6, '#3a5aa0') + [[20, 6], [540, 6], [1200, 5]].map(([x, d]) => slab(rect(x, 100, 20, 520), d, 0, '#5fa8cc', POST) + `<path d="M${x - 26} 100L${x} 130V100ZM${x + 46} 100L${x + 20} 130V100Z" fill="${POST}"/>` + dots([[x + 10, 118], [x + 10, 600]], 3, '#3a5aa0')).join('');
+  b += inkline('M-10 60Q120 84 250 58T520 62T800 56T1130 64V150M1130 64T1400 58T1620 66', '#0a1233', 5) + inkline('M556 100V132Q556 146 570 146H792', '#0a1233', 6);
+
+  // the store: cores lying in the wall, the ends of them, and the light that is left on for nobody
+  b += slab(rect(570, 164, 216, 440), 6, 6, '#8fdcec', POST) + face(rect(582, 176, 192, 416), '#1d6398') + `<circle class="warm" cx="678" cy="384" r="230" fill="url(#ec-c)" opacity=".75"/>`;
+  b += some(8, (j) => some(j % 2 ? 3 : 4, (i) => { const x = 606 + i * 48 + (j % 2 ? 24 : 0), y = 203 + j * 51.500, out = (i * 7 + j * 5) % 11 === 3; return `<circle cx="${x}" cy="${y}" r="22" fill="#0c1a46"/>` + (out ? `<circle cx="${x}" cy="${y + 2}" r="19" fill="#0a1233"/>` : `<circle cx="${x}" cy="${y}" r="19" fill="url(#ec-o)"/><path d="M${x - 13} ${y - 3}a13 13 0 0 1 10 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`); })) + some(7, (j) => face(rect(582, 226 + j * 51.500, 192, 4), '#0c1a46', 'opacity=".5"'));
+  b += icicles([[590, 26], [604, 40], [620, 18], [700, 22], [714, 34], [762, 28]], 170, '#dff8fa', 4.6);
+  // the bulkhead the airlock is set in, and its lamp
+  b += slab(rect(794, 172, 212, 452), -6, -6, '#7fc4dc', 'url(#ec-p)') + dots([...Array.from({ length: 9 }, (_, i) => [806, 192 + i * 52]), ...Array.from({ length: 9 }, (_, i) => [994, 192 + i * 52])], 3.4, POST) + slab(rect(876, 138, 48, 26), -3, -4, '#ffb0a0', POST) + `<path d="M882 138a18 20 0 0 1 36 0Z" fill="#c23c36"/><path d="M886 134a14 16 0 0 1 12 -12" fill="none" stroke="#ffd0c0" stroke-width="3" stroke-linecap="round"/>`;
+
+  // the drill, over the hole it made
+  b += face([[1262, 694], [1422, 694], [1470, 20], [1214, 20]], 'url(#ec-b)') + inkline(some(5, (i) => { const t = 0.12 + i * 0.17, y = 648 - t * 584, w = 88 * (1 - t) + 4, u = t + 0.17, Y = 648 - u * 584, v = 88 * (1 - u) + 4; return `M${n1(BORE - w)} ${n1(y)}H${n1(BORE + w)}M${n1(BORE - w)} ${n1(y)}L${n1(BORE + v)} ${n1(Y)}M${n1(BORE + w)} ${n1(y)}L${n1(BORE - v)} ${n1(Y)}`; }), POST, 6);
+  b += face([[1244, 652], [1264, 652], [1338, 62], [1326, 62]], POST) + face([[1440, 652], [1420, 652], [1346, 62], [1358, 62]], POST) + inkline('M1264 650L1338 64M1420 650L1346 64', RIM, 3) + slab(rect(1296, 44, 92, 22), 0, 5, RIM, POST) + `<circle cx="1342" cy="80" r="15" fill="${POST}"/><circle cx="1342" cy="80" r="8" fill="#3f7fb0"/>` + inkline('M1342 90V474', '#dff8fa', 3);
+  b += slab(rect(1322, 470, 40, 74), -4, 0, '#ffb098', '#c23c36') + face(rect(1322, 490, 40, 7), '#5f1c3e') + face(rect(1330, 544, 24, 150), 'url(#ec-t)') + `<path d="M1330 566l24 10M1330 594l24 10M1330 622l24 10M1330 650l24 10" stroke="#26336e" stroke-width="4"/>` + slab(rect(1218, 640, 50, 16), 0, -4, RIM, POST) + slab(rect(1416, 640, 50, 16), 0, -4, RIM, POST);
+  b += `<ellipse cx="${BORE}" cy="698" rx="92" ry="25" fill="${POST}"/><ellipse cx="${BORE}" cy="694" rx="92" ry="25" fill="#5fa8cc"/><ellipse cx="${BORE}" cy="695" rx="78" ry="19" fill="#eaffff"/><path d="M1264 695a78 19 0 0 1 156 0Q1400 684 1342 684T1264 695Z" fill="#3f9fc4"/><path d="M1330 676h24v24q-12 5 -24 0Z" fill="url(#ec-t)"/>`;
+
+  // a shelf, and what one works with
+  b += slab(rect(1024, 372, 162, 12), 0, -5, '#ffdca8', '#26336e') + inkline('M1044 384v18l-16 0M1166 384v18l16 0', POST, 5) + `<path d="M1040 366V330H1035V324H1059V330H1054V366Z" fill="#3f9fc4" opacity=".9"/><path d="M1040 350h14v16h-14Z" fill="#c8fbff"/><path d="M1080 324h14v14l14 26q1 3 -3 3h-36q-4 0 -3 -3l14 -26Z" fill="#7fc4dc" opacity=".85"/><path d="M1073 352h28l7 12q1 3 -3 3h-36q-4 0 -3 -3Z" fill="#ff9a6a"/><path d="M1124 318h34v48h-34Z" fill="#4a66b0"/><path d="M1124 318h8v48h-8Z" fill="#ffdca8"/><path d="M1130 332h22" stroke="#dff8fa" stroke-width="5"/>`;
+  // the bench the microscope stands on
+  b += `<ellipse cx="1124" cy="772" rx="170" ry="16" fill="#0a1233" opacity=".6"/>` + slab(rect(984, 648, 282, 17), 0, -7, '#ffdca8', '#33457e') + slab(rect(998, 665, 254, 104), 4, 0, RIM, 'url(#ec-p)') + [1008, 1134].map((x) => slab(rect(x, 676, 110, 38), 2, -3, '#8fdcec', '#33457e') + slab(rect(x, 722, 110, 38), 2, -3, '#8fdcec', '#33457e') + inkline(`M${x + 38} 696h34M${x + 38} 742h34`, '#ffdca8', 5, 'stroke-linecap="round"')).join('');
+  // E-9's meltwater, dried into prints between the case and the airlock
+  const print = (x, y, a, s = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M-7 -14Q-10 2 -5 18Q0 24 5 18Q8 4 8 -14Q0 -20 -7 -14Z"/><path d="M-6 -20l-1 -5M-1 -22v-6M4 -21l1 -6M8 -18l2 -5" stroke-width="4" stroke-linecap="round" stroke="#c8fbff"/></g>`;
+  b += `<g fill="#c8fbff" opacity=".5">${[[800, 726, 62, 0.8], [838, 706, 48, 0.78], [850, 682, 34, 0.7], [884, 668, 26, 0.66], [884, 646, 14, 0.58], [912, 638, 8, 0.54]].map((p) => print(...p)).join('')}</g>`;
+
+  // nearest of all: ice from the roof, a drum of cable, and tubes nobody came back for
+  const hang = (list) => list.map(([x, l, w]) => `<path d="M${x - w} -10H${x + w}L${x + 2} ${l}Z" fill="#17407c"/><path d="M${x - w} -10H${n1(x - w * 0.1)}L${x + 2} ${l}Z" fill="#0c1a46"/><path d="M${n1(x + w * 0.5)} -10H${x + w}L${x + 2} ${l}Z" fill="#8fdcec"/>`).join('');
+  const front = hang([[12, 214, 26], [52, 122, 17], [92, 78, 14], [128, 104, 15], [1586, 236, 28], [1536, 150, 20], [1494, 96, 16], [1452, 60, 12], [196, 52, 11]])
+    + `<path d="M1424 910V812A96 96 0 0 1 1616 812V910Z" fill="#070c24"/><path d="M1424 880V812A96 96 0 0 1 1560 723" fill="none" stroke="#6cc3d8" stroke-width="4"/><path d="M1456 910V816A66 66 0 0 1 1588 816V910" fill="none" stroke="#17386a" stroke-width="5"/><circle cx="1522" cy="818" r="22" fill="#17386a"/><path d="M1432 760L1380 792Q1340 830 1352 910" fill="none" stroke="#070c24" stroke-width="13"/><path d="M1430 755L1376 789Q1336 826 1345 900" fill="none" stroke="#6cc3d8" stroke-width="2.600"/>`
+    + `<path d="M-20 910V846H150L172 868V910Z" fill="#070c24"/><path d="M-20 846H150L172 868" fill="none" stroke="#6cc3d8" stroke-width="3.400"/>${[[24, 826], [70, 826], [116, 826], [47, 788], [93, 788]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="22" fill="#070c24"/><path d="M${x - 10} ${y - 19}a21.500 21.500 0 0 1 31 14" fill="none" stroke="#6cc3d8" stroke-width="3"/><circle cx="${x}" cy="${y}" r="12" fill="#102a58"/>`).join('')}`;
+
+  // the tunnel, as the airlock shows it once it is open: how far away, how much of it one sees
+  const S0 = AIRLOCK_AT, far = (k) => { const [x, y, X, Y] = TUNNEL(k); return [x + S0[0] + (k ? 0 : 22), y + S0[1], X + S0[0], Y + S0[1]].map(n1); };
+  const out = (k, t) => { const [x, y, X, Y] = far(k), [u, v, U, V] = far(k + 1); return `<path style="animation:cardin .08s ${t}s both" fill-rule="evenodd" d="M${x} ${y}H${X}V${Y}H${x}Z${k < 3 ? `M${u} ${v}V${V}H${U}V${v}Z` : ''}" fill="#050818"/>`; };
+  const step = (s, h, t0, t1, o) => { const y = 200 + 188 + 218 * s, x = 820 + 84, one = it(n1(x), n1(y), h, { rim: '#ffcf9a', c: '#0a1030', ice: '', ...o }); return t1 ? `<g opacity="0" style="animation:cardin .05s ${t0}s both"><g style="animation:cardin .05s ${t1}s reverse both">${one}</g></g>` : `<g style="animation:cardin .05s ${t0}s both">${one}</g>`; };
+  const air = `<defs>${glow('ec-m', '#8ff4ff', 0.8)}${glow('ec-n', '#ff5a4a', 0.95)}${glow('ec-g', LAMP, 0.95)}${glow('ec-h', '#d8fbff', 0.5)}</defs>`
+    + `<circle id="rl-corelab" cx="900" cy="128" r="120" fill="url(#ec-n)" opacity=".12"/><circle class="slowblink" cx="900" cy="130" r="8" fill="#ffd0c0"/><ellipse id="rx-corelab" class="surge" cx="${BORE}" cy="620" rx="420" ry="420" fill="url(#ec-m)" opacity="0"/>`
+    // the one warm thing in it
+    + `<g class="lampswing"><path d="M1130 64V196" stroke="#0a1233" stroke-width="4"/><path d="M1112 212Q1112 196 1130 196T1148 212Z" fill="${POST}"/><path d="M1112 212Q1112 196 1130 196" fill="none" stroke="${RIM}" stroke-width="2.600"/><circle cx="1130" cy="226" r="17" fill="#fff0c4"/><path d="M1114 212V244M1130 212V248M1146 212V244M1112 230H1148" stroke="${POST}" stroke-width="2.600"/></g><circle class="flick" cx="1130" cy="228" r="130" fill="url(#ec-g)" opacity=".6"/>`
+    + `<ellipse class="fogdrift" cx="1240" cy="742" rx="400" ry="44" fill="url(#ec-h)" opacity=".7"/><ellipse class="fogdrift" cx="540" cy="820" rx="480" ry="40" fill="url(#ec-h)" opacity=".45" style="animation-delay:-9s"/><path class="steam" d="M1322 660q-18 -20 0 -42t0 -40M1366 664q-14 -18 4 -38t0 -36" fill="none" stroke="#dff8fa" stroke-width="9" stroke-linecap="round" opacity=".4"/>`
+    + [[330, 90], [470, 480], [596, 128], [742, 640], [1034, 160], [1190, 470], [1262, 240], [1408, 330], [1470, 520], [1560, 280]].map(([x, y], i) => `<path class="sparkle" d="M${x} ${y - 6}L${x + 1.6} ${y - 1.6}L${x + 6} ${y}L${x + 1.6} ${y + 1.6}L${x} ${y + 6}L${x - 1.6} ${y + 1.6}L${x - 6} ${y}L${x - 1.6} ${y - 1.6}Z" fill="#f0feff" style="animation-delay:${n1(i * 0.45)}s"/>`).join('')
+    // behind the ice, on the other side of the wall
+    + `<g class="lurk" data-at="0"><g opacity=".78">${it(1522, 622, 420, { rim: '', c: '#0d2558', face: '#86cfe0', ice: '' })}</g><path d="M1448 250L1500 330L1470 420L1540 500L1500 610M1500 330L1590 300M1470 420L1430 470M1540 500L1604 470" fill="none" stroke="#a9e4ec" stroke-width="3" stroke-linejoin="round" opacity=".6"/><path d="M1436 210L1500 330L1448 250ZM1540 500L1604 470L1604 560ZM1470 420L1540 500L1500 610L1452 540Z" fill="#a9e4ec" opacity=".14"/></g>`
+    // at the round window in the airlock
+    + `<g class="lurk" data-at="1"><clipPath id="ec-w"><circle cx="900" cy="316" r="38"/></clipPath><g clip-path="url(#ec-w)"><rect x="860" y="276" width="80" height="80" fill="#102a58"/>${it(900, 640, 370, { rim: '', arms: 0, ice: '', c: '#050818' })}</g><path d="M880 296a30 30 0 0 1 14 -10" fill="none" stroke="#dff8fa" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M866 340q10 -8 14 4M920 346q8 -10 14 -4" stroke="#dff8fa" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></g>`
+    // the lights in the tunnel go out, one by one, and each time it is nearer
+    + `<g class="lurk" data-at="2">${step(0.2, 76, 1.2, 2.2)}${out(3, 2.2)}${step(0.31, 118, 2.45, 3.4)}${out(2, 3.4)}${step(0.5, 184, 3.65, 4.6)}${out(1, 4.6)}${out(0, 5.5)}${step(0.86, 318, 5.5, 0, { rim: '#4f8fb0', c: '#03050f', look: 0 })}</g>`;
+  return { back: b, front, air };
+};
 
 /* ---------- Room 4: The Radio Tower ---------- */
 SCENES.radiotower=()=>`
@@ -839,71 +864,70 @@ const FRAG_AT = (() => {                                 // where it sits the ri
   return -1;
 })();
 const SAFE_CODE = String(LOG_TOP + FRAG_AT);
-const BAND = ['#eef5fb', '#a9bccd', '#4f6577', '#15191d'];   // clear ice, cloudy, dust, ash
-const MARKER = '#c0392b';
-const upArrow = (x, y, len, ang = -90) => `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0H${len}M${len - 12} -8L${len} 0L${len - 12} 8" stroke="${MARKER}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const BAND = ['#f4fbff', '#a9bfe6', '#4f68ac', '#120f2c'];   // clear ice, cloudy, dust, ash
+const MARKER = '#d8342c', GLINT = '#bff4ff', IRONS = '#121b4a';
+const upArrow = (x, y, len, ang = -90, halo = '') => `<g transform="translate(${x} ${y}) rotate(${ang})">${[...(halo ? [[halo, 9]] : []), [MARKER, 4.4]].map(([c, w]) => `<path d="M0 0H${len}M${len - 12} -8L${len} 0L${len - 12} 8" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`;
 const logArt = { w: 640, h: 420, body: (() => {
-  let b = `<rect width="640" height="420" fill="#d9d2bf"/><rect x="6" y="6" width="628" height="408" fill="none" stroke="#b8ae94" stroke-width="2"/>`;
+  const INKY = '#2a1f52';
+  let b = `<defs>${across('lg-p', [0, '#fff7e8'], [0.7, '#f3e2d2'], [1, '#d9c6cc'])}</defs><rect width="640" height="420" fill="url(#lg-p)"/><path d="M14 14H626V406H14Z" fill="none" stroke="${INKY}" stroke-width="2" opacity=".35"/>`;
   for (let j = 0; j < 4; j++) {
     const x = 84 + j * 148, y0 = 36, h = 12;
-    b += `<rect x="${x - 2}" y="${y0 - 2}" width="50" height="${30 * h + 4}" fill="#2a3640"/>`;
+    b += `<rect x="${x + 2}" y="${y0 + 1}" width="50" height="${30 * h + 4}" fill="${INKY}" opacity=".3"/><rect x="${x - 2.5}" y="${y0 - 2.5}" width="51" height="${30 * h + 5}" fill="${INKY}"/>`;
     for (let r = 0; r < 30; r++) {
       const i = j * 30 + r, y = y0 + r * h, d = LOG_TOP + i;
       b += `<rect x="${x}" y="${y}" width="46" height="${h}" fill="${BAND[CORE_LOG[i]]}"/>`;
       const tick = d % 10 === 0 ? 14 : d % 5 === 0 ? 9 : 5;
-      b += `<path d="M${x - 4} ${y}H${x - 4 - tick}" stroke="#3a3428" stroke-width="${d % 10 === 0 ? 2.4 : 1.4}"/>`;
-      if (d % 10 === 0) b += W(x - 22, y + 5, String(d), { size: 14, fill: '#2a2418', weight: 700, face: 'num', anchor: 'end' });
+      b += `<path d="M${x - 4} ${y}H${x - 4 - tick}" stroke="${INKY}" stroke-width="${d % 10 === 0 ? 2.6 : 1.4}"/>`;
+      if (d % 10 === 0) b += W(x - 22, y + 5, String(d), { size: 15, fill: INKY, weight: 700, face: 'num', anchor: 'end' });
     }
-    b += `<path d="M${x - 4} ${y0 + 30 * h}H${x - 18}" stroke="#3a3428" stroke-width="2.4"/>` + W(x - 22, y0 + 30 * h + 5, String(LOG_TOP + j * 30 + 30), { size: 14, fill: '#2a2418', weight: 700, face: 'num', anchor: 'end' });
+    b += `<path d="M${x - 4} ${y0 + 30 * h}H${x - 18}" stroke="${INKY}" stroke-width="2.6"/>` + W(x - 22, y0 + 30 * h + 5, String(LOG_TOP + j * 30 + 30), { size: 15, fill: INKY, weight: 700, face: 'num', anchor: 'end' });
     // the same red marker the drillers put on every piece of core: this way is up
     b += upArrow(x + 23, 30, 22);
   }
   return b;
 })() };
+// pinned to a steel board
+const logSprite = face(rect(16, 18, 640, 424), '#050818', 'opacity=".45"') + slab(rect(-12, -12, 664, 444), 9, -8, '#8fdcec', '#26336e') + logArt.body + [[24, 6], [616, 6]].map(([x, y]) => slab(rect(x - 20, y - 26, 40, 34), 4, -4, '#ffd0b8', '#c23c30')).join('');
 
 /* ---- E-9's case, broken open, and the piece of core still in it ---- */
-const fragBody = (x, y, cell, ht) => {
-  let b = `<rect x="${x - 3}" y="${y - 3}" width="${cell * FRAGMENT.length + 6}" height="${ht + 6}" rx="6" fill="#2a3640"/>`;
+const fragBody = (x, y, cell, ht, hole = '#2c1230') => {
+  const long = cell * FRAGMENT.length;
+  let b = `<rect x="${x - 3}" y="${y - 3}" width="${long + 6}" height="${ht + 6}" rx="6" fill="#0a1233"/>`;
   FRAGMENT.forEach((v, k) => { b += `<rect x="${x + k * cell}" y="${y}" width="${cell}" height="${ht}" fill="${BAND[v]}"/>`; });
+  // a round thing, lying down
+  b += `<rect x="${x}" y="${n1(y + ht * 0.06)}" width="${long}" height="${n1(ht * 0.1)}" fill="#fff" opacity=".6"/><rect x="${x}" y="${n1(y + ht * 0.8)}" width="${long}" height="${n1(ht * 0.2)}" fill="#0a1233" opacity=".28"/>`;
   // broken, not sawn: ragged at both ends
-  b += `<path d="M${x - 4} ${y - 4}l8 10l-6 9l7 11l-6 9l5 ${ht - 39 + 8}H${x - 6}Z" fill="#16303e"/>`;
-  const xe = x + cell * FRAGMENT.length;
-  b += `<path d="M${xe + 4} ${y - 4}l-7 12l6 8l-8 12l7 10l-4 ${ht - 42 + 8}H${xe + 6}Z" fill="#16303e"/>`;
+  b += `<path d="M${x - 4} ${y - 4}l8 10l-6 9l7 11l-6 9l5 ${ht - 39 + 8}H${x - 6}Z" fill="${hole}"/>`;
+  const xe = x + long;
+  b += `<path d="M${xe + 4} ${y - 4}l-7 12l6 8l-8 12l7 10l-4 ${ht - 42 + 8}H${xe + 6}Z" fill="${hole}"/>`;
   // the drillers' red marker, drawn along the piece: this way is up
-  return b + upArrow(x + cell * FRAGMENT.length - 24, y + Math.round(ht * 0.3), cell * FRAGMENT.length - 48, 180);
+  return b + upArrow(xe - 24, y + Math.round(ht * 0.42), long - 48, 180, '#fff');
 };
-const e9Art = { w: 560, h: 300, body: (() => {
-  let b = `<rect width="560" height="300" fill="#101a22"/><ellipse cx="280" cy="262" rx="270" ry="30" fill="#0d2230"/>`
-    + `<ellipse cx="300" cy="266" rx="180" ry="14" fill="none" stroke="#7fd4ff" stroke-width="2" opacity=".35"/>`;
-  b += `<rect x="40" y="90" width="480" height="150" rx="16" fill="#16303e" stroke="#3a6a84" stroke-width="5"/><rect x="58" y="108" width="444" height="112" rx="10" fill="#0d1d27"/>`;
-  b += `<path d="M40 96L60 30L190 50L230 18L330 44L360 28L520 92" fill="none" stroke="#3a6a84" stroke-width="5" stroke-linejoin="round"/>`;
-  b += fragBody(120, 120, 40, 52);
-  b += `<path d="M90 230l14 -8M470 228l-16 -6" stroke="#7fd4ff" stroke-width="3" opacity=".6"/>`;
-  return b;
-})() };
-const e9Sprite = e9Art.body.replace(/^<rect width="560" height="300" fill="#101a22"\/>/, '');
+const e9Case = `<defs>${fade('e9-b', [0, '#ffa04e'], [0.5, '#d8552f'], [1, '#7a2440'])}${fade('e9-l', [0, '#c9482f'], [1, '#6a2040'])}</defs><ellipse cx="290" cy="262" rx="286" ry="32" fill="#8fe6f2" opacity=".34"/><path d="M30 258a270 28 0 0 0 420 28" fill="none" stroke="#dff8fa" stroke-width="4" stroke-linecap="round" opacity=".7"/>`
+  // the lid, or what is left of it
+  + side([[46, 98], [58, 24], [122, 40], [176, 12], [204, 62], [238, 20], [328, 42], [372, 14], [408, 62], [502, 30], [514, 98]], 5, -4, '#ffe2b8') + face([[46, 98], [58, 24], [122, 40], [176, 12], [204, 62], [238, 20], [328, 42], [372, 14], [408, 62], [502, 30], [514, 98]], 'url(#e9-l)') + face([[66, 98], [74, 48], [124, 60], [168, 40], [204, 88], [242, 46], [328, 64], [366, 40], [408, 86], [488, 54], [496, 98]], '#2c1230') + inkline('M204 62L210 98M408 62L402 98M122 40L130 70M328 42L322 74', '#2c1230', 3)
+  + side(rect(36, 92, 488, 156), 7, -6, '#ffe2b8') + `<rect x="36" y="92" width="488" height="156" rx="8" fill="url(#e9-b)"/>` + face(rect(56, 104, 448, 92), '#2c1230') + dots(Array.from({ length: 46 }, (_, i) => [68 + (i % 23) * 19.4, i < 23 ? 112 : 188]), 4, '#4a2248') + inkline('M56 197H504', '#ffd0a0', 4)
+  + fragBody(120, 120, 40, 52) + [96, 424].map((x) => slab(rect(x, 206, 40, 30), 3, -3, '#ffe9c8', '#3a4a94') + face(rect(x + 8, 224, 24, 20), '#26336e')).join('') + slab(rect(240, 206, 80, 32), 3, -3, '#fff', '#f3dfd0') + W(280, 230, 'E-9', { size: 24, fill: '#3a1840', weight: 700, face: 'display' })
+  + face(rect(36, 240, 488, 8), '#4a1838', 'opacity=".6"') + inkline('M60 268l22 8M516 262l-20 10', '#ffd0a0', 7, 'stroke-linecap="round"') + dots([[56, 267], [520, 261]], 7, '#c9b0b8');
+const e9Art = { w: 560, h: 300, body: `<defs>${fade('e9-f', [0, '#174a83'], [0.4, '#1d5a92'], [1, '#0e1c4c'])}</defs><rect width="560" height="300" fill="url(#e9-f)"/>` + inkline('M0 70L70 96L60 160M560 120L520 170L548 230M20 280L90 262', '#0c1a46', 3, 'opacity=".6"') + `<g transform="translate(0 6)">${e9Case}</g>` };
 
 /* ---- the cold safe, and the slide inside it ---- */
-const safePlate = ART.svg(520, 96, `<rect width="520" height="96" rx="10" fill="#22303e"/>`
-  + fragBody(40, 26, 26, 30).replace(/<rect x="\d+" y="\d+" width="26" height="30" fill="[^"]+"\/>/g, (m) => m.replace(/fill="[^"]+"/, 'fill="#5c7488"'))
-  + `<path d="M28 4H52L40 18Z" fill="${E.amber}"/>`
-  + `<path d="M252 48H300M288 38l12 10l-12 10" stroke="#8aa4ba" stroke-width="4" fill="none" stroke-linecap="round"/>`
-  + [0, 1, 2].map(i => `<rect x="${324 + i * 46}" y="22" width="38" height="52" rx="6" fill="#0b1014" stroke="#8aa4ba" stroke-width="2.5"/>`).join('')
-  + W(484, 64, 'm', { size: 30, fill: '#cfd8e0', weight: 700, face: 'num' }));
+const safePlate = ART.svg(520, 96, `<defs>${fade('sp-b', [0, '#6a86cc'], [1, '#2a3672'])}</defs>` + slab(rect(4, 5, 510, 88), 4, -4, GLINT, 'url(#sp-b)') + dots([[14, 15], [504, 15], [14, 83], [504, 83]], 3, IRONS)
+  + fragBody(40, 26, 26, 30, '#4a5fa0').replace(/<rect x="\d+" y="\d+" width="26" height="30" fill="[^"]+"\/>/g, (m) => m.replace(/fill="[^"]+"/, 'fill="#9db4e4"'))
+  + `<path d="M26 3H54L40 20Z" fill="${LAMP}"/>`
+  + `<path d="M262 48H302M291 38l12 10l-12 10" stroke="#dff8fa" stroke-width="4.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+  + [0, 1, 2].map(i => slab(rect(324 + i * 46, 22, 38, 52), -2, -2, IRONS, '#070c24') + inkline(`M${324 + i * 46} 75H${362 + i * 46}`, GLINT, 2, 'opacity=".7"')).join('')
+  + W(484, 64, 'm', { size: 32, fill: '#fff', weight: 700, face: 'num' }));
 function safeBody(st) {
-  let b = `<rect x="10" y="20" width="160" height="164" rx="10" fill="#22303e" stroke="#4c6478" stroke-width="6"/>`;
-  if (st.solved) b += `<rect x="22" y="32" width="136" height="140" rx="4" fill="#0b1014"/><path d="M22 32L-6 46V164L22 172Z" fill="#2c3e4e" stroke="#4c6478" stroke-width="4"/>`
-    + `<rect x="50" y="120" width="80" height="12" rx="2" fill="#bfe4ee" opacity=".7"/>`;
-  else b += `<rect x="104" y="52" width="46" height="62" rx="5" fill="#141c22" stroke="#8aa4ba" stroke-width="2"/>`
-    + Array.from({ length: 12 }, (_, i) => `<rect x="${110 + (i % 3) * 13}" y="${58 + Math.floor(i / 3) * 13}" width="9" height="9" rx="2" fill="#8aa4ba"/>`).join('')
-    + `<rect x="30" y="58" width="56" height="20" rx="3" fill="#dfe9f2"/><rect x="34" y="64" width="48" height="8" fill="#5c7488"/>`
-    + `<path d="M24 150h132" stroke="#cfe8ff" stroke-width="3" opacity=".4"/>`;
-  return b;
+  let b = `<defs>${across('sf-b', [0, '#3a4a92'], [0.75, '#5f7cc8'], [1, '#86a4e4'])}${across('sf-i', [0, '#0a1233'], [1, '#12366e'])}${glow('sf-g', '#8ff4ff', 0.9)}${fade('sf-n', [0, '#f6ffff'], [1, '#8fb8e0'])}</defs><ellipse cx="96" cy="184" rx="104" ry="10" fill="#050818" opacity=".55"/>` + slab(rect(8, 22, 160, 160), 8, -7, GLINT, 'url(#sf-b)');
+  if (st.solved) b += face(rect(20, 34, 136, 136), 'url(#sf-i)') + slab(rect(20, 128, 136, 6), 0, -2, GLINT, '#26336e') + `<circle cx="88" cy="112" r="62" fill="url(#sf-g)"/>` + slab(rect(50, 114, 78, 14), 0, -3, '#fff', '#9fe6f2') + dots([[72, 120], [90, 120], [108, 120]], 4, '#2f86b4') + slab([[20, 34], [-14, 18], [-14, 190], [20, 170]], 0, 0, GLINT, '#4a62ac') + inkline('M-14 18V190', GLINT, 4) + `<ellipse cx="2" cy="104" rx="9" ry="24" fill="none" stroke="${IRONS}" stroke-width="5"/>`;
+  else b += face(rect(20, 34, 136, 136), '#4a62ac') + inkline('M20 170V34H156', IRONS, 4) + slab(rect(102, 52, 46, 62), 2, -3, GLINT, IRONS) + Array.from({ length: 12 }, (_, i) => face(rect(107 + (i % 3) * 12.6, 57 + Math.floor(i / 3) * 13.6, 10.4, 11), i === 9 ? '#4a5fa0' : i === 11 ? '#c56a4a' : '#eef6ff')).join('')
+    + slab(rect(28, 54, 62, 26), 2, -3, '#fff', '#e6d9e2') + face(rect(34, 61, 50, 12), '#9db4e4') + inkline('M46 61V73M58 61V73M70 61V73', '#4a5fa0', 2.4) + `<circle cx="58" cy="126" r="26" fill="${IRONS}"/><circle cx="58" cy="124" r="22" fill="none" stroke="#c9d8f4" stroke-width="6"/><path d="M58 102V146M39 113L77 135M39 135L77 113" stroke="#c9d8f4" stroke-width="5"/><circle cx="58" cy="124" r="7" fill="#ffc56a"/>`;
+  return b + `<path d="M4 24Q2 10 18 11Q32 2 50 10Q70 0 92 9Q118 1 138 10Q160 4 174 12Q184 14 178 25Q168 34 160 27Q150 46 142 28Q120 34 104 27Q92 52 82 28Q60 34 40 27Q30 40 22 28Q10 34 4 24Z" fill="url(#sf-n)"/>`;
 }
 const WELLS = ['dots1', 'dots2', 'dots3'];
-const slideFig = ART.svg(560, 220, `<rect width="560" height="220" fill="#0b1418"/><rect x="30" y="50" width="500" height="120" rx="6" fill="#bfe4ee" opacity=".55" stroke="#dff2ff" stroke-width="3"/>`
-  + `<rect x="30" y="50" width="96" height="120" rx="6" fill="#dfe9f2" opacity=".8"/>`
-  + WELLS.map((g, i) => `<circle cx="${200 + i * 120}" cy="110" r="36" fill="#9fd4e6" opacity=".55" stroke="#dff2ff" stroke-width="3"/>` + GL(g, 186 + i * 120, 154, 28, '#dff2ff')).join(''));
+const slideFig = ART.svg(560, 220, `<defs>${glow('sl-g', '#8ff4ff', 0.7)}${fade('sl-b', [0, '#d8fbff', 0.92], [1, '#5fb4d4', 0.8])}${fade('sl-w', [0, '#f6ffff'], [1, '#7fd0e4'])}</defs><ellipse cx="280" cy="112" rx="320" ry="120" fill="url(#sl-g)"/>` + side(rect(30, 50, 500, 120), 7, 7, '#2f86b4') + face(rect(30, 50, 500, 120), 'url(#sl-b)') + face(rect(30, 50, 96, 120), '#f6ffff', 'opacity=".8"') + W(78, 122, 'E-9', { size: 34, fill: '#3a1840', weight: 700, face: 'display' }) + inkline('M32 52H528', '#fff', 5) + face([[136, 170], [190, 50], [214, 50], [160, 170]], '#fff', 'opacity=".4"')
+  + WELLS.map((g, i) => `<circle cx="${203 + i * 120}" cy="106" r="36" fill="#1d6398" opacity=".45"/><circle cx="${200 + i * 120}" cy="102" r="35" fill="url(#sl-w)"/><path d="M${178 + i * 120} 98a24 24 0 0 1 17 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>` + GL(g, 185 + i * 120, 139, 30, '#141b48')).join(''));
 
 /* ---- the microscope, and what is in the wells ---- */
 const WELL_HOLDS = { dots1: 'diatom', dots2: 'beetle', dots3: 'amoeba' };
@@ -912,50 +936,60 @@ const WELL_AT = { dots1: [290, 330], dots2: [170, 190], dots3: [350, 150] };   /
 const AIRLOCK = WELLS.map(w => WELL_HOLDS[w]);
 const WELL_SAY = { diatom: 'the triangle, a diatom', beetle: 'the beetle', amoeba: 'the blob, an amoeba' };
 const scopeView = (() => {
-  let b = `<rect width="520" height="440" fill="#05080a"/><circle cx="260" cy="220" r="206" fill="#d9ecdf"/>`
-    + `<circle cx="260" cy="220" r="206" fill="none" stroke="#1a2a20" stroke-width="10"/>`;
+  let b = `<defs><radialGradient id="sv-g" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#f6ffff"/><stop offset=".6" stop-color="#c4ecf4"/><stop offset="1" stop-color="#6fb4d4"/></radialGradient></defs><rect width="520" height="440" fill="#050818"/><circle cx="263" cy="224" r="214" fill="#26336e"/><circle cx="260" cy="220" r="211" fill="${IRONS}"/><circle cx="260" cy="220" r="203" fill="url(#sv-g)"/><path d="M92 150A184 184 0 0 1 190 50" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>`;
   WELLS.forEach(w => {
     const [x, y] = WELL_AT[w];
     // the well's dots are etched in the glass at its foot, so they stay sharp whatever the knob is doing
-    b += `<circle cx="${x}" cy="${y}" r="64" fill="#c4e2d0" stroke="#6a9a84" stroke-width="5"/>` + GL(w, x - 13, y + 34, 26, '#2f5a48')
-      + `<g data-at="${WELL_DEPTH[w]}">${GL(WELL_HOLDS[w], x - 38, y - 48, 76, '#2a4a3c')}</g>`;
+    b += `<circle cx="${x + 3}" cy="${y + 4}" r="66" fill="#3f8fb8" opacity=".5"/><circle cx="${x}" cy="${y}" r="65" fill="#e8fbff"/><circle cx="${x}" cy="${y}" r="65" fill="none" stroke="#2f86b4" stroke-width="5"/>` + GL(w, x - 14, y + 33, 28, '#174a83')
+      + `<g data-at="${WELL_DEPTH[w]}">${GL(WELL_HOLDS[w], x - 38, y - 48, 76, '#1a2352')}</g>`;
   });
   return b;
 })();
 function scopeBody(st) {
   // the instrument on the bench, seen from across the room
-  let b = `<rect x="40" y="150" width="140" height="20" rx="4" fill="#3a4c5c"/><path d="M70 150V120Q70 100 92 96L150 86" stroke="#cfd8e0" stroke-width="16" fill="none" stroke-linecap="round"/>`
-    + `<rect x="128" y="20" width="28" height="80" rx="6" fill="#cfd8e0" transform="rotate(-22 142 60)"/><rect x="112" y="96" width="62" height="12" rx="3" fill="#5c7488"/>`
-    + `<rect x="120" y="108" width="20" height="26" fill="#8aa4ba"/><circle cx="78" cy="128" r="11" fill="#5c7488"/>`;
-  if (st.live) b += `<rect x="104" y="96" width="44" height="7" rx="1" fill="#bfe4ee"/><circle cx="130" cy="140" r="8" fill="#fff3c0" opacity=".85"/>`;
+  const HOT = '#ffdca8';
+  let b = `<defs>${across('sb-t', [0, HOT], [0.25, '#e4ecff'], [0.7, '#7f98d8'], [1, '#33457e'])}${fade('sb-a', [0, '#dfe6ff'], [1, '#5a72b8'])}${glow('sb-g', '#fff0b0', 0.95)}</defs>` + slab([[34, 176], [44, 156], [178, 156], [188, 176]], 0, -4, HOT, '#26336e');
+  b += `<path d="M52 156V120Q50 62 104 46L120 72Q84 84 84 120V156Z" fill="url(#sb-a)"/><path d="M54 156V120Q52 64 104 48" fill="none" stroke="${HOT}" stroke-width="4" stroke-linecap="round"/>` + slab(rect(78, 126, 104, 10), 0, -4, HOT, IRONS) + face(rect(96, 136, 20, 20), IRONS);
+  b += `<g transform="rotate(-16 122 66)">${face(rect(108, -6, 24, 20), IRONS)}${face(rect(106, 12, 28, 6), '#ffc56a')}${face(rect(104, 18, 32, 66), 'url(#sb-t)')}${face(rect(102, 40, 36, 7), '#ffc56a')}${face([[106, 84], [134, 84], [130, 96], [110, 96]], IRONS)}${face(rect(112, 96, 15, 18), '#c9d8f4')}</g>`;
+  b += `<circle cx="68" cy="112" r="17" fill="${IRONS}"/><circle cx="67" cy="111" r="12" fill="#8fa6e0"/><circle cx="67" cy="111" r="5" fill="${IRONS}"/>`;
+  if (st.live) b += `<circle cx="146" cy="140" r="38" fill="url(#sb-g)"/>` + slab(rect(118, 117, 56, 6), 0, -2, '#fff', '#9fe6f2') + `<circle cx="146" cy="146" r="8" fill="#fff6d0"/>`;
+  else b += `<circle cx="146" cy="146" r="8" fill="#5a72b8"/>`;
   return b;
 }
 
 /* ---- the airlock to the tunnel ---- */
+const AIRLOCK_AT = [820, 200];
+/** The tunnel through the open door, `k` lamps along it: left, top, right, bottom. */
+const TUNNEL = (k) => { const s = [1, 0.62, 0.4, 0.26, 0.16][k]; return [84 - 70 * s, 188 - 174 * s, 84 + 62 * s, 188 + 218 * s]; };
 function airlockBody(st) {
-  let b = `<rect x="4" y="4" width="152" height="412" rx="10" fill="#141c22" stroke="#4c6478" stroke-width="6"/>`;
+  let b = `<defs>${fade('al-p', [0, '#8fa6e8'], [0.4, '#5a72bc'], [1, '#1f2c66'])}${fade('al-g', [0, '#174a83'], [1, '#0a1233'])}${glow('al-l', LAMP, 0.95)}</defs>`;
   if (st.solved) {
-    b += `<rect x="14" y="14" width="132" height="392" fill="#0a1218"/>` + [0, 1, 2, 3].map(i => `<circle cx="80" cy="${70 + i * 90}" r="${14 - i * 3}" fill="#ffd9a0" opacity="${0.5 - i * 0.1}"/>`).join('')
-      + `<path d="M14 14H40V406H14Z" fill="#3a5a78" stroke="#22303e" stroke-width="3"/>`;
+    b += slab(rect(0, 0, 160, 420), -4, -4, GLINT, IRONS);
+    for (let k = 0; k < 4; k++) {
+      const [x, y, X, Y] = TUNNEL(k), [u, v, U, V] = TUNNEL(k + 1), m = (x + X) / 2, s = (X - x) / 132;
+      b += face([[x, y], [X, y], [U, v], [u, v]], ICE[5 - k]) + face([[x, y], [u, v], [u, V], [x, Y]], ICE[7 - k]) + face([[X, y], [U, v], [U, V], [X, Y]], ICE[6 - k]) + face([[x, Y], [u, V], [U, V], [X, Y]], ICE[8 - k]) + inkline(`M${n1(u)} ${n1(V)}V${n1(v)}H${n1(U)}V${n1(V)}`, IRONS, n1(9 * s)) + `<circle class="warm" cx="${n1(m)}" cy="${n1((y + v) / 2 + 16 * s)}" r="${n1(96 * s)}" fill="url(#al-l)" opacity=".8"/><circle cx="${n1(m)}" cy="${n1((y + v) / 2 + 12 * s)}" r="${n1(8 * s)}" fill="#fff3c4"/>`;
+    }
+    const [x, y, X, Y] = TUNNEL(4);
+    b += face([[x, y], [X, y], [X, Y], [x, Y]], '#0a1233') + slab([[14, 14], [32, 14], [32, 406], [14, 406]], 4, 0, GLINT, 'url(#al-p)') + face(rect(14, 356, 18, 50), '#ff9a4a');
   } else {
-    b += `<rect x="14" y="14" width="132" height="392" fill="#3a5a78"/><circle cx="80" cy="120" r="40" fill="#0a1218" stroke="#8aa4ba" stroke-width="8"/>`
-      + `<path d="M14 300H146" stroke="#2c4660" stroke-width="5"/>` + [0, 1, 2, 3, 4].map(i => `<path d="M${18 + i * 28} 400L${40 + i * 28} 366" stroke="${E.amber}" stroke-width="8"/>`).join('')
-      + `<rect x="42" y="200" width="76" height="62" rx="6" fill="#22303e" stroke="#8aa4ba" stroke-width="2.5"/>`
-      + WELLS.map((g, i) => `<rect x="${50 + i * 22}" y="226" width="16" height="26" rx="3" fill="#dfe9f2"/>` + GL(g, 52 + i * 22, 208, 12, '#dfe9f2')).join('');
+    b += `<rect x="-4" y="-4" width="164" height="424" rx="16" fill="${GLINT}"/><rect x="0" y="0" width="160" height="420" rx="14" fill="${IRONS}"/><rect x="10" y="10" width="140" height="400" rx="10" fill="url(#al-p)"/><path d="M12 398V22Q12 12 22 12H140" fill="none" stroke="#e8f4ff" stroke-width="4" stroke-linecap="round"/>`;
+    b += `<circle cx="78" cy="114" r="51" fill="${GLINT}"/><circle cx="80" cy="116" r="50" fill="${IRONS}"/><circle cx="80" cy="116" r="38" fill="url(#al-g)"/><path d="M56 100a30 30 0 0 1 18 -16" fill="none" stroke="#bff4ff" stroke-width="5" stroke-linecap="round" opacity=".8"/>` + dots(Array.from({ length: 8 }, (_, i) => [80 + 44 * Math.cos(i * Math.PI / 4 + 0.4), 116 + 44 * Math.sin(i * Math.PI / 4 + 0.4)]), 2.6, '#8fa6e8');
+    b += slab(rect(34, 194, 92, 72), -4, -4, '#ffdca8', '#26336e') + WELLS.map((g, i) => GL(g, 40 + i * 27.5, 198, 25, '#fff0d8') + slab(rect(42.500 + i * 27.5, 224, 20, 34), 0, 0, IRONS, '#070c24') + face(rect(44.500 + i * 27.5, 232, 16, 18), '#dfe9fb')).join('');
+    b += inkline('M14 292H146', IRONS, 6) + inkline('M14 288.500H146', '#c9d8f4', 2.4) + `<path d="M40 322H120" stroke="${IRONS}" stroke-width="13" stroke-linecap="round"/><path d="M42 319H112" stroke="#ffc56a" stroke-width="5" stroke-linecap="round"/>` + face(rect(10, 352, 140, 48), '#ff9a4a') + `<path d="${[0, 1, 2, 3, 4].map((i) => `M${10 + i * 30} 400L${32 + i * 30} 352h${i === 4 ? 6 : 15}L${25 + i * 30} 400Z`).join('')}" fill="${IRONS}"/>` + inkline('M10 352H150', '#ffe2b8', 3);
   }
   return b;
 }
 
 const POS3 = {
-  drilllog:   { x: 6.25,  y: 15.6, w: 27.5,  h: 32.2 },
-  coldsafe:   { x: 9.4,   y: 67.8, w: 11.25, h: 21.1 },
-  e9case:     { x: 35,    y: 71.1, w: 15,    h: 15.6 },
-  airlock:    { x: 51.25, y: 22.2, w: 10,    h: 46.7 },
-  microscope: { x: 63.75, y: 52.2, w: 13.75, h: 20 },
+  drilllog:   spot(82, 146, 440, 289),
+  coldsafe:   spot(150, 604, 190, 200),
+  e9case:     spot(556, 640, 240, 129),
+  airlock:    spot(820, 200, 160, 420),
+  microscope: spot(1022, 468, 220, 180),
 };
 
 const ROOM3 = {
-  id:'corelab', name:'Room 3 — The Ice Core Lab', floor:'#13212c', scene:'corelab',
+  id:'corelab', name:'Room 3 — The Ice Core Lab', floor:'#0d1a48', scene:'corelab',
   relays:[{el:'rl-corelab',mode:'pulse',period:2.6}],
   wrongVfx:'sparks',
   intro:"Minus forty in here, by design. Sample case E-9 is open, and its meltwater has been walking around.",
@@ -968,11 +1002,11 @@ const ROOM3 = {
     { id:'drilllog', icon:'📜', name:'The Core Log', pos:POS3.drilllog,
       desc:"The long core, logged band by band from 120 metres down: clear ice, cloudy ice, dust, and here and there a black line of ash.",
       figure:ART.svg(logArt.w, logArt.h, logArt.body),
-      sprite:ART.sprite(POS3.drilllog, logArt.w, logArt.h, logArt.body) },
+      sprite:ART.sprite(POS3.drilllog, logArt.w, logArt.h, logSprite) },
     { id:'e9case', icon:'🧊', name:'Sample E-9', pos:POS3.e9case,
       desc:"E-9's case, broken open from the inside. A piece of the core is still in it, marked the way the drillers mark every piece.",
       figure:ART.svg(e9Art.w, e9Art.h, e9Art.body),
-      sprite:ART.sprite(POS3.e9case, e9Art.w, e9Art.h, e9Sprite) },
+      sprite:ART.sprite(POS3.e9case, e9Art.w, e9Art.h, e9Case) },
     { id:'coldsafe', icon:'🔐', name:'Cold Safe', pos:POS3.coldsafe,
       desc:"The sample safe. Its plate wants a depth: where the top of a piece of core came from.",
       sprite:st=>ART.sprite(POS3.coldsafe, 180, 190, safeBody(st)),
@@ -988,7 +1022,7 @@ const ROOM3 = {
     { id:'microscope', icon:'🔬', name:'The Microscope', pos:POS3.microscope, needs:'coldsafe',
       desc:"Under the lens, E-9's three wells. Each drop sits at its own depth in the glass, and only one is ever sharp.",
       deadDesc:"A good microscope, with nothing on its stage. Somewhere in here is the slide it was waiting for.",
-      deadFigure:st=>ART.svg(220, 180, scopeBody(st)),
+      deadFigure:st=>ART.svg(232, 200, `<g transform="translate(6 16)">${scopeBody(st)}</g>`),
       figure:ART.svg(520, 440, scopeView),
       tool:{ type:'focus', steps:12, start:0, blur:3.2, label:'focus' },
       sprite:st=>ART.sprite(POS3.microscope, 220, 180, scopeBody(st)) },
