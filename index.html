@@ -2007,8 +2007,9 @@ function spriteState(o){
   const st=objState(o);
   return (st.solved?'1':'0')+(st.live?'1':'0')+Object.keys(st.open).map(id=>st.open[id]?'1':'0').join('');
 }
-function spriteOf(o){
-  return typeof o.sprite==='function' ? o.sprite(objState(o)) : (o.sprite||'');
+/** `alone` is set where it is drawn without its room round it, in the list on a phone: anything it changes elsewhere in the room stays out of that one. */
+function spriteOf(o,alone){
+  return typeof o.sprite==='function' ? o.sprite(Object.assign(objState(o),{alone:!!alone})) : (o.sprite||'');
 }
 function sceneSvg(room){
   const svg=ACTIVE.scenes[room.scene]();
@@ -3342,7 +3343,7 @@ function renderPhone(){
     const who=seated.map(id=>id===host?'The big screen':`${NET.playerEmoji(id)} ${esc(NET.playerName(id))}`).join(', ');
     if(!solved) rings+=`<i class="ph-ring${wanted?' wanted':''}" data-x="${b.x+b.w*(o.ringAt?o.ringAt[0]/100:.5)}" data-y="${b.y+b.h*(o.ringAt?o.ringAt[1]/100:.5)}"></i>`;
     things+=`<button class="ph-card${solved?' done':''}${o.puzzle?'':' lore'}${wanted?' wanted':''}" data-obj="${o.id}" data-ar="${(b.w/b.h).toFixed(2)}" onclick="phoneOpen('${o.id}')">
-      <svg class="ph-fig" viewBox="${(b.x-pad).toFixed(1)} ${(b.y-pad).toFixed(1)} ${(b.w+2*pad).toFixed(1)} ${(b.h+2*pad).toFixed(1)}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">${spriteOf(o)}</svg>
+      <svg class="ph-fig" viewBox="${(b.x-pad).toFixed(1)} ${(b.y-pad).toFixed(1)} ${(b.w+2*pad).toFixed(1)} ${(b.h+2*pad).toFixed(1)}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">${spriteOf(o,true)}</svg>
       <span class="ph-text"><span class="ph-name">${o.puzzle?esc(o.name).replace(/(\S+)$/,`<span class="keep">$1${lockMark(solved)}</span>`):esc(o.name)}</span>
       ${who?`<span class="ph-who">${who} ${seated.length>1?'are':'is'} here${wanted?'<span class="ph-need">One more needed</span>':''}</span>`:''}</span>
     </button>`;

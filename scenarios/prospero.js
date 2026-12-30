@@ -1408,7 +1408,7 @@ const ROOM4 = {
       sprite:ART.sprite(POS4.baychrono, chronoArt.w, chronoArt.h, chronoArt.body) },
     { id:'doors', icon:'🚪', name:'Door Timer', pos:POS4.doors, behind:true,
       desc:"The bay doors open on a clock, once, at whatever time it is given, and stay open for as long as it takes one pod to leave.",
-      sprite:st=>ART.sprite(POS4.doors, 140, 120, doorsBody(st)) + (st.solved ? DOORS_OPEN : ''),
+      sprite:st=>ART.sprite(POS4.doors, 140, 120, doorsBody(st)) + (st.solved && !st.alone ? DOORS_OPEN : ''),
       puzzle:{ type:'clock', opens:'grind', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'Set the doors',
         miss:"The timer takes it. The doors open on empty sky, wait, and close again. Nothing was there to meet you.",
         hints:[
