@@ -1,6 +1,6 @@
 # Tests
 
-Seven checks, all run straight from the repo with no build step.
+Eight checks, all run straight from the repo with no build step.
 
 ```sh
 node tests/audit.js                 # static: the puzzle standard, enforced
@@ -12,6 +12,7 @@ node tests/locks.js                 # live: every lock worked wrong on purpose, 
 node tests/camera.js eldermoor      # live: the examine camera, at three window shapes
 node tests/onescreen.js             # live: nothing scrolls, at three window shapes
 node tests/loading.js               # live: a story is downloaded when it is opened, and not before
+node tests/sound.js                 # live: every sound rendered and measured, and who plays what
 ```
 
 They can run side by side: give each its own server and say where it is.
@@ -73,6 +74,16 @@ the front page downloads none of the five, picking one downloads that one, a
 slow one is waited for, and one that never arrives says so and can be tried
 again — on the title screen, on a phone that is joining, and on a device taking
 over the shared screen.
+
+**`sound.js`** cannot hear, so it measures. It renders every sound in the game
+into memory with the code that plays them live, and checks that each can be
+heard (on a laptop too), that none of them tears, that a thing on the left
+comes out of the left, that a hall rings and open snow does not, that the
+busiest room costs a few hundredths of one processor, and that eleven minutes
+in any room never plays one thing twice running. It also checks that every
+sound a story names exists and that none exists which no story uses.
+**[`listen.html`](listen.html)** is for the other half of the question: open it
+and every room, creature and lock plays, from the same files the game reads.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked *wrong*.
 Wheels come back round; the face is a button too; a wrong try holds and costs

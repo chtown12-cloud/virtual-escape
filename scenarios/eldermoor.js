@@ -490,7 +490,7 @@ const WRONG_BEATS = [
   "A long exhale — too long — from somewhere in the green.",
   "For a moment the light dims, as if something very tall passed between you and the sun."
 ];
-const WRONG_SOUNDS = ['knock','knock','growl','growl','knock'];
+const WRONG_SOUNDS = ['it','knock','birds','breath','gust'];
 
 /* ============================================================
    THE DRAWINGS, AND THE ROOMS THEY STAND IN
@@ -693,11 +693,10 @@ const ROOM1 = {
   id:'beach', name:'Room 1 — The Beach', scene:'beach', fx:'mist',
   stageFx:'swell',
   relays:[{el:'rl-beach',mode:'pulse',period:3.4}],
-  wrongSound:'wave',
   intro:"Dawn. A graveyard of cargo and canvas. Find a way off this beach.",
   objective:"<b>Glowing rings</b> mark what is worth a closer look. A lock shows you the kind of answer it wants — the answer itself is always somewhere else on the beach.",
   entryBeat:"As you take your first steps up the beach, the treeline goes quiet all at once — the way a room goes quiet when something walks in.",
-  entrySound:null,
+  entrySound:'birds',
   completeText:"The compass swings once and settles. A course to follow and a needle to follow it by — you leave the wreck behind, and a trail opens in the vines like a mouth.",
   chain:"The crate's padlock has four coloured rings, and the net along the hull is full of glass floats in the same colours: 2 blue, 4 red, 5 white, 7 yellow = 2457 → the page in the crate is cut from the signal book, and reads the five flags still flying from the mast, top to bottom, as CORAL → the chest gives up a chart torn into six, which goes back together → its course runs in seven legs from the wreck to the station, and its compass rose points north to the right of the sheet, so up the page is west: W N W S W N N opens the binnacle.",
   objects:[
@@ -712,7 +711,7 @@ const ROOM1 = {
     { id:'crate', icon:'📦', name:'Cargo Crate', pos:POS1.crate,
       desc:"Iron-banded, salt-swollen, and still shut.",
       sprite:st=>ART.sprite(POS1.crate, 160, 135, crateBody(st.solved)),
-      puzzle:{ type:'combo', from:['floats'],
+      puzzle:{ type:'combo', opens:'hasp', from:['floats'],
         wheels:[{mark:{color:'blue'}},{mark:{color:'red'}},{mark:{color:'white'}},{mark:{color:'yellow'}}],
         faces:'0123456789', answer:'2457',
         hints:[
@@ -725,7 +724,7 @@ const ROOM1 = {
     { id:'chest', icon:'🧰', name:"Captain's Sea Chest", pos:POS1.chest,
       desc:"Brass-bound, with five lettered wheels where a keyhole should be.",
       sprite:st=>ART.sprite(POS1.chest, 168, 112, chestBody(st.solved)),
-      puzzle:{ type:'combo', from:['hoist','crate'], skin:'plate',
+      puzzle:{ type:'combo', opens:'lid', from:['hoist','crate'], skin:'plate',
         wheels:5, faces:'ACELNORSTW', answer:'CORAL',
         hints:[
           "The lock wants five letters, and the only thing on this wreck still saying anything is flying from the mast.",
@@ -737,7 +736,7 @@ const ROOM1 = {
     { id:'chart', icon:'🗺️', name:'Torn Chart', pos:POS1.chart, hiddenUntil:'chest',
       desc:"Six scraps of the same chart, laid out on the sand. Somebody did not want this read.",
       sprite:st=>ART.sprite(POS1.chart, 176, 81, scrapsBody(st.solved)),
-      puzzle:{ type:'tiles', cols:3, rows:2, picture:chartArt, start:[4,0,5,2,1,3],
+      puzzle:{ type:'tiles', opens:'paper', feel:'paper', cols:3, rows:2, picture:chartArt, start:[4,0,5,2,1,3],
         hints:[
           "Tap one scrap, then another, and they change places.",
           "The heavy border runs round the outside of the sheet, and the coastline and the dashed course have to carry on from scrap to scrap.",
@@ -748,7 +747,7 @@ const ROOM1 = {
     { id:'binnacle', icon:'🧭', name:"Ship's Binnacle", pos:POS1.binnacle,
       desc:"The compass housing, thrown clear of the wreck. Its hood is held shut by a lock you steer rather than turn.",
       sprite:st=>ART.sprite(POS1.binnacle, 128, 198, binnacleBody(st.solved), { rot: -7 }),
-      puzzle:{ type:'dirpad', from:['chart'], slots:7, answer:'WNWSWNN',
+      puzzle:{ type:'dirpad', opens:'catch', from:['chart'], slots:7, answer:'WNWSWNN',
         hints:[
           "Seven presses. The chart from the chest marks a course in seven legs, from the anchor to the mast.",
           "Before you call any leg north, find the compass rose on that chart. Its N is not at the top of the sheet.",
@@ -947,12 +946,11 @@ const POS2 = {
 const ROOM2 = {
   id:'radio', name:'Room 2 — The Radio Station', scene:'radio', fx:'motes',
   relays:[{el:'rl-radio',mode:'pulse',period:2.6}],
-  wrongSound:'static',
   wrongVfx:'sparks',
   intro:"Dust hangs in the green glow of instruments that should not still have power.",
   objective:"The operator left in a hurry and left everything behind. <b>Nothing in here is switched on.</b> Start there.",
   entryBeat:"The door swings shut behind you on its own. Rusted hinges don't do that quietly. This one did.",
-  entrySound:'knock',
+  entrySound:'softdoor',
   completeText:"The transmitter hums, your distress call looping out to sea. Above the back door, the sign says ANTENNA, and the cable runs straight out into the jungle.",
   chain:"The card on the breaker board ticks three things — the antenna, the receiver, the lamp — and the cable run on the wall takes each of them to its breaker: 2, 5 and 6 up, the rest down → with power, the receiver finds a station in the static at 103.7 and prints its morse, which the wall poster reads as RAVEN → the desk drawer opens on that, and holds a photograph of the transmitter taken in the window glass → the logbook draws the operator's day as pictures and clocks, and the hatch is the one at 9:40 → under it is the transmitter itself, to be patched as the photograph shows — but a reflection is back to front (the ANTENNA sign in it reads backwards), so the plugs run blue, yellow, red, green.",
   objects:[
@@ -963,7 +961,7 @@ const ROOM2 = {
     { id:'breakers', icon:'🎚️', name:'Breaker Board', pos:POS2.breakers,
       desc:"Seven breakers, all thrown down. The generator outside is small, and somebody screwed a card on to remember it.",
       sprite:st=>ART.sprite(POS2.breakers, 160, 180, breakerBody(st.solved)),
-      puzzle:{ type:'toggle', from:['cables'], plate:loadCard,
+      puzzle:{ type:'toggle', opens:'power', from:['cables'], plate:loadCard,
         keys:'1234567', answer:['2','5','6'], tryLabel:'THROW THE MAIN',
         hints:[
           "The card shows seven things. Three are ticked: those are what the generator can carry, and all you need.",
@@ -972,12 +970,12 @@ const ROOM2 = {
         ],
         solvedText:"The main goes over with a bang. The lamp steadies, a needle twitches, and the receiver on the desk starts to warm.",
         solveBeat:"Under the floor, something that had been ticking stops, the way a clock stops when somebody has put a hand on it.",
-        beatSound:'knock' } },
+        beatSound:'ticking' } },
     { id:'receiver', icon:'📻', name:'Radio Receiver', pos:POS2.receiver, needs:'breakers',
       desc:"The receiver, warm now, hissing like rain. Somewhere along the dial there is something that is not rain.",
       deadDesc:"The receiver. Cold, dark, and not connected to anything that is on.",
       sprite:st=>ART.sprite(POS2.receiver, 440, 196, receiverBody(st.live, st.solved)),
-      puzzle:{ type:'tune', min:80, max:120, step:0.1, at:103.7, tol:0.3, start:86.2, unit:'kc',
+      puzzle:{ type:'tune', opens:'printer', min:80, max:120, step:0.1, at:103.7, tol:0.3, start:86.2, unit:'kc',
         hints:[
           "There is no number to look up. Move the dial slowly and watch the row of lamps climb.",
           "The lamps fill as you get close and go amber when you are on it. It is in the upper half of the dial.",
@@ -992,7 +990,7 @@ const ROOM2 = {
     { id:'drawer', icon:'🗄️', name:'Desk Drawer', pos:POS2.drawer,
       desc:"The only drawer in the desk with a lock on it.",
       sprite:st=>ART.sprite(POS2.drawer, 200, 110, drawerBody(st.solved)),
-      puzzle:{ type:'combo', from:['receiver','poster'], skin:'plate',
+      puzzle:{ type:'combo', opens:'drawer', from:['receiver','poster'], skin:'plate',
         wheels:5, faces:'AEKNORSTVW', answer:'RAVEN',
         hints:[
           "Five letters. The receiver is saying five letters, once it has power and has been tuned.",
@@ -1008,7 +1006,7 @@ const ROOM2 = {
     { id:'hatch', icon:'🕳️', name:'Floor Hatch', pos:POS2.hatch,
       desc:"A steel hatch under the rug, held by a time lock with a clock face where the dial should be.",
       sprite:st=>ART.sprite(POS2.hatch, 260, 76, hatchBody(st.solved)),
-      puzzle:{ type:'clock', from:['logbook'], start:{h:12,m:0}, answer:'9:40',
+      puzzle:{ type:'clock', opens:'bolts', from:['logbook'], start:{h:12,m:0}, answer:'9:40',
         hints:[
           "A lock with a clock face wants a time. Somebody in here kept careful track of his.",
           "The logbook draws four moments of his day, each with a clock. One of the four pictures is this hatch.",
@@ -1018,7 +1016,7 @@ const ROOM2 = {
     { id:'transmitter', icon:'📡', name:'Emergency Transmitter', pos:POS2.transmitter, hiddenUntil:'hatch',
       desc:"Four sockets, four loose leads, and no label on any of them.",
       sprite:st=>ART.sprite(POS2.transmitter, 188, 126, transmitterBody(st.solved)),
-      puzzle:{ type:'combo', from:['drawer'], skin:'plate',
+      puzzle:{ type:'combo', opens:'power', from:['drawer'], skin:'plate',
         wheels:4, faces:{colors:['red','yellow','green','blue','white']}, answer:['blue','yellow','red','green'],
         tryLabel:'KEY THE SET',
         hints:[
@@ -1028,7 +1026,7 @@ const ROOM2 = {
         ],
         solvedText:"Four leads home, and the set lights from end to end. It starts sending before you have touched the key.",
         solveBeat:"The moment the distress call starts going out, every bird on the island takes off at once.",
-        beatSound:'growl' } },
+        beatSound:'birds' } },
   ]
 };
 
@@ -1193,12 +1191,11 @@ const POS3 = {
 const ROOM3 = {
   id:'jungle', name:'Room 3 — The Jungle Path', scene:'jungle', fx:'fireflies',
   relays:[{el:'rl-jungle',mode:'pulse',period:4.2}],
-  wrongSound:'growl',
   wrongVfx:'shadow',
   intro:"The canopy closes overhead. Something large keeps pace with you, always just out of sight.",
   objective:"Follow the antenna cable through the interior. A ranger worked this trail once, and left it the way a careful man leaves things. <b>Keep quiet.</b>",
   entryBeat:"Ten steps in, you find one of the operator's boots. Just the one. It has been placed, neatly, in the exact center of the path — facing back the way you came.",
-  entrySound:'growl',
+  entrySound:'twig',
   completeText:"You cross the rope bridge at a dead sprint and cut the lines behind you. Below the cliffs lies a hidden cove — and stacked on the sand, under a tarp, materials for a raft. The operator planned an escape. You're going to finish it.",
   chain:"The trail camera took the same clearing twice, and in the second frame the mushroom, the vine and the nest are gone; the pack's six tabs are those six things, so the three still standing stay up — cairn, flower, branch — and the others go down → in the pack are a blue-glass lantern and a card with four holes and one corner cut off → the lantern shows the numbers painted on five of the eight river stones, and they are stepped on in that order → on the old tree are sixteen carvings and a nail; with the card's cut corner laid over the nail, the four holes show snake, frog, moon, fish, top to bottom, which the box on the gate takes → the beam behind it needs both winches turned at once, so the crew splits and hauls together.",
   objects:[
@@ -1209,7 +1206,7 @@ const ROOM3 = {
     { id:'pack', icon:'🎒', name:"Ranger's Pack", pos:POS3.pack,
       desc:"Left against a root, buckled, with a row of six brass tabs for a catch.",
       sprite:st=>ART.sprite(POS3.pack, 150, 130, packBody(st.solved)),
-      puzzle:{ type:'toggle', from:['trailcam'], skin:'tabs',
+      puzzle:{ type:'toggle', opens:'catch', feel:'leather', from:['trailcam'], skin:'tabs',
         keys:{glyphs:TRAIL_THINGS}, start:TRAIL_THINGS, answer:STILL_THERE, tryLabel:'TRY THE CATCH',
         hints:[
           "Six tabs, six little pictures — and every one of those six things is in the trail camera's photographs.",
@@ -1221,7 +1218,7 @@ const ROOM3 = {
     { id:'stones', icon:'🪨', name:'River Crossing', pos:POS3.stones,
       desc:"Eight stones across black water that is moving faster than it looks. It is too dark down here to tell one from another.",
       sprite:stonesScene(),
-      puzzle:{ type:'press', from:['pack'], slots:5, answer:SAFE,
+      puzzle:{ type:'press', opens:'water', feel:'water', from:['pack'], slots:5, answer:SAFE,
         gm:'the 1st, 3rd, 4th, 6th and 8th stones from the left, in that order',
         figure:ART.svg(stonesArt.w, stonesArt.h, stonesArt.body),
         lens:{ needs:'pack', hidden:stonesArt.glow, r:74, dark:.66 },
@@ -1232,7 +1229,7 @@ const ROOM3 = {
         ],
         solvedText:"Five stones, five steps, and the far bank. Behind you the water closes over the other three as if they had never been there.",
         solveBeat:"Half way over, the lantern shows something else painted on the far bank, in the same hand: an arrow, and under it the word RUN.",
-        beatSound:'growl' } },
+        beatSound:'it' } },
     { id:'tree', icon:'🌳', name:'The Carved Tree', pos:POS3.tree,
       desc:"Sixteen carvings in a square, cut deep and a long time ago. A newer nail has been driven in at one corner.",
       figure:ART.svg(treeArt.w, treeArt.h, treeArt.body),
@@ -1242,7 +1239,7 @@ const ROOM3 = {
     { id:'gatebox', icon:'🔐', name:'Gate Box', pos:POS3.gatebox, hiddenUntil:'stones',
       desc:"An iron box bolted to the gatepost, with four small windows and a carving in each.",
       sprite:st=>ART.sprite(POS3.gatebox, 84, 74, gateboxBody(st.solved)),
-      puzzle:{ type:'combo', from:['tree','pack'], skin:'plate',
+      puzzle:{ type:'combo', opens:'catch', from:['tree','pack'], skin:'plate',
         wheels:4, faces:{glyphs:['leaf','snake','bird','frog','moon','sun','beetle','fish']}, answer:SHOWING,
         hints:[
           "Four windows, and the pictures in them are the same carvings that are on the old tree back across the river.",
@@ -1253,7 +1250,7 @@ const ROOM3 = {
     { id:'gate', icon:'🌉', name:'Gorge Gate', pos:POS3.gate, hiddenUntil:'gatebox',
       desc:"A counterweight beam bars the bridge, and the two winches that lift it stand at opposite ends of the platform — too far apart for one pair of hands.",
       sprite:st=>ART.sprite(POS3.gate, 240, 92, gateWinchBody(st.solved)),
-      puzzle:{ type:'simul',
+      puzzle:{ type:'simul', opens:'gate',
         stations:[{id:'gate-port',label:'Near Winch',icon:'⚙️'},{id:'gate-star',label:'Far Winch',icon:'⚙️'}],
         need:2, pullLabel:'HAUL ON THREE',
         hints:[
@@ -1454,11 +1451,10 @@ const ROOM4 = {
   id:'raft', name:'Room 4 — The Escape Raft', scene:'cove', fx:'mist',
   stageFx:'swell',
   relays:[{el:'rl-cove',mode:'pulse',period:3.0}],
-  wrongSound:'wave',
   intro:"Dusk. One chance to build, signal, and launch.",
   objective:"The operator staged an escape and never used it. <b>Finish it.</b> The ship's lights are already on the horizon.",
   entryBeat:"Fresh prints circle the raft materials — the same long, dragging prints from the beach where you started. It has been here. It has been waiting to see if you'd make it this far.",
-  entrySound:'knock',
+  entrySound:'it',
   completeText:"The raft is rigged, the winch is free, and the tide is going out under you. Nothing holds it to this island now but the hand on the line.",
   chain:`The operator photographed the raft as he built it and wrote a number on each print; put in the order he must have taken them — loose logs, lashed, decked, mast, sail — the numbers read ${BUILD_CODE}, which opens the flare locker → the same prints show how the five logs lie, by their lengths, so the raft goes together to match → the tide card in the locker draws three seas against the hours, each marked with a moon, and the reef as a line across them; tonight's moon is a crescent, and the crescent's sea is over the reef for half an hour either side of ${TIDE_AT}, which the tide clock on the winch is set to → the torn strip in the locker lid is a piece of the code chart, O to T, and nine flares is exactly S, O, S: three short, three long, three short (...---...).`,
   objects:[
@@ -1473,7 +1469,7 @@ const ROOM4 = {
     { id:'locker', icon:'🧨', name:'Flare Locker', pos:POS4.locker,
       desc:"Steel, in emergency stripes, with five numbered wheels on the hasp.",
       sprite:st=>ART.sprite(POS4.locker, 158, 112, lockerBody(st.solved)),
-      puzzle:{ type:'combo', from:['photos'],
+      puzzle:{ type:'combo', opens:'hasp', from:['photos'],
         wheels:5, faces:'0123456789', answer:BUILD_CODE,
         hints:[
           "Five wheels, and five photographs with a number written on each. The numbers are not in a useful order — but the photographs can be.",
@@ -1485,7 +1481,7 @@ const ROOM4 = {
     { id:'raft', icon:'🪵', name:'Raft Timbers', pos:POS4.raft,
       desc:"Five logs, cut to five lengths on purpose, lying wherever they were dropped.",
       sprite:st=>ART.sprite(POS4.raft, 256, 128, raftBody(st.solved)),
-      puzzle:{ type:'tiles', from:['photos'], cols:5, skin:'logs',
+      puzzle:{ type:'tiles', opens:'rope', feel:'log', from:['photos'], cols:5, skin:'logs',
         gm:'left to right: middling, longest, shortest, second longest, second shortest',
         pieces:Object.keys(LOGS).map(id=>({ id, w:70, h:210, body:`<rect width="70" height="210" fill="#6a5237"/>${logShape(18, 200, LOGS[id], 34)}` })),
         start:['a','b','c','d','e'], answer:LASHED,
@@ -1500,7 +1496,7 @@ const ROOM4 = {
       desc:"The winch that pays the raft out over the reef. Its brake is a tide clock: it lets go at the time it is set to, and not before.",
       deadDesc:"A winch with a clock for a brake, and a line that runs down the sand to nothing. There is no raft to launch yet.",
       sprite:st=>ART.sprite(POS4.tideclock, 108, 204, launchWinchBody(st.solved)),
-      puzzle:{ type:'clock', from:['locker','moon'], start:{h:12,m:0}, answer:TIDE_AT, window:TIDE_OPEN, tryLabel:'RELEASE THE BRAKE',
+      puzzle:{ type:'clock', opens:'winch', from:['locker','moon'], start:{h:12,m:0}, answer:TIDE_AT, window:TIDE_OPEN, tryLabel:'RELEASE THE BRAKE',
         miss:"The brake lets go and the raft slides out — and grounds hard on the reef. You haul her back up the sand.",
         hints:[
           "A clock on a winch wants a time, and the card in the flare locker is all times: the hours along the bottom, and the sea rising and falling across them. Three seas, though, not one.",
@@ -1509,11 +1505,11 @@ const ROOM4 = {
         ],
         solvedText:"The brake lets go with a heavy CLACK and the line runs free. All that is left is to bring that ship.",
         solveBeat:"From the treeline at the cove's edge, for the first time, you hear it breathe. It is very close now. It has stopped hiding.",
-        beatSound:'growl' } },
+        beatSound:'breath' } },
     { id:'flares', icon:'🔥', name:'Signal Flares', pos:POS4.flares, hiddenUntil:'tideclock',
       desc:"Nine flares in the rack — enough for one message and nothing left over for a second try.",
       sprite:st=>ART.sprite(POS4.flares, 132, 138, rackBody(st.solved)),
-      puzzle:{ type:'press', from:['locker'], repeat:true, slots:9, answer:'...---...',
+      puzzle:{ type:'press', opens:'flare', from:['locker'], repeat:true, slots:9, answer:'...---...',
         keys:[{ id:'.', art:flareArt(false), cap:'short burst' }, { id:'-', art:flareArt(true), cap:'long burn' }],
         echo:{ '.':'·', '-':'–' }, miss:'The flares gutter into the wrong pattern. The ship sails on.',
         hints:[
@@ -1559,18 +1555,26 @@ registerScenario({
     You don't look away until the island is gone.`,
   gameOverProse:`The sun slips below the horizon. The treeline is very quiet now — the patient kind of quiet.<br><br>The ship's lights are still out there. Barely.`,
   flare:{x:281,y:612,hue:[255,120,90]},
+  /* Open sand; a tin hut; wet leaves on every side; a cove with a cliff to answer back. */
+  acoustics:[
+    {size:.5, tone:2600, pre:.03,  wet:.05},
+    {size:.55, tone:4200, pre:.004, wet:.2},
+    {size:.9, tone:2300, pre:.02,  wet:.13},
+    {size:1.9, tone:2400, pre:.17,  wet:.17}
+  ],
   ambience:[
     {surf:.40, wind:.08, drone:.012},
-    {drone:.03, hum:.045, wind:.015},
-    {wind:.05, drone:.05, rustle:.15},
-    {surf:.16, wind:.10, drone:.065, rustle:.05}
+    {drone:.03, hum:.045, wind:.03, surf:.05},
+    {wind:.05, drone:.04, rustle:.11, insects:.03},
+    {surf:.2, wind:.10, drone:.06, rustle:.03}
   ],
   fx:['mist','drips','fireflies','mist'],
+  // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'gull',p:.45}],
-    [{s:'crackle',p:.6,v:'sparks'}],
-    [{s:'crickets',p:.55},{s:'creak',p:.2,v:'shadow'}],
-    [{s:'wave',p:.5}]
+    [{s:'gull',w:3,far:.55},{s:'wave',w:3,far:.3},{s:'rigging',w:2,at:.35,far:.35},{s:'timber',w:2,at:-.5,far:.4,v:'shadow'},{s:'buoy',w:1,far:.85},{s:'pebbles',w:1,far:.15}],
+    [{s:'crackle',w:3,at:-.2,far:.2,v:'sparks'},{s:'tinping',w:2,far:.35},{s:'shutter',w:2,at:.7,far:.35},{s:'relay',w:2,at:-.4,far:.2},{s:'buzz',w:1,at:0,far:.3,v:'dim'},{s:'gull',w:1,far:.9}],
+    [{s:'frog',w:3,far:.45},{s:'twig',w:2,far:.45,v:'shadow'},{s:'drip',w:2,far:.25},{s:'gurgle',w:2,at:.4,far:.35},{s:'owl',w:1,far:.7},{s:'wings',w:1,far:.3,v:'shadow'}],
+    [{s:'wave',w:3,far:.3},{s:'rope',w:2,at:.3,far:.25},{s:'logs',w:2,at:-.2,far:.25},{s:'splash',w:1,at:.7,far:.5,v:'shadow'},{s:'shiphorn',w:1,at:.5,far:.85},{s:'leaves',w:2,at:-.8,far:.4}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
@@ -1583,10 +1587,12 @@ registerScenario({
   // them: the lights fail, something crosses the room, and a clue they had
   // already settled turns up disturbed.
   intrusions:{
+    keeps:'surf',        // the one thing still to be heard while the lights are out
     squeeze:'The lamp gutters, and goes out. For a few seconds there is nothing but the sea — then it catches again, lower than it was.',
     arrival:'Something long moves between you and the water, slow, and is gone before anyone can put a name to it.',
     midroom:'Behind you, something you had already worked out shifts in the wind. It is not where you left it.'
   },
+  finale:'flare',          // what it sounds like to get away
   wrongBeats:WRONG_BEATS, wrongSounds:WRONG_SOUNDS,
   scenes:SCENES, rooms:ROOMS
 });
