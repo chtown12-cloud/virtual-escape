@@ -41,7 +41,7 @@ const it = (x, y, h, o = {}) => {
   return `<g transform="translate(${x} ${y})${lean ? ` rotate(${lean})` : ''} scale(${flip < 0 ? '-' : ''}${k} ${k})"><path d="M-50 0Q-62 -110 -57 -214Q-55 -286 -35 -318Q-44 -396 0 -400Q44 -396 35 -318Q55 -286 57 -214Q62 -110 50 0Q34 8 18 2L7 -74H-7L-18 2Q-34 8 -50 0Z" fill="${c}"/>`
     + (arms === 2 ? `<path d="M-42 -272Q-112 -318 -96 -432M42 -272Q112 -318 96 -432" fill="none" stroke="${c}" stroke-width="24" stroke-linecap="round"/><path d="M-103 -430L-116 -486M-98 -436L-101 -504M-92 -436L-86 -502M-86 -430L-72 -480M103 -430L116 -486M98 -436L101 -504M92 -436L86 -502M86 -430L72 -480" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>` : arms ? `<path d="M-46 -278Q-82 -214 -72 -112M46 -278Q82 -214 72 -112" fill="none" stroke="${c}" stroke-width="25" stroke-linecap="round"/><path d="M-80 -116L-88 -52M-74 -110L-76 -34M-67 -110L-65 -36M-61 -116L-54 -58M80 -116L88 -52M74 -110L76 -34M67 -110L65 -36M61 -116L54 -58" fill="none" stroke="${c}" stroke-width="5.500" stroke-linecap="round"/>` : '')
     + (ice ? (arms === 1 ? icicles([[-83, 30], [-76, 48], [-68, 24], [70, 40], [78, 54], [84, 26]], -196, ice, 3.6) : '') + icicles([[-30, 22], [-22, 34], [24, 28], [31, 18]], -318, ice, 3) : '')
-    + `<path d="M-23 -352Q-23 -384 0 -384T23 -352Q22 -326 0 -321Q-22 -326 -23 -352Z" fill="${f}"/><path d="M-23 -352Q-23 -384 0 -384T23 -352Q14 -370 0 -371T-23 -352Z" fill="${c}" opacity=".28"/><g fill="${c}"><circle cx="${-8.5 + look}" cy="-353" r="3.700"/><circle cx="${8.5 + look}" cy="-353" r="3.700"/></g><path d="M9 -380L4 -368L10 -360M-14 -336L-8 -330L-9 -323" fill="none" stroke="#8fb6cc" stroke-width="1.700"/>`
+    + `<path d="M-23 -352Q-23 -384 0 -384T23 -352Q22 -326 0 -321Q-22 -326 -23 -352Z" fill="${f}"/><path d="M-23 -352Q-23 -384 0 -384T23 -352Q14 -370 0 -371T-23 -352Z" fill="${c}" opacity=".28"/><g fill="${c}"${o.eyes ? ` data-a="${o.eyes}"` : ''}><circle cx="${-8.5 + look}" cy="-353" r="3.700"/><circle cx="${8.5 + look}" cy="-353" r="3.700"/></g><path d="M9 -380L4 -368L10 -360M-14 -336L-8 -330L-9 -323" fill="none" stroke="#8fb6cc" stroke-width="1.700"/>`
     + (rim ? `<path d="M14 -397Q43 -384 35 -318Q55 -286 57 -214Q62 -110 50 -2" fill="none" stroke="${rim}" stroke-width="4"/>` + (arms === 1 ? `<path d="M56 -272Q92 -208 84 -118" fill="none" stroke="${rim}" stroke-width="3"/>` : '') : '') + '</g>';
 };
 /** The lights in the south: a curtain of narrow strips that run into one another, from x0 to x1, with its hem about y. */
@@ -331,10 +331,10 @@ SCENES.radiotower = () => {
     // the T burns, and something has come to stand by it
     + `<g class="lurk" data-at="2"><g style="animation:cardin .4s both">${fires}</g>${far}${it(1108, 806, 270, { rim: '#ffb45e', c: '#0a0c24', flip: -1 })}</g>`
     // in the hut; and then it is not in the hut
-    + `<g class="lurk" data-at="3"><g>${fires}</g>${plane(1000, 436, 1.8)}${lamp(946, 442, 8, '#fff6d8')}${lamp(946, 442, 66, 'url(#et-p)')}`
+    + `<g class="lurk" data-at="3"><g>${fires}</g><g transform="translate(1000 436)"><g data-a="far">${plane(0, 0, 1.8)}${lamp(-54, 6, 8, '#fff6d8')}${lamp(-54, 6, 66, 'url(#et-p)')}</g></g>`
     + `<clipPath id="et-y"><rect x="1339" y="471" width="74" height="74"/></clipPath><g opacity="0" style="animation:cardin .05s 1.8s reverse both"><g clip-path="url(#et-y)">${it(1376, 700, 232, { rim: '', c: '#1a0c24', ice: '' })}</g></g><g style="animation:cardin .06s 1.8s both">${face(rect(1339, 471, 74, 74), '#0a1130')}<path d="M1376 471V545M1339 506H1413" stroke="#2a1236" stroke-width="6"/><circle cx="1486" cy="524" r="12" fill="#101c4c"/></g><g style="animation:cardin .06s 2.7s both">${face([[1450, 476], [1522, 476], [1522, 631], [1486, 634], [1450, 640]], '#04071a')}${face([[1450, 476], [1424, 466], [1424, 652], [1450, 640]], '#2f8f8a')}${inkline('M1424 652V466L1450 476', MINT, 2.4)}</g>`
     + [[1470, 664, 200], [1452, 690, 196], [1476, 716, 188], [1446, 744, 190], [1474, 776, 180], [1438, 812, 184], [1472, 852, 180]].map(([x, y, a], i) => print(x, y, a, n1((0.62 + i * 0.13) * 100) / 100, n1((3.2 + i * 0.36) * 100) / 100)).join('')
-    + `<g style="animation:cardin .05s 6s both">${it(1330, 1010, 800, { rim: MINT, flip: -1, c: '#050919' })}</g></g>`;
+    + `<g data-a="tall" style="animation:cardin .05s 6s both">${it(1330, 1010, 800, { rim: MINT, flip: -1, c: '#050919' })}</g></g>`;
   return { back: b, front, air };
 };
 
@@ -1336,6 +1336,7 @@ registerScenario({
   },
   finale:'fire',          // what it sounds like to get away
   wrongBeats:WRONG_BEATS, wrongSounds:WRONG_SOUNDS,
-  scenes:SCENES, rooms:ROOMS
+  scenes:SCENES, rooms:ROOMS,
+  kit:{ it, curtain, facets, peak, bank, drumTop }        // what its ending is drawn with, too
 });
 })();

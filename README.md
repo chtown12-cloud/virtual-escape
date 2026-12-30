@@ -314,7 +314,8 @@ Line):
   (`ART.glyph`) so a lock's wheel and the carving it matches are the same
   shape.
   `ART.paint` is what everything is built of: lit sides, planks, bricks, hull
-  plates, lamps, skies.
+  plates, lamps, skies. How a room or a film is drawn with it is in
+  [DRAWING.md](DRAWING.md).
 - **`lib/night.js`** — the picture on the front page: five letters of NIGHT,
   each built out of the place it leads to. The same letter stands beside the
   story on its opening page and on the score card you save. The page is up
@@ -354,8 +355,9 @@ Line):
   still pictures. `victory()` in `index.html` runs it, and if it cannot be
   downloaded the score card tells the story in words instead.
 - **`endings/*.js`** — one film to a story, self-registering via
-  `registerEnding({...})`. About 18 KB each, fetched with the projector when
-  the crew reaches the last room and never before.
+  `registerEnding({...})`. 6 to 15 KB each on the wire, fetched with the
+  projector when the crew reaches the last room and never before. How to draw
+  one is in [DRAWING.md](DRAWING.md).
 - **`scenarios/index.js`** — the front page: each story's name, its letter, the
   line under it, badges and number of locks. It is all a visitor downloads until they pick one; a
   story's rooms arrive with the click (`loadStory()`), and on a phone while the
