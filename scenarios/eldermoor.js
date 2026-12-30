@@ -5,7 +5,7 @@
    and whatever opens them somewhere else in the room. An object is either a
    clue (a drawing, sometimes with something you can do to it) or a lock
    (puzzle.type: combo | dirpad | clock | toggle | press | tiles | tune |
-   simul). Each object carries its own art into the room as `sprite`; the
+   pair). Each object carries its own art into the room as `sprite`; the
    backdrops below are only the place.
    ============================================================ */
 (function(){
