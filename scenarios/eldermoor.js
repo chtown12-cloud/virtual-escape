@@ -25,10 +25,10 @@ SCENES.beach = () => {
     + `${fade('b-sail', [0, '#f3dfba'], [1, '#a9785c'])}<clipPath id="b-up"><path d="M0 0H1600V480H0Z"/></clipPath></defs>`;
   b += `<path d="M0 0H1600V482H0Z" fill="url(#b-sky)"/>${stars(70, 0, 0, 1600, 300, 8)}`;
   // the day, half out of the water
-  b += `<g clip-path="url(#b-up)"><circle class="sunglow" cx="704" cy="452" r="430" fill="url(#b-sun)" opacity=".8"/><circle cx="704" cy="446" r="118" fill="#fff0cb"/><circle cx="704" cy="446" r="118" fill="url(#b-sun)" opacity=".35"/></g>`;
+  b += `<g clip-path="url(#b-up)"><circle cx="704" cy="452" r="430" fill="url(#b-sun)" opacity=".8"/><circle cx="704" cy="446" r="118" fill="#fff0cb"/><circle cx="704" cy="446" r="118" fill="url(#b-sun)" opacity=".35"/></g>`;
   // cloud, lit from underneath
   const bank = (x, y, w, h, c, e) => `<path d="M${x} ${y}Q${x + w * 0.2} ${y - h} ${x + w * 0.42} ${y - h * 0.7}Q${x + w * 0.6} ${y - h * 1.5} ${x + w * 0.78} ${y - h * 0.6}Q${x + w * 0.94} ${y - h * 0.5} ${x + w} ${y}Q${x + w / 2} ${y + h * 0.5} ${x} ${y}Z" fill="${c}"/><path d="M${x} ${y}Q${x + w / 2} ${y + h * 0.5} ${x + w} ${y}Q${x + w / 2} ${y + h * 0.16} ${x} ${y}Z" fill="${e}"/>`;
-  b += `<g class="cloud c1">${bank(120, 236, 520, 22, '#3c2c5c', '#8a4a6a')}${bank(930, 172, 640, 26, '#2f2856', '#744268')}</g><g class="cloud c2">${bank(420, 338, 460, 18, '#8a4766', '#f3a06c')}${bank(1020, 318, 380, 15, '#7a4267', '#e08a68')}${bank(-60, 372, 360, 14, '#94496a', '#f0a070')}</g>`;
+  b += `<g>${bank(120, 236, 520, 22, '#3c2c5c', '#8a4a6a')}${bank(930, 172, 640, 26, '#2f2856', '#744268')}</g><g>${bank(420, 338, 460, 18, '#8a4766', '#f3a06c')}${bank(1020, 318, 380, 15, '#7a4267', '#e08a68')}${bank(-60, 372, 360, 14, '#94496a', '#f0a070')}</g>`;
   // the island goes on round the bay
   b += ridge(1180, 1700, 482, 74, 90, '#8a4a62', 5, 484) + ridge(-60, 470, 482, 92, 96, '#7a4163', 9, 484) + crowns([[-20, 402], [120, 410], [240, 440], [350, 482]], 26, '#4a2c58', 3, 484);
   // the sea, and the road the light makes on it
@@ -128,7 +128,7 @@ SCENES.jungle = () => {
   const r = seeded(13), NEAR = '#07121b', EARTH = '#2a1f2c';
   let b = `<defs>${fade('j-sky', [0, '#0d2c38'], [0.2, '#1f5a5c'], [0.42, '#6aa888'], [0.6, '#dbe6a8'])}${glow('j-m', '#f4f3c4', 0.85)}${fade('j-t', [0, '#1c3a3f'], [0.55, '#12262f'], [1, '#0a141f'])}${across('j-tr', [0, '#1a1420'], [0.55, '#3b2730'], [0.86, '#5d3f3c'], [1, '#7a5a48'])}${fade('j-p', [0, '#c9a878'], [0.3, '#8a6450'], [0.75, '#3a2836'], [1, DARK])}`
     + `${fade('j-r', [0, '#6fb0a4'], [0.25, '#2f6f78'], [0.7, '#173a50'], [1, '#102038'])}${fade('j-b', [0, '#4d6a58'], [0.12, '#2a4244'], [0.5, '#16232e'], [1, DARK])}${fade('j-w', [0, '#7a5240'], [1, '#2a1a22'])}${fade('j-ch', [0, '#9fd0b0', 0.7], [1, '#1b3d42', 0])}${glow('j-g', '#8ff0d0', 0.6)}</defs>`;
-  b += `<path d="M0 0H1600V900H0Z" fill="url(#j-sky)"/><circle class="sunglow" cx="816" cy="262" r="620" fill="url(#j-m)" opacity=".8"/><circle cx="816" cy="262" r="222" fill="#fbf6d3"/><g fill="#c9dca4" opacity=".55"><path d="M560 196Q700 184 820 194T1080 188Q960 206 820 204T560 196Z"/><path d="M540 322Q690 306 830 320T1100 312Q960 336 830 332T540 322Z"/><path d="M640 262Q760 254 860 262T1010 258Q930 272 860 270T640 262Z"/></g>`;
+  b += `<path d="M0 0H1600V900H0Z" fill="url(#j-sky)"/><circle cx="816" cy="262" r="620" fill="url(#j-m)" opacity=".8"/><circle cx="816" cy="262" r="222" fill="#fbf6d3"/><g fill="#c9dca4" opacity=".55"><path d="M560 196Q700 184 820 194T1080 188Q960 206 820 204T560 196Z"/><path d="M540 322Q690 306 830 320T1100 312Q960 336 830 332T540 322Z"/><path d="M640 262Q760 254 860 262T1010 258Q930 272 860 270T640 262Z"/></g>`;
   // the far side of the gorge, and what falls into it
   b += ridge(-40, 1700, 420, 150, 118, '#7fb096', 41, 640) + crowns([[-40, 420], [130, 380], [300, 392], [470, 330], [600, 372], [700, 404]], 26, '#4d8478', 6, 640) + crowns([[930, 404], [1040, 352], [1180, 322], [1340, 372], [1480, 400], [1640, 380]], 26, '#4d8478', 9, 640);
   b += `<path d="M1086 372Q1080 450 1088 560H1120Q1112 450 1112 366Z" fill="#dff2e0" opacity=".85"/><path d="M1096 380V552M1106 376V548" stroke="#8fbfae" stroke-width="2.400" opacity=".8"/><ellipse cx="1104" cy="556" rx="52" ry="15" fill="#dff2e0" opacity=".45"/>`;
