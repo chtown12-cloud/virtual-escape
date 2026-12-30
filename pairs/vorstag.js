@@ -27,17 +27,20 @@
   };
   const upright = (up) => Math.PI / 2 / up;            // the turn at which it stands square
   const quiet = (fn) => { try { fn(); } catch (e) { /* it can be seen as well */ } };
-  const steel = 'fill="#b6c2ca" stroke="#0d0a16" stroke-width="3"';
+  const { rect, face, slab, fade, glow, inkline, plates, dots } = A.paint;
 
   /* A fork is drawn once, lying down with its handle to the left. The one across the room stands on end. */
   const X = (i) => 48 + i * 50;                        // where the notches are, along the prongs
-  const fork = () => `<rect x="-22" y="-46" width="30" height="92" rx="5" fill="#4a3823" stroke="#0d0a16" stroke-width="3.5"/><path d="M-22 -30H8M-22 30H8" stroke="#6b5334" stroke-width="3"/>`
-    + `<path d="M6 0H22" stroke="#0d0a16" stroke-width="20"/><path d="M4 0H22" stroke="#b6c2ca" stroke-width="14"/>`
-    + ['up', 'down'].map((n, k) => { const s = k ? 1 : -1; return `<g data-p="${n}"><g data-p="${n}blur" opacity="0"><rect x="22" y="${s * 30 - 13}" width="250" height="26" rx="8" fill="#dff3ff" opacity=".28"/></g><path d="M20 ${s * -2}Q20 ${s * 23} 40 ${s * 23}H268V${s * 37}H34Q8 ${s * 37} 8 ${s * 6}Z" ${steel}/>${k ? '' : '<rect x="262" y="-50" width="20" height="26" rx="3" fill="#e9f6fd" stroke="#0d0a16" stroke-width="3"/><path d="M266 -30L278 -46" stroke="#fff" stroke-width="3" opacity=".8"/>'}</g>`; }).join('')
-    + BEATS.map((_, i) => `<path d="M${X(i)} -20V20" stroke="#c9a04a" stroke-width="2.5" stroke-dasharray="3 5" opacity=".6"/>` + [-30, 30].map((y) => `<circle cx="${X(i)}" cy="${y}" r="4.6" fill="#0d0a16"/>`).join('')).join('')
-    + `<g data-p="weight" style="transition:transform .18s">${[-1, 1].map((s) => `<rect x="-17" y="${s * 30 - 17}" width="34" height="34" rx="6" fill="#c9a04a" stroke="#0d0a16" stroke-width="3.5"/><circle cy="${s * 30}" r="5.5" fill="#6b5334" stroke="#0d0a16" stroke-width="2"/>`).join('')}</g>`
+  const fork = () => slab(rect(-22, -46, 30, 92), -3, -4, '#ffcf98', '#7a4538') + inkline('M-22 -16H8M-22 16H8', '#4a2430', 3) + face(rect(6, -9, 18, 18), '#5f7a8e') + face(rect(6, -9, 18, 5), '#eaf6ff')
+    + ['up', 'down'].map((n, k) => { const s = k ? 1 : -1; return `<g data-p="${n}"><g data-p="${n}blur" opacity="0"><rect x="22" y="${s * 30 - 13}" width="250" height="26" rx="8" fill="#dff3ff" opacity=".28"/></g><path d="M20 ${s * -2}Q20 ${s * 23} 40 ${s * 23}H268V${s * 37}H34Q8 ${s * 37} 8 ${s * 6}Z" fill="#8ea8bc"/>${inkline(`M36 ${k ? 25 : -35.4}H268`, '#f2faff', 3.4)}${inkline(`M36 ${k ? 35.4 : -25}H268`, '#4f687c', 3.4)}${k ? '' : slab(rect(262, -50, 20, 26), -2, -3, '#fff', '#a8dcff')}</g>`; }).join('')
+    + BEATS.map((_, i) => `<path d="M${X(i)} -20V20" stroke="#ffd98a" stroke-width="2.5" stroke-dasharray="3 5" opacity=".7"/>` + [-30, 30].map((y) => `<circle cx="${X(i)}" cy="${y}" r="4.6" fill="#1a2430"/>`).join('')).join('')
+    + `<g data-p="weight" style="transition:transform .18s">${[-1, 1].map((s) => slab(rect(-17, s * 30 - 17, 34, 34), -3, -4, '#fff0c0', '#d09a4a') + `<path d="M-17 ${s * 30 + 9}H17V${s * 30 + 17}H-17Z" fill="#8a5a2c"/><circle cy="${s * 30}" r="6" fill="#5a3420"/>`).join('')}</g>`
     + BEATS.map((_, i) => `<rect data-do="set:${i}" x="${X(i) - 25}" y="-56" width="50" height="112" fill="#000" opacity="0"/>`).join('');
-  const mallet = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0V84" stroke="#0d0a16" stroke-width="13" stroke-linecap="round"/><path d="M0 0V84" stroke="#8a6a3e" stroke-width="7" stroke-linecap="round"/><rect x="-30" y="-20" width="60" height="38" rx="15" fill="#e9e2cf" stroke="#0d0a16" stroke-width="4"/><path d="M-10 -20V18M10 -20V18" stroke="#b9a57c" stroke-width="3"/></g>`;
+  const mallet = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">${inkline('M0 0V84', '#7a4538', 11, 'stroke-linecap="round"')}${inkline('M-2.4 10V83', '#ffcf98', 3, 'stroke-linecap="round"')}<path d="M-30 -8q0 -12 12 -12h36q12 0 12 12v14q0 12 -12 12h-36q-12 0 -12 -12z" fill="#d9c8b0"/><path d="M-30 -8q0 -12 12 -12h36q12 0 12 12v3h-60z" fill="#fff8ea"/>${inkline('M-10 -20V18M10 -20V18', '#a88a6a', 3)}</g>`;
+  /** The laboratory's own wall, and the bench along the foot of it. */
+  const room = (bench, dim) => `<defs>${fade('vf-t', [0, '#1f5c60'], [1, '#113a44'])}${fade('vf-b', [0, '#8a4f38'], [0.3, '#6d3d33'], [1, '#3a2028'])}</defs>` + face(rect(0, 0, W, bench), 'url(#vf-t)') + plates(0, 0, W, bench, { cols: 8, rows: Math.round(bench / 52), seam: '#0c2a30', sw: 2.6, rivet: 0, seed: 7, pale: '#a8f0dc', odd: 0.12, a: 0.7 })
+    + (dim ? face(rect(0, 0, W, bench), '#08141c', `opacity="${dim}"`) : '') + face(rect(0, bench, W, H - bench), 'url(#vf-b)') + inkline(`M0 ${bench + 1}H${W}`, '#ffcf98', 5) + inkline(`M0 ${bench + 44}H${W}M0 ${bench + 92}H${W}`, '#3a2028', 2.4);
+  const button = (x, y, w, h) => slab(rect(x, y, w, h), -4, -5, '#8fd8d0', '#14303a');
 
   PAIR.add('vorstag/forks', {
     // n: the notch its weight is on; s, t: how many times it has been struck, and when it last was. ok: when the wall came right
@@ -59,20 +62,16 @@
     draw(end, v) {
       const [a, b] = v.o.puzzle.notches;
       if (end === 'forks-wall') {
-        let s = `<rect width="${W}" height="${H}" fill="#12201e"/>` + [0, 1, 2, 3, 4, 5].map((i) => `<path d="M0 ${20 + i * 46}H${W}" stroke="#1e302d" stroke-width="3"/>`).join('') + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M${28 + i * 52} 0V262" stroke="#1e302d" stroke-width="3"/>`).join('');
-        s += `<radialGradient id="vf-wall"><stop offset="0" stop-color="#8fd8ff" stop-opacity=".2"/><stop offset="1" stop-color="#8fd8ff" stop-opacity="0"/></radialGradient><circle cx="210" cy="130" r="170" fill="url(#vf-wall)"/>`;
-        s += `<rect y="258" width="${W}" height="142" fill="#3a2d1a"/><path d="M0 258H${W}" stroke="#0d0a16" stroke-width="5"/><path d="M0 266H${W}" stroke="#6b5334" stroke-width="4" opacity=".8"/>`;
+        let s = room(258, 0.18) + `<defs>${glow('vf-wall', '#a8e4ff', 0.34)}</defs><circle cx="210" cy="130" r="190" fill="url(#vf-wall)"/>`;
         s += `<path data-p="beam" d="M394 296L322 60L98 200Z" fill="#bfe9ff" opacity="0"/><g transform="translate(210 130)"><polyline data-p="glow" fill="none" stroke="#7fd0ff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" opacity=".22"/><polyline data-p="line" fill="none" stroke="${LIGHT}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></g>`;
-        s += `<g data-do="hit"><rect x="8" y="276" width="98" height="116" rx="12" fill="#241a10" stroke="#6b5334" stroke-width="3"/>${mallet(70, 302, 34)}${A.words(57, 385, 'STRIKE', { size: 15, face: 'label', fill: '#d9c08a', spacing: 1 })}</g>`;
+        s += `<g data-do="hit">${button(10, 278, 96, 114)}${mallet(70, 304, 34)}${A.words(57, 386, 'STRIKE', { size: 15, face: 'label', fill: '#ffe6a8', spacing: 1 })}</g>`;
         return A.svg(W, H, s + `<g transform="translate(134 332)">${fork()}</g>`);
       }
-      let s = `<rect width="${W}" height="${H}" fill="#171126"/>` + [0, 1, 2, 3].map((i) => `<path d="M0 ${70 + i * 92}H${W}M${60 + i * 110} ${i % 2 ? 70 : 162}v92" stroke="#221a34" stroke-width="4"/>`).join('');
-      s += `<rect y="352" width="${W}" height="48" fill="#3a2d1a"/><path d="M0 352H${W}" stroke="#0d0a16" stroke-width="5"/>`;
+      let s = room(352, 0.4);
       // the plate: smoked glass, and what the light drew on it the night it worked
-      s += `<rect x="12" y="12" width="246" height="246" rx="6" fill="#6b5334" stroke="#0d0a16" stroke-width="5"/><rect x="28" y="28" width="214" height="214" fill="#0b0a0c"/><path d="M28 180L180 28H242L28 242Z" fill="#fff" opacity=".045"/>`
-        + [[20, 20], [250, 20], [20, 250], [250, 250]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#c9a04a"/>`).join('')
-        + `<polyline transform="translate(135 135)" points="${figure(BEATS[a], BEATS[b], upright(BEATS[a]), 90, 90)}" fill="none" stroke="#e9e2cf" stroke-width="3.6" stroke-linejoin="round"/>`;
-      s += `<g data-do="hit"><rect x="12" y="276" width="246" height="112" rx="12" fill="#241a10" stroke="#6b5334" stroke-width="3"/><g transform="translate(118 316) scale(1.18) rotate(62)">${mallet(0, 0, 0)}</g>${A.words(196, 340, 'STRIKE', { size: 19, face: 'label', fill: '#d9c08a', spacing: 2 })}</g>`;
+      s += slab(rect(14, 16, 244, 242), -4, -5, '#ffcf98', '#7a4538') + face(rect(28, 28, 214, 214), '#0a0c16') + `<path d="M28 242V28H242" fill="none" stroke="#3a1f28" stroke-width="4"/><path d="M28 180L180 28H242L28 242Z" fill="#fff" opacity=".06"/>` + dots([[21, 22], [250, 22], [21, 250], [250, 250]], 3.8, '#ffe6a8')
+        + `<polyline transform="translate(135 135)" points="${figure(BEATS[a], BEATS[b], upright(BEATS[a]), 90, 90)}" fill="none" stroke="#fff3dc" stroke-width="3.6" stroke-linejoin="round"/>`;
+      s += `<g data-do="hit">${button(14, 280, 244, 106)}<g transform="translate(118 318) scale(1.18) rotate(62)">${mallet(0, 0, 0)}</g>${A.words(196, 342, 'STRIKE', { size: 19, face: 'label', fill: '#ffe6a8', spacing: 2 })}</g>`;
       return A.svg(W, H, s + `<g transform="translate(340 368) rotate(-90)">${fork()}</g>`);
     },
 

@@ -718,6 +718,8 @@ body.phone.film #phone-scene{width:100%;height:100%}
 .fogdrift{animation:fogdrift 26s ease-in-out infinite alternate}
 .shoot{animation:shoot 11s linear infinite}
 .sparkrise{animation:sparkrise 2.6s linear infinite}
+.bubbleup{animation:bubbleup 7.4s linear infinite}
+@keyframes bubbleup{0%{transform:translateY(0);opacity:0}8%{opacity:.75}88%{opacity:.75}100%{transform:translateY(-250px);opacity:0}}
 .sway{animation:sway 5.6s ease-in-out infinite alternate}
 .swing{animation:swing 6.5s ease-in-out infinite alternate}
 .flamewob{animation:flamewob .35s ease-in-out infinite alternate}
@@ -831,7 +833,7 @@ svg.glyph{display:block}
 
 /* slots: the shape of an answer you enter one piece at a time */
 .lk-slots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
-.lk-slots i{width:34px;height:34px;border-radius:4px;background:rgba(0,0,0,.42);font-style:normal;display:flex;align-items:center;justify-content:center;
+.lk-slots i{width:34px;height:34px;border-radius:4px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);font-style:normal;display:flex;align-items:center;justify-content:center;
   color:var(--onlit);font-family:var(--font-display);font-size:1.2rem;line-height:1}
 .lk-slots i svg{width:20px;height:20px}
 .lk-slots i.set{background:var(--lit)}
