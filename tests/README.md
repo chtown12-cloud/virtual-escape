@@ -1,6 +1,6 @@
 # Tests
 
-Eight checks, all run straight from the repo with no build step.
+Nine checks, all run straight from the repo with no build step.
 
 ```sh
 node tests/audit.js                 # static: the puzzle standard, enforced
@@ -13,6 +13,7 @@ node tests/camera.js eldermoor      # live: the examine camera, at three window 
 node tests/onescreen.js             # live: nothing scrolls, at three window shapes
 node tests/loading.js               # live: a story is downloaded when it is opened, and not before
 node tests/sound.js                 # live: every sound rendered and measured, and who plays what
+node tests/ending.js                # live: the five endings, frame by frame and all the way through
 ```
 
 They can run side by side: give each its own server and say where it is.
@@ -80,10 +81,23 @@ into memory with the code that plays them live, and checks that each can be
 heard (on a laptop too), that none of them tears, that a thing on the left
 comes out of the left, that a hall rings and open snow does not, that the
 busiest room costs a few hundredths of one processor, and that eleven minutes
-in any room never plays one thing twice running. It also checks that every
+in any room never plays one thing twice running. The five closing tunes have to
+be as loud as each other, run on without a hole in them, and not be each other;
+and the two that a lock has already taught somebody have to be played at the
+end as they were taught. It also checks that every
 sound a story names exists and that none exists which no story uses.
 **[`listen.html`](listen.html)** is for the other half of the question: open it
 and every room, creature and lock plays, from the same files the game reads.
+
+**`ending.js`** cannot tell whether a film is any good either, so it checks what
+would spoil one. Every part that is meant to move is there, whether nobody
+joined or eleven people did; every line is up for long enough to read, and is
+one of the story's own; and nothing flashes more than three times in a second,
+which is measured from five hundred pictures of the films themselves. Then the
+game is played to its last button: a film is not downloaded before the last
+room, everybody who joined is in it, the phones leave the sound to the screen,
+a press skips it, somebody who has asked for less movement is given stills, and
+a film that never arrives leaves a score card that tells the story in words.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked *wrong*.
 Wheels come back round; the face is a button too; a wrong try holds and costs

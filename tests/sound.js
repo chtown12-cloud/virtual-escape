@@ -126,6 +126,41 @@ const checks = {
     await p.close();
   },
 
+  /* how each story goes out: a tune of its own, two phrases and round again */
+  async endings(browser) {
+    const p = await kit(browser);
+    const got = await p.evaluate(async (ALL) => {
+      const out = [], tune = async (id, n) => render(SOUND.phrase(id) + 1, id, () => SOUND.phrase(id, n));
+      // where the energy is, a twelfth of an octave at a time: enough to tell one tune from another
+      const chroma = (buf, long) => { const x = buf.getChannelData(0), k = 24, all = []; for (let w = 0; w < k; w++) { const from = Math.floor((w + 0.3) * long / k * 44100), n = 8192, v = []; for (let m = 57; m < 81; m++) { const f = 440 * 2 ** ((m - 69) / 12), c = 2 * Math.cos(2 * Math.PI * f / 44100); let a = 0, b = 0; for (let i = 0; i < n; i++) { const t = (x[from + i] || 0) + c * a - b; b = a; a = t; } v.push(a * a + b * b - c * a * b); } const s = Math.sqrt(v.reduce((q, r) => q + r * r, 0)) || 1; all.push(...v.map(q => q / s)); } return all; };
+      const alike = (a, b) => { let s = 0, m = 0, n = 0; a.forEach((v, i) => { s += v * b[i]; m += v * v; n += b[i] * b[i]; }); return s / Math.sqrt(m * n || 1); };
+      for (const id of ALL) {
+        SOUND.into(new OfflineAudioContext(2, 44100, 44100), id); const long = SOUND.phrase(id), one = await tune(id, 0), two = await tune(id, 1), quiet = [];
+        // laid end to end, the way it goes on behind the score card: is there a hole in it?
+        const run = await render(long * 3 + 1, id, () => { for (let i = 0; i < 3; i++) SOUND.phrase(id, i, i * long); }); for (let t = 0.6; t < long * 3 - 0.5; t += 0.4) quiet.push(energy(run, t, t + 0.4));
+        out.push({ id, long, m: measure(run), hole: Math.max(...quiet) - Math.min(...quiet), one: chroma(one, long), same: alike(chroma(one, long), chroma(two, long)) });
+      }
+      // two of them are tunes somebody has already had to learn: the organ's, and hers. The same notes, in the same order
+      const learnt = {};
+      for (const [id, when] of [['vorstag', [0, 1.4, 2.8, 4.2, 5.6, 7, 8.4]], ['midnight', [0, 2, 4, 6, 7]]]) {
+        const tool = (await loadStory(id)).rooms.flatMap(r => r.objects).map(o => o.puzzle && o.puzzle.inside && o.puzzle.inside.tool).find(t => t && t.type === 'listen' && t.notes.length === when.length), all = [...new Set(tool.notes)].map(Math.round), x = (await tune(id, 0)).getChannelData(0);
+        const at = (f, t) => { const c = 2 * Math.cos(2 * Math.PI * f / 44100), from = Math.floor((t + 0.12) * 44100); let a = 0, b = 0; for (let i = 0; i < 11025; i++) { const v = x[from + i] + c * a - b; b = a; a = v; } return a * a + b * b - c * a * b; };
+        learnt[id] = { is: when.map(t => all.slice().sort((p, q) => at(q, t) - at(p, t))[0]).join(), should: tool.notes.map(Math.round).join() };
+      }
+      window.__learnt = learnt;
+      return out.map((r, i) => ({ ...r, one: null, like: out.filter((q, k) => k !== i).map(q => [q.id, alike(r.one, q.one)]).sort((a, b) => b[1] - a[1])[0] }));
+    }, ALL);
+    check('five stories, five tunes to go out on', got.every(r => r.long > 4 && r.like[1] < 0.75), got.map(r => `${r.id} is ${r.like[1].toFixed(2)} like ${r.like[0]}`).join(', '));
+    check('all about as loud as each other, over the wind and under the thunder', got.every(r => r.m.loud > -29 && r.m.loud < -22), got.map(r => `${r.id} ${r.m.loud.toFixed(1)}`).join(', '));
+    check('on a laptop too', got.every(r => r.m.small > -33), got.map(r => `${r.id} ${r.m.small.toFixed(1)}`).join(', '));
+    check('none of them tears', got.every(r => r.m.peak < -6), got.map(r => `${r.id} ${r.m.peak.toFixed(1)}`).join(', '));
+    check('none of them stops between one phrase and the next', got.every(r => r.hole < 26), got.map(r => `${r.id} ${r.hole.toFixed(0)}`).join(', '));
+    const learnt = await p.evaluate(() => window.__learnt);
+    check('the organ and the piano play what the crew had to learn, note for note', Object.values(learnt).every(l => l.is === l.should), JSON.stringify(learnt));
+    check('and the second phrase is not the first one again', got.every(r => r.same < 0.95), got.map(r => `${r.id} ${r.same.toFixed(2)}`).join(', '));
+    await p.close();
+  },
+
   /* it has to be cheap: this is the busiest room there is, all of it at once */
   async cost(browser) {
     const p = await kit(browser);

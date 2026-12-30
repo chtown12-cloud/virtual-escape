@@ -405,8 +405,8 @@ body.phone .obj-fig svg{max-height:40vh}
 .team-line{font-family:var(--font-display);font-size:1.4rem;color:var(--sand);margin:2px 0 6px;letter-spacing:1px}
 
 /* ---------- end screens ---------- */
-.screen-center{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(3,8,9,.6);padding:20px;overflow-y:auto}
-.end-card{max-width:620px;width:100%;text-align:center;padding:38px 34px;background:linear-gradient(165deg,#1e3237,#0f1e22);border:1px solid #3d5a60;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.8);animation:modalin .4s ease-out}
+.screen-center{position:fixed;inset:0;z-index:70;display:flex;justify-content:center;background:rgba(3,8,9,.6);padding:20px;overflow-y:auto}
+.end-card{max-width:620px;width:100%;margin:auto 0;text-align:center;padding:38px 34px;background:linear-gradient(165deg,#1e3237,#0f1e22);border:1px solid #3d5a60;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.8);animation:modalin .4s ease-out}
 .end-card h2{font-size:2.2rem;color:var(--sand);margin-bottom:10px}
 .end-card .rating{font-family:var(--font-display);font-size:1.5rem;color:var(--teal-hi);margin:14px 0}
 .end-card .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0;text-align:left}
@@ -415,6 +415,46 @@ body.phone .obj-fig svg{max-height:40vh}
 .end-card .stat .v{font-family:var(--font-display);font-size:1.3rem;color:var(--sand)}
 .end-card .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 pre.share{text-align:left;background:#0a1416;border:1px solid #2c4144;border-radius:8px;padding:14px;font-size:.85rem;color:var(--ink);white-space:pre-wrap;margin-top:16px}
+
+/* ---------- the ending ----------
+   The last half minute is played on the stage itself (lib/ending.js). While it
+   runs the page is a cinema: everything that belongs to the game steps out,
+   all but the button for the sound. Afterwards the last picture stays, and the
+   score card stands to one side of it, because something in it is still
+   looking at you. */
+#film-bars::before,#film-bars::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;z-index:33;transition:height .9s ease}
+#film-bars::before{top:0}
+#film-bars::after{bottom:0}
+body.film #film-bars::before,body.film #film-bars::after{height:7vh}
+body.film-over #film-bars::before,body.film-over #film-bars::after{height:0}
+.film-shot,.film-shot svg{position:absolute;inset:0;width:100%;height:100%}
+#film-say{position:fixed;left:50%;bottom:max(9vh,calc(52vh - 28.125vw));transform:translateX(-50%);z-index:36;width:90vw;text-align:center;pointer-events:none;
+  font-family:var(--font-body);font-style:italic;font-size:clamp(1.05rem,2vw,1.8rem);line-height:1.35;color:#f6ecd8;text-wrap:balance;
+  text-shadow:0 0 3px #000,0 2px 4px #000,0 0 26px #000;opacity:0;transition:opacity .45s}
+#film-say.on{opacity:1}
+#film-skip{position:fixed;right:18px;bottom:calc(3.5vh - 15px);z-index:76;height:30px;padding:0 14px;border-radius:15px;background:rgba(6,14,14,.6);
+  border:1px solid rgba(216,195,154,.35);color:var(--sand);font-family:var(--font-label);font-size:.78rem;letter-spacing:1.5px;opacity:0;pointer-events:none;transition:opacity .5s}
+body.film:not(.film-over) #film-skip{opacity:.75;pointer-events:auto}
+#film-skip:hover,#film-skip:focus-visible{opacity:1 !important}
+body.film #hotspots,body.film #players,body.film #objective,body.film #crew-bar,body.film #credits,body.film #passing,body.film #room-complete{display:none}
+body.film #hud{background:none;pointer-events:none;z-index:75}
+body.film #hud>*{visibility:hidden}
+body.film #mute-btn{visibility:visible;pointer-events:auto}
+body.film-over #mute-btn{position:fixed;left:14px;top:14px}      /* the card has that corner now */
+@media (min-width:1080px){
+  body.film-over .screen-center{justify-content:flex-end;padding-right:3.5vw;background:linear-gradient(90deg,rgba(3,8,9,0) 34%,rgba(3,8,9,.5) 74%)}
+  body.film-over .end-card{max-width:560px}
+}
+/* a phone has no stage: the same film, whole, across the middle of the screen, and then behind the card */
+body.phone.film #phone-root{display:none}
+body.phone.film:not(.film-over){background:#000}
+body.phone.film:not(.film-over) #phone-scene svg{opacity:1;filter:none}
+body.phone.film:not(.film-over) #phone-scene::after{display:none}
+body.phone.film #film-say{font-size:1.1rem}
+body.phone.film-over .screen-center{padding-top:62px}
+#phone-scene .film-shot svg{margin:auto;width:min(100vw,177.78vh);height:min(100vh,56.25vw);width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)}   /* exactly the picture: nothing spills past its edges */
+/* held upright, the words go under the picture instead of on it */
+@media (orientation:portrait){ body.film #film-say{bottom:auto;top:calc(50% + 28.2vw + 14px)} }
 
 #room-complete{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);z-index:45;text-align:center;background:rgba(10,22,20,.94);border:1px solid var(--teal-hi);border-radius:14px;padding:18px 30px;box-shadow:0 14px 40px rgba(0,0,0,.7);max-width:min(680px,92vw);animation:modalin .4s ease-out}
 #room-complete p{font-style:italic;margin-bottom:12px;font-size:.95rem}
@@ -1187,6 +1227,9 @@ body.phone #modal{max-height:86vh;
 </div>
 
 <div id="sound-note" role="status"></div>
+<div id="film-bars"></div>
+<div id="film-say" aria-live="polite"></div>
+<button id="film-skip" tabindex="-1">SKIP ➤</button>
 <div id="objective" class="hidden"></div>
 
 <div id="room-complete" class="hidden">
@@ -1991,6 +2034,7 @@ function enterSound(){
 }
 function renderScene(){
   const room=currentRoom();
+  if(S.roomIndex===ACTIVE.rooms.length-1) fetchEnding().catch(()=>{});      // tried again when it is wanted
   $('scene').innerHTML = sceneSvg(room);
   // 'rocking' was the only motion there was; anything truthy still means it
   $('stage').className=$('stage').className.replace(/\bmotion-\S+/g,'').trim();
@@ -2016,6 +2060,7 @@ function renderScene(){
  */
 function enterRoomPhone(){
   const room=currentRoom();
+  if(S.roomIndex===ACTIVE.rooms.length-1) fetchEnding().catch(()=>{});
   const back=$('phone-scene');
   if(back) back.innerHTML = ACTIVE.scenes[room.scene] ? sceneSvg(room) : '';
   enterSound();
@@ -2347,20 +2392,36 @@ function buildHub(){
   });
 }
 /* ---------- a story arrives when somebody opens it ---------- */
+/** A script tag, not fetch(): it also works opened straight off disk. */
+function fetchScript(src){
+  return new Promise((ok,no)=>{
+    const t=document.createElement('script');
+    t.src=src; t.onload=()=>ok();
+    t.onerror=()=>{ t.remove(); no(new Error(src+' did not arrive')); };
+    document.head.appendChild(t);
+  });
+}
 const ARRIVING={};
 /** Fetch a story's rooms, once. Resolves with the story; a failure can be tried again. */
 function loadStory(id){
   const sc=SCENARIOS.find(s=>s.id===id);
   if(!sc) return Promise.reject(new Error('there is no such story'));
   if(sc.rooms) return Promise.resolve(sc);
-  if(!ARRIVING[id]) ARRIVING[id]=new Promise((ok,no)=>{
-    const t=document.createElement('script');      // a script tag, not fetch(): it also works opened straight off disk
-    t.src='scenarios/'+id+'.js';
-    t.onload=()=>sc.rooms?ok(sc):no(new Error('the story did not open'));
-    t.onerror=()=>{ t.remove(); no(new Error('the story did not arrive')); };
-    document.head.appendChild(t);
-  }).catch(e=>{ delete ARRIVING[id]; throw e; });
+  if(!ARRIVING[id]) ARRIVING[id]=fetchScript('scenarios/'+id+'.js')
+    .then(()=>{ if(!sc.rooms) throw new Error('the story did not open'); return sc; })
+    .catch(e=>{ delete ARRIVING[id]; throw e; });
   return ARRIVING[id];
+}
+/** How the story ends is drawn too, and is sent for when the crew reaches the last room. */
+let endingComing=null;
+function fetchEnding(){
+  if(endingComing) return endingComing;
+  const id=ACTIVE.id;
+  endingComing=(window.ENDING?Promise.resolve():fetchScript('lib/ending.js'))
+    .then(()=>ENDING.has(id)||fetchScript('endings/'+id+'.js'))
+    .then(()=>{ if(!ENDING.has(id)) throw new Error('the ending did not open'); return true; })
+    .catch(e=>{ endingComing=null; throw e; });
+  return endingComing;
 }
 async function openTitle(id){
   const sc=SCENARIOS.find(s=>s.id===id); if(!sc) return;
@@ -2557,7 +2618,7 @@ function gameOver(){
   S.finished=true; SOUND.stopHeart(); clearBeats(); stopStuckWatch();
   $('end-root').innerHTML=`<div class="screen-center"><div class="end-card">
     <h2>⏳ TIME'S UP</h2>
-    <div class="team-line">${S.teamEmoji} ${esc(S.teamName)}</div>
+    <div class="team-line">${esc(teamIs().emoji)} ${esc(teamIs().name)}</div>
     <p style="font-style:italic;margin:10px 0">${ACTIVE.gameOverProse}</p>
     <div class="btn-row">
       <button class="big-btn" onclick="continueOvertime()">Press On (overtime)</button>
@@ -2581,26 +2642,55 @@ function launchFinale(){
   mpSend('finish',{});
   victory();
 }
-function victory(){
+async function victory(){
   if(S.won) return;      // once: the press and the session's echo of it both end up here
   S.won=true;
   S.finished=true; S.endElapsed=elapsedSec();
   SOUND.stopHeart(); closeModal(); clearBeats(); stopStuckWatch();
-  // the danger is over: hush the room's soundscape and let something warm play instead
   clearTimeout(roomEventTimer);
-  if(!S.isPhone || SOUND.full) SOUND.open(ACTIVE.finale);     // the flares, the pod, the lightning, the plane, the whistle
-  setTimeout(()=>SOUND.room(null,{}),1200);
-  setTimeout(SOUND.victory,2600);
   $('room-complete').classList.add('hidden');
-  const seq=[0,350,700, 1400,2200,3000, 3800,4150,4500];
-  seq.forEach((t,i)=>setTimeout(()=>spawnFlare(i>=3&&i<6),t));
+  $('vignette').classList.remove('pulse'); $('vignette').style.setProperty('--tight',0);     // however close it was, it is over
   // the game is over: let the database drop this session when the host leaves
   if(window.NET && !S.isPhone) NET.armCleanup();
-  const palettes=[[255,120,90],[120,190,255],[255,215,140],[190,170,255],[140,230,160]];
-  setInterval(()=>{ // celebratory fireworks until the page resets
-    spawnBurst(200+Math.random()*1200,110+Math.random()*320,palettes[Math.floor(Math.random()*palettes.length)],26,5.2);
-  },620);
-  setTimeout(showVictoryCard,5600);
+  // it was sent for a room ago; if it is still not here, nobody waits long for it
+  const here=await Promise.race([fetchEnding().catch(()=>false), new Promise(r=>setTimeout(()=>r(false),4000))]);
+  if(here) playEnding(); else plainEnding();
+}
+/** Who is getting away. Faces are what players chose, so they are text like any other. */
+function filmCrew(){
+  const host=NET.state&&NET.state.host&&NET.state.host.id, all=(MP.active()&&NET.state&&NET.state.players)||[];
+  return { flag:esc(teamIs().emoji), faces:all.filter(p=>p.id!==host).map(p=>esc(p.emoji)) };
+}
+function playEnding(){
+  const id=ACTIVE.id, film=ENDING.films[id], loud=()=>!S.isPhone||SOUND.full, line=$('film-say');
+  $('stage').className=$('stage').className.replace(/\bmotion-\S+/g,'').trim();     // the room was rocking; this is not the room
+  document.body.classList.add('film');
+  setTimeout(()=>SOUND.room(id,{ambience:film.bed||{},acoustics:(ACTIVE.acoustics||[])[S.roomIndex]}),300);
+  const run=ENDING.run(id,{
+    root:$(S.isPhone?'phone-scene':'scene'), crew:filmCrew(), calm:CALM,
+    on:{
+      say(text){
+        line.classList.remove('on');
+        if(text) setTimeout(()=>{ if(document.body.classList.contains('film-over')) return; line.textContent=text; line.classList.add('on'); if(S.narrate) speakBeat(text); },320);
+      },
+      sound(kind,name,how){ if(!loud()) return; if(kind==='it') SOUND.it(name,how); else if(kind==='flare') SOUND.flare(); else SOUND[kind](name,how); },
+      fx(mode){ if(!S.isPhone) setFxMode(mode); },
+      vfx:playRoomVfx,
+      music(){ SOUND.victory(id); },
+    },
+    done(seen){ line.classList.remove('on'); document.body.classList.add('film-over'); removeEventListener('keydown',key); showVictoryCard(seen); },
+  });
+  const from=Date.now(), key=e=>{ if(!e.repeat && Date.now()-from>700 && ['Escape','Enter',' '].includes(e.key)){ e.preventDefault(); run.skip(); } };
+  addEventListener('keydown',key);
+  $('film-skip').onclick=()=>run.skip();
+}
+/** The ending did not arrive. The way out is still the way out. */
+function plainEnding(){
+  if(!S.isPhone||SOUND.full) SOUND.open(ACTIVE.finale);
+  setTimeout(()=>SOUND.room(null,{}),1200);
+  setTimeout(()=>SOUND.victory(ACTIVE.id),2600);
+  [0,350,700,1400,2200,3000].forEach((t,i)=>setTimeout(()=>spawnFlare(i>=3),t));
+  setTimeout(showVictoryCard,4200);
 }
 /** Who solved what, for the end card. Empty on a single screen. */
 function crewScores(){
@@ -2608,22 +2698,29 @@ function crewScores(){
   const hostId=(NET.state&&NET.state.host&&NET.state.host.id)||null;
   return NET.scoreboard().filter(p=>p.id!==hostId);
 }
-function showVictoryCard(){
+/** The team's name and badge. A phone knows itself by its owner's name, so it asks the session. */
+function teamIs(){
+  const host=NET.state&&NET.state.host&&NET.state.host.id, on=S.isPhone && ((NET.state&&NET.state.players)||[]).find(p=>p.id===host);
+  if(on) return {name:on.name==='Screen'?'THE CREW':String(on.name||''),emoji:String(on.emoji||'')};      // 'Screen': a phone that was promoted to one
+  return {name:S.teamName||'',emoji:S.teamEmoji||''};
+}
+/** `seen`: they watched it all, so the card need not tell it again. */
+function showVictoryCard(seen){
   const total=S.endElapsed+S.penaltySec;
   const rating=ratingFor(total,S.hintsUsed,S.overtime);
-  const crew=crewScores();
+  const crew=crewScores(), team=teamIs();
   const crewLine=crew.length
     ? '\n👥 ' + crew.map(p=>`${p.emoji} ${p.name} ${p.n}`).join('   ')
     : '';
   const share=
-`${S.teamEmoji} TEAM ${S.teamName} — ${ACTIVE.shareTitle}
+`${team.emoji} TEAM ${team.name} — ${ACTIVE.shareTitle}
 ⏱️ Finishing time: ${fmt(total)} (play ${fmt(S.endElapsed)} + penalties ${fmt(S.penaltySec)})
 💡 Hints used: ${S.hintsUsed}   ❌ Wrong answers: ${S.wrongCount}
 🏅 Rating: ${rating.replace(/^\S+\s/,'')}${crewLine}`;
   $('end-root').innerHTML=`<div class="screen-center"><div class="end-card">
     <h2>${ACTIVE.victoryTitle}</h2>
-    <div class="team-line">${S.teamEmoji} TEAM ${esc(S.teamName)} — ${fmt(total)}</div>
-    <p style="font-style:italic">${ACTIVE.victoryProse}</p>
+    <div class="team-line">${esc(team.emoji)} TEAM ${esc(team.name)} — ${fmt(total)}</div>
+    ${seen===true?'':`<p style="font-style:italic">${ACTIVE.victoryProse}</p>`}
     <div class="rating">${rating}</div>
     <div class="stat-grid">
       <div class="stat"><div class="k">Finishing time</div><div class="v">${fmt(total)}</div></div>
@@ -2633,7 +2730,7 @@ function showVictoryCard(){
     </div>
     ${crew.length?`<div class="crew-scores">
       <div class="cs-head">Who cracked what</div>
-      ${crew.map(p=>`<div class="cs-row"><span class="cs-who">${p.emoji} ${esc(p.name)}</span>
+      ${crew.map(p=>`<div class="cs-row"><span class="cs-who">${esc(p.emoji)} ${esc(p.name)}</span>
         <span class="cs-bar"><i style="width:${Math.round(p.n/crew[0].n*100)}%"></i></span>
         <span class="cs-n">${p.n}</span></div>`).join('')}
     </div>`:''}
@@ -2641,7 +2738,7 @@ function showVictoryCard(){
       <summary>How it all fitted together</summary>
       ${ACTIVE.rooms.map(r=>`<div class="chain-room"><b>${esc(r.name)}</b><p>${esc(r.chain||'')}</p></div>`).join('')}
     </details>
-    <pre class="share" id="share-text">${share}</pre>
+    <pre class="share" id="share-text">${esc(share)}</pre>
     <div class="btn-row">
       <button class="big-btn" id="save-card-btn" onclick="saveScoreCard(event)">📸 Save Score Card</button>
       <button class="big-btn alt" onclick="playAgain()">Play Again</button>
@@ -2652,7 +2749,7 @@ function showVictoryCard(){
 /* --- the score card: a shareable PNG snapshot of the result --- */
 function drawScoreCard(){
   const total=S.endElapsed+S.penaltySec;
-  const rating=ratingFor(total,S.hintsUsed,S.overtime);
+  const rating=ratingFor(total,S.hintsUsed,S.overtime), team=teamIs();
   const c=document.createElement('canvas'); c.width=1200; c.height=630;
   const x=c.getContext('2d');
   const bg=x.createLinearGradient(0,0,0,630); bg.addColorStop(0,'#081414'); bg.addColorStop(1,'#0e2422');
@@ -2676,9 +2773,9 @@ function drawScoreCard(){
   x.fillText('🌙 ESCAPE THE NIGHT',600,88);
   x.fillStyle='#8fb8b2'; x.font=`24px ${FB}`;
   x.fillText((ACTIVE.title||'').toUpperCase(),600,126);
-  x.font='66px serif'; x.fillText(S.teamEmoji||'🌙',600,208);
+  x.font='66px serif'; x.fillText(team.emoji||'🌙',600,208);
   x.fillStyle='#f0e2c4'; x.font=`${DW} 46px ${FD}`;
-  x.fillText('TEAM '+(S.teamName||''),600,272);
+  x.fillText('TEAM '+team.name,600,272);
   x.fillStyle='#7fd4c4'; x.font=`700 108px ${FN}`;
   x.fillText(fmt(total),600,386);
   x.fillStyle='#ffd98c'; x.font=`${DW} 34px ${FD}`;
@@ -2692,10 +2789,10 @@ function drawScoreCard(){
     const line=crew.slice(0,6).map(p=>`${p.emoji} ${p.name} ${p.n}`).join('    ');
     x.fillText(line,600,544);
     x.fillStyle='#d8c39a'; x.font=`25px ${FB}`;
-    x.fillText(S.teamEmoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,584);
+    x.fillText(team.emoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,584);
   } else {
     x.fillStyle='#d8c39a'; x.font=`${DW} 27px ${FD}`;
-    x.fillText(S.teamEmoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,560);
+    x.fillText(team.emoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,560);
   }
   return c;
 }
@@ -2705,7 +2802,7 @@ async function playAgain(){
 }
 function saveScoreCard(ev){
   const a=document.createElement('a');
-  a.download=('escape-the-night-'+(S.teamName||'team')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+  a.download=('escape-the-night-'+(teamIs().name||'team')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
   a.href=drawScoreCard().toDataURL('image/png');
   document.body.appendChild(a); a.click(); a.remove();
   const b=ev&&ev.target;

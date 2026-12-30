@@ -61,9 +61,16 @@ function helpers(page) {
       }
     }
   };
-  const closeObj = async () => {
-    if (await page.evaluate(() => !document.getElementById('overlay').classList.contains('hidden'))) await clickThrough('.close-x');
-    await page.waitForFunction(() => document.getElementById('overlay').classList.contains('hidden'), null, { timeout: 4000 });
+  /* A card slides in, and a press aimed while it is still moving can land
+     beside the X (one in about a thousand). A player presses again; so does this. */
+  const closeObj = async (tries = 4) => {
+    const shut = () => document.getElementById('overlay').classList.contains('hidden');
+    for (let i = 0; i < tries; i++) {
+      if (await page.evaluate(shut)) return;
+      await clickThrough('.close-x');
+      if (await page.waitForFunction(shut, null, { timeout: 1500 }).then(() => true, () => false)) return;
+    }
+    throw new Error('an object would not close');
   };
   return { clearBeat, clickThrough, openObj, closeObj };
 }
@@ -289,7 +296,12 @@ async function runClassic(page, id) {
     if (note.length < 40) throw new Error(`[${id}] the last room says nothing before you leave`);
     await clickThrough('#continue-btn');
   }
-  await page.waitForSelector('.end-card', { timeout: 12000 });
+  // the ending is drawn (tests/ending.js watches it through); here it is only seen to start, and is let go
+  await page.waitForSelector('#scene .film-shot', { timeout: 6000 });
+  await page.waitForTimeout(700);
+  if (await page.locator('.end-card').count()) throw new Error(`[${id}] the score card did not wait for the ending`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.end-card', { timeout: 3000 });
   const card = await page.textContent('.end-card');
   const title = String(game.victory || '').replace(/[^A-Za-z ]/g, '').trim();
   if (title && !card.includes(title)) throw new Error(`[${id}] no victory text`);
