@@ -26,6 +26,10 @@
     11. EVERY DRAWING IS ALL THERE. The rooms, the things in them and the close-ups
         are worked out in code. One sum that goes wrong leaves "NaN" in a path, and
         the browser drops the rest of that shape without a word.
+    12. AN ARROW GOES THE WAY IT SAYS. Where the answer is a way to turn, the
+        symbols are followed along to their heads and the machine is worked out
+        from its own drawing. (The winch once had its two arrows the wrong way
+        round, and refused everybody who had read the gears right.)
 
    Every scenario is built on this grammar; one that is not fails outright.
 
@@ -325,6 +329,37 @@ function auditDrawings(s) {
   }
 }
 
+/* 12 ── an arrow goes the way it says */
+/** Follow a turning arrow the way an eye does, along the line to the end with the head on it: 1 is clockwise, -1 the other way, 0 no arrow. */
+function turning(art) {
+  const m = /<path d="M([\d.]+) ([\d.]+)A([\d.]+) \3 0 [01] ([01]) ([\d.]+) ([\d.]+)"[^>]*\/><path d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)Z"/.exec(art || '');
+  if (!m) return 0;
+  const [x0, y0, , sweep, x1, y1, ...h] = m.slice(1).map(Number), hx = (h[0] + h[2] + h[4]) / 3, hy = (h[1] + h[3] + h[5]) / 3;
+  return (sweep ? 1 : -1) * (Math.hypot(hx - x1, hy - y1) < Math.hypot(hx - x0, hy - y0) ? 1 : -1);
+}
+const WAYS = { clockwise: 1, anticlockwise: -1, still: 0 };
+/** The gear train, worked out from the picture alone: which wheels touch, and what the crank does to them. */
+function gearTrain(figure) {
+  const gears = [...figure.matchAll(/data-gear="([^"]+)" data-at="([\d.]+) ([\d.]+) ([\d.]+)"/g)].map(m => ({ id: m[1], x: +m[2], y: +m[3], r: +m[4] }));
+  const way = { crank: turning(figure.split('data-turns="crank"')[1]) }, gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r, line = gears.filter(g => g.id === 'crank'), unclear = [];
+  for (const g of line) for (const o of gears) {
+    if (o === g) continue;
+    if (gap(g, o) > 4 && gap(g, o) < 16) unclear.push(`${g.id} and ${o.id}`);
+    if (gap(g, o) > 4) continue;
+    if (!(o.id in way)) { way[o.id] = -way[g.id]; line.push(o); } else if (way[o.id] !== -way[g.id]) unclear.push(`${g.id} against ${o.id}`);
+  }
+  return { way, unclear };
+}
+function auditTurns(s, o, byId, bad) {
+  const p = o.puzzle, faces = Array.isArray(p.faces) ? p.faces.filter(f => f.id in WAYS) : [];
+  if (!faces.length) return;
+  for (const f of faces) if (turning(f.art) !== WAYS[f.id]) bad(`calls a drawing ${f.id} that turns ${turning(f.art) > 0 ? 'clockwise' : turning(f.art) < 0 ? 'the other way' : 'neither way'}`);
+  const { way, unclear } = gearTrain(byId.get(p.from[0]).figure);
+  if (!way.crank) bad('has a crank with no arrow on it');
+  unclear.forEach(u => bad(`has gears that cannot be read: ${u}`));
+  p.wheels.forEach((w, i) => { const e = w.mark.glyph, is = way[e] || 0; if (WAYS[p.answer[i]] !== is) bad(`wants the ${e} gear ${p.answer[i]}, but in the drawing it ${is > 0 ? 'turns clockwise' : is < 0 ? 'turns anticlockwise' : 'stands still'}`); });
+}
+
 function auditClassic(s) {
   auditDrawings(s);
   const ids = new Set();
@@ -378,6 +413,7 @@ function auditClassic(s) {
 
       if (!p) { clues++; return; }
       locks++;
+      auditTurns(s, o, byId, (msg) => fail(at, msg));
       const kind = kindOf(p);
       kinds.set(kind, (kinds.get(kind) || []).concat(o.id));
 
