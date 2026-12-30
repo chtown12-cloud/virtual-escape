@@ -79,6 +79,7 @@ async function show(p, room, id, state = 'live') {
 /** Does anything run off the screen, or scroll? */
 const fit = (p) => p.evaluate(() => {
   const m = document.getElementById('modal'), ov = document.getElementById('overlay');
+  m.getAnimations().forEach((a) => a.finish());                 // where it comes to rest, not where it slides in from
   const r = m.getBoundingClientRect();
   return {
     over: Math.round(Math.max(0, -r.top, r.bottom - innerHeight, -r.left, r.right - innerWidth)),
@@ -210,6 +211,15 @@ const fit = (p) => p.evaluate(() => {
     const ov = getComputedStyle(document.getElementById('overlay'));
     return ov.overflowY === 'auto' || ov.overflowY === 'scroll';
   }));
+  // and what is off the bottom of a small one, with every hint out, can be got at
+  await ph.setViewportSize({ width: 360, height: 520 });
+  for (let i = 0; i < 3; i++) { await ph.evaluate(() => { const b = document.querySelector('.hint-btn'); if (b) b.click(); }); await ph.waitForTimeout(160); }
+  ok('and what is off the bottom of a small one can be reached', await ph.evaluate(() => {
+    const ov = document.getElementById('overlay'), last = [...document.querySelectorAll('#modal .hint-text')].pop();
+    ov.scrollTop = ov.scrollHeight; const r = last.getBoundingClientRect();
+    return ov.scrollTop > 0 && r.bottom <= innerHeight + 1 && r.top >= 0;
+  }));
+  await ph.setViewportSize({ width: 390, height: 664 });
   ok('and is never shrunk to fit: a card in the hand is read at full size', await ph.evaluate(() =>
     parseFloat(document.getElementById('modal').style.zoom || '1') === 1));
   ok('and nothing on it runs off the side', await ph.evaluate(() =>

@@ -74,7 +74,7 @@ const checks = {
   },
   async slow(b) {
     const { p, ctx } = await open(b, '/?s=prospero', later(900));
-    check('a slow story: its name is up at once, and BEGIN waits', await until(p, () => document.getElementById('title-h1').textContent === 'Derelict: The Prospero') && await p.evaluate(() => document.getElementById('start-btn').disabled && !ACTIVE.rooms));
+    check('a slow story: its name is up at once, and BEGIN waits', await until(p, () => document.getElementById('title-h1').textContent === 'Derelict: The Prospero' && document.getElementById('start-btn').disabled && !ACTIVE.rooms));
     check('then it opens', await until(p, () => !document.getElementById('start-btn').disabled && ACTIVE.rooms));
     await ctx.close();
     const b2 = await open(b, '/', later(700));

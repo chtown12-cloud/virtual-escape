@@ -16,8 +16,8 @@ and race the clock.
 | ❄️ **Station Erebus** | Silent Antarctic research station | Something that thawed out of core E-9 |
 | 🚂 **The Midnight Special** | A 1927 express that never arrives | The Conductor, punching tickets nobody bought |
 
-Every scenario: 4 rooms, 11 to 17 locks, illustrated animated scenes (SVG parallax,
-fog, snow, fireflies, film grain), discoverable glowing hotspots, an unseen
+Every scenario: 4 rooms, 11 to 17 locks, illustrated animated scenes (parallax,
+fog, snow, fireflies), discoverable glowing hotspots, an unseen
 monster delivered through narrative beats, and a synthesized soundscape in which
 every room has its own echo and half a dozen things that can happen in it (surf,
 gulls and a halyard on the mast; coolant in the pipes of a steel hall; thunder
@@ -190,7 +190,7 @@ simultaneous connections — about 16 games running at the same moment.
 
 ### Difficulty
 
-The title screen offers **Standard** (45:00, hints +0:30 / +1:00 / +2:00) and
+A story's opening page offers **Standard** (45:00, hints +0:30 / +1:00 / +2:00) and
 **Relaxed** (60:00, first hint on each puzzle free, then +0:30 / +1:00). The
 mode is recorded on the score card so runs stay comparable.
 
@@ -208,9 +208,9 @@ mode is recorded on the score card so runs stay comparable.
 
 ## Facilitator setup
 
-On each scenario's **title screen only**, the 🔑 **Game Master** button opens
-that scenario's complete answer key — every answer, chain, and hint with its
-cost. It disappears once the game starts. The in-game panel renders from live
+At the foot of each story's **opening page**, and only there, *Running this for
+others? The answers* opens that story's complete answer key — every answer,
+chain, and hint with its cost. It is gone once the game starts. The in-game panel renders from live
 data, so it is always the canonical cheat sheet; the tables below are the
 quick-reference version.
 
@@ -288,7 +288,7 @@ Line):
 
 - **`index.html`** — the scenario-agnostic engine: shared styles, WebAudio
   synth (beds + one-shot library), canvas FX (mist/motes/fireflies/snow/embers,
-  flares, film grain, title backdrops: rain/stars/snow/rails), and the game
+  flares, title backdrops: rain/stars/snow/rails), and the game
   logic (hub, hotspots, the examine view and its camera, timer, beats, relay
   lamps, endings, GM panel).
 - **`lib/locks.js`** — the locks you work with your hands: wheels, a compass
@@ -313,6 +313,12 @@ Line):
   standing in the room (`ART.sprite`), plus a shared picture alphabet
   (`ART.glyph`) so a lock's wheel and the carving it matches are the same
   shape.
+  `ART.paint` is what everything is built of: lit sides, planks, bricks, hull
+  plates, lamps, skies.
+- **`lib/night.js`** — the picture on the front page: five letters of NIGHT,
+  each built out of the place it leads to. The same letter stands beside the
+  story on its opening page and on the score card you save. The page is up
+  without it (the letters are cut out of flat colour until it arrives).
 - **`lib/qr.js`** — a self-contained QR encoder (byte mode, ECC level M,
   versions 1-10) used for the join code. No CDN, and no QR *image API* either,
   which would have meant sending your game URL to a third party.
@@ -350,12 +356,12 @@ Line):
 - **`endings/*.js`** — one film to a story, self-registering via
   `registerEnding({...})`. About 18 KB each, fetched with the projector when
   the crew reaches the last room and never before.
-- **`scenarios/index.js`** — the front page: each story's name, picture, badges
-  and number of locks. It is all a visitor downloads until they pick one; a
+- **`scenarios/index.js`** — the front page: each story's name, its letter, the
+  line under it, badges and number of locks. It is all a visitor downloads until they pick one; a
   story's rooms arrive with the click (`loadStory()`), and on a phone while the
   player is typing their name.
 - **`scenarios/*.js`** — one file per scenario, self-registering via
-  `registerScenario({...})`: title art, story, ratings,
+  `registerScenario({...})`: story, ratings,
   victory/game-over prose, what each room sounds like (`ambience`, `acoustics`,
   `events`) and each lock opening (`opens`), wrong-answer beats, four SVG scene builders, and the `rooms` array (puzzles, hints,
   hotspot coordinates in % of the 1600×900 stage). Chaining uses `hiddenUntil`

@@ -102,6 +102,7 @@ button{font-family:var(--font-body);cursor:pointer}
 #stage.zoomed .hotspot .tag{opacity:0}
 @keyframes shakeS{0%,100%{margin-left:0}20%{margin-left:-14px}40%{margin-left:12px}60%{margin-left:-9px}80%{margin-left:7px}}
 #scene, #scene svg{position:absolute;inset:0;width:100%;height:100%}
+#scene>.still,#scene>.air{will-change:transform}      /* a sheet each: what moves is painted without the room behind it */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #hotspots{position:absolute;inset:0;z-index:6}
 
@@ -138,7 +139,7 @@ button{font-family:var(--font-body);cursor:pointer}
 }
 
 /* ---------- cinematic overlays ---------- */
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:30;background:radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(0,0,0,.62) 100%);transition:opacity .8s}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:30;background:radial-gradient(ellipse at 50% 46%, transparent 60%, rgba(4,3,14,.46) 100%);transition:opacity .8s}
 /* The hour has a shape: this layer comes up continuously underneath the whole
    game, instead of the red snapping on at five minutes and never moving again. */
 #vignette::after{content:"";position:absolute;inset:0;
@@ -148,7 +149,6 @@ button{font-family:var(--font-body);cursor:pointer}
 @keyframes vigpulse{0%,100%{opacity:.85}50%{opacity:1}}
 #redflash{position:fixed;inset:0;pointer-events:none;z-index:31;background:radial-gradient(ellipse at center, rgba(160,30,10,.28), rgba(90,10,0,.5));opacity:0;transition:opacity .5s}
 #redflash.on{opacity:1;transition:opacity .06s}
-#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:32;opacity:.045}
 #dimmer{position:fixed;inset:0;pointer-events:none;z-index:29;background:#000;opacity:0;transition:opacity 1.4s}
 
 /* ---------- the header ---------- */
@@ -535,6 +535,9 @@ body.phone.film #phone-scene{width:100%;height:100%}
 #room-complete p{margin-bottom:.9em;font-size:clamp(1.1rem,1.5vw,1.4rem);line-height:1.42;color:#f9efd9;text-wrap:balance}
 #room-complete .big-btn{pointer-events:auto}
 
+/* Somebody is standing in every room. Open a lock, and they are standing somewhere else. */
+:is(#scene,#phone-scene) .lurk{opacity:0;transition:opacity 1.6s}
+:is(#scene,#phone-scene) .lurk.here{opacity:1}
 /* ---------- shared SVG scene animation classes ---------- */
 .wave{transform-box:fill-box}
 .w1{animation:waveX 8s ease-in-out infinite alternate}
@@ -1049,7 +1052,7 @@ body.phone .pair.both .pair-name{margin-bottom:3px}
    it out from what has to go underneath. */
 body.phone,body.joining{background:var(--floor);--sheet:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.36))}
 body:not(.phone):not(.joining) #phone-scene{display:none}
-body.phone :is(#stage-wrap,#vignette,#grain,#objective,#hub-screen,#hud-room,#credits){display:none}
+body.phone :is(#stage-wrap,#vignette,#objective,#hub-screen,#hud-room,#credits){display:none}
 #phone-scene{position:fixed;top:0;left:0;width:100%;height:var(--strip,56.25vw);z-index:1;overflow:hidden;pointer-events:none}
 #phone-scene>svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;animation:cardin .5s ease-out}
 /* dark enough at the top for the clock to be read on, and gone into the floor by the bottom */
@@ -1095,7 +1098,7 @@ body.phone #team-badge{display:block;margin:0;font-size:1.02rem;white-space:nowr
 .ph-ring.wanted{border-color:var(--lit);animation:ringpulse 1s ease-in-out infinite;transform:none}
 
 /* ---------- looking at one thing ---------- */
-body.phone #overlay{display:block;padding:0;background:none;backdrop-filter:none;overscroll-behavior:contain}
+body.phone #overlay{display:block;padding:0;background:none;backdrop-filter:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 body.phone #overlay.hidden{display:none}
 body.phone.looking #phone-root{visibility:hidden}
 body.phone.looking #hud :is(.room-label,.stats){visibility:hidden}
@@ -1207,7 +1210,6 @@ b.bad{color:var(--bad);font-weight:inherit}
 <div id="dimmer"></div>
 <div id="vignette" class="hidden"></div>
 <div id="redflash"></div>
-<canvas id="grain" width="480" height="270"></canvas>
 
 <div id="hud" class="hidden">
   <div class="room-label"><span id="team-badge"></span><span id="hud-room"></span></div>
@@ -1412,7 +1414,7 @@ function cycleSound(){
 }
 
 /* ============================================================
-   FX — stage particles, film grain, title-screen backdrops
+   FX — stage particles, title-screen backdrops
    ============================================================ */
 const fxCanvas=$('fx'), fxc=fxCanvas.getContext('2d');
 let particles=[], fxMode=null;
@@ -1531,15 +1533,6 @@ function fxLoop(){
   requestAnimationFrame(fxLoop);
 }
 requestAnimationFrame(fxLoop);
-
-/* film grain */
-const grainC=$('grain'), gctx=grainC.getContext('2d');
-setInterval(()=>{
-  if(typeof S!=='undefined' && S.isPhone) return;   // the canvas is display:none there
-  const img=gctx.createImageData(480,270);
-  for(let i=0;i<img.data.length;i+=4){ const v=Math.random()*255|0; img.data[i]=img.data[i+1]=img.data[i+2]=v; img.data[i+3]=255; }
-  gctx.putImageData(img,0,0);
-},130);
 
 /* ---------- title backdrop: rain / stars / snow / rails ---------- */
 const titleC=$('titlefx'), tctx=titleC.getContext('2d');
@@ -1675,7 +1668,7 @@ function stageScale(){ return Math.min(innerWidth/1600, innerHeight/900); }
 /** The translation that puts the focus where we want it, clamped to the edges. */
 function camOffset(z){
   if(!camFocus) return {x:0, y:0};
-  const free = innerWidth - pane, dark = Math.max(0, pane-70);      // the last of the picture goes out just inside the pane
+  const free = innerWidth - pane, dark = Math.max(0, pane-44);      // the last of the picture goes out just inside the pane
   const dx = free/2 - innerWidth/2 - z*(camFocus.x-800), dy = innerHeight*.46 - innerHeight/2 - z*(camFocus.y-450);
   const slack = 9*z;                                                  // a room that sways has its own edges on the move
   const mx = Math.max(0, 800*z - innerWidth/2 - slack), my = Math.max(0, 450*z - innerHeight/2 - slack);
@@ -2019,8 +2012,19 @@ function sceneSvg(room){
   // open state repaints something large at the back of the room.
   const sp=room.objects.filter(o=>o.sprite).sort((a,b)=>(a.behind?0:1)-(b.behind?0:1))
     .map(o=>`<g id="el-${o.id}" class="sprite" data-s="${spriteState(o)}">${spriteOf(o)}</g>`).join('');
-  if(!sp) return svg;
-  return svg.includes('<!--SPRITES-->') ? svg.replace('<!--SPRITES-->',sp) : svg.replace(/<\/svg>\s*$/, sp+'</svg>');
+  if(typeof svg==='string') return svg.includes('<!--SPRITES-->') ? svg.replace('<!--SPRITES-->',sp) : svg.replace(/<\/svg>\s*$/, sp+'</svg>');
+  /* Two sheets on the big screen: what stands still, and over it the air. A
+     thing that moves has the browser paint its sheet again, so it is on one
+     with nothing else to paint. A phone looks at a small picture, now and
+     then: one sheet, which it can lean in on. */
+  const sheet=(body,cls)=>`<svg class="${cls}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+  return S.isPhone||document.body.classList.contains('joining') ? sheet(`${svg.back}${sp}${svg.front||''}<g class="atmo">${svg.air||''}</g>`,'still')
+    : sheet(svg.back+sp+(svg.front||''),'still')+sheet(svg.air||'','atmo air');
+}
+/** Whoever is standing in the room moves when a lock opens: each drawing of them says after how many. */
+function lurk(root,room){
+  const n=room.objects.filter(o=>o.puzzle&&S.solved.has(o.id)).length, all=[...root.querySelectorAll('.lurk')], at=Math.max(...all.map(e=>+e.dataset.at).filter(a=>a<=n));
+  all.forEach(e=>e.classList.toggle('here',+e.dataset.at===at));
 }
 /** What this room sounds like: what never stops in it, and what it does to everything else. */
 function enterSound(){
@@ -2079,6 +2083,7 @@ const wantsHands=o=>!!(window.PAIR && PAIR.wants(o));
 function renderHotspots(){
   const layer=$('hotspots'); layer.innerHTML='';
   const room=currentRoom();
+  lurk($('scene'),room);
   room.objects.forEach(o=>{
     const el=document.getElementById('el-'+o.id);
     if(el) el.style.display = objVisible(o)?'':'none';
@@ -3255,6 +3260,7 @@ function hangPicture(room){
   back.innerHTML = ACTIVE.scenes[room.scene] ? sceneSvg(room) : '';
   const svg=back.querySelector('svg'); if(svg) svg.setAttribute('preserveAspectRatio','xMidYMid slice');
   back.dataset.room=room.id; back.dataset.at='';
+  lurk(back,room);
 }
 /** Whatever has been opened or uncovered since is redrawn in it. */
 function touchUpPicture(room){
@@ -3264,6 +3270,7 @@ function touchUpPicture(room){
     const now=spriteState(o);
     if(el.dataset.s!==now){ el.dataset.s=now; el.innerHTML=spriteOf(o); }
   });
+  lurk($('phone-scene'),room);
 }
 const strip=px=>document.body.style.setProperty('--strip',Math.round(px)+'px');
 /**

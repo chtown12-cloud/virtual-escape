@@ -57,7 +57,7 @@ const settle = (p) => p.evaluate(() => new Promise((done) => {
   let last = '', same = 0, n = 0;
   const tick = () => {
     const r = el.getBoundingClientRect(), now = [r.left, r.top, r.width].map(v => v.toFixed(2)).join();
-    same = now === last ? same + 1 : 0; last = now;
+    same = now === last && !el.getAnimations().length ? same + 1 : 0; last = now;      // a glide the machine has not got round to starting yet is still a glide
     if (same >= 3 || ++n > 300) return done();
     requestAnimationFrame(tick);
   };

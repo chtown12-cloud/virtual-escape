@@ -84,7 +84,7 @@ async function muster(browser, transport) {
   if (s.started || s.begun !== false || !s.muster) fail(tag, `BEGIN should open the muster with the game not started (started ${s.started}, session begun ${s.begun}, muster up ${s.muster})`);
   const full = s.timer;
   // the room behind the muster cannot be reached with the keyboard either, and the code is drawn on whole pixels
-  if (!await until(screen, () => document.getElementById('qr-canvas').offsetWidth > 0)) fail(tag, 'the muster never showed a QR code');
+  if (!await until(screen, () => { const cv = document.getElementById('qr-canvas'); return cv.offsetWidth > 0 && getComputedStyle(cv).visibility !== 'hidden'; })) fail(tag, 'the muster never showed a QR code');
   const gate = await screen.evaluate(() => {
     const cv = document.getElementById('qr-canvas'), box = getComputedStyle(cv);
     return { inert: document.getElementById('card-root').inert && document.getElementById('stage-wrap').inert,
@@ -248,7 +248,7 @@ async function play(browser, id, transport) {
   if (!await until(phone, () => S.started && S.isPhone)) { fail(tag, 'the phone could not join'); await ctx.close(); return; }
   await phone.evaluate(() => { window.showBeat = () => {}; });
 
-  const rooms = await screen.evaluate(() => ACTIVE.rooms.map((r) => ({ name: r.name, locks: r.objects.filter((o) => o.puzzle).map((o) => o.id) })));
+  const rooms = await screen.evaluate(() => ACTIVE.rooms.map((r) => ({ name: placeName(r), locks: r.objects.filter((o) => o.puzzle).map((o) => o.id) })));
   const visited = [];
   let bad = false;
 

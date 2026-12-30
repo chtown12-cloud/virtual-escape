@@ -144,11 +144,11 @@ their own data.
 **`camera.js`** drives every object in a scenario at three window shapes and
 checks the geometry rather than the look: that leaning in never shows more of
 the black behind the board than standing back does (the board is a contain-fit,
-so it letterboxes by design — that is the bar, not full coverage), that the
-spotlight lands on the object *after* clamping rather than where the camera was
-aimed, that a small object is pushed in on harder than a big one, that nobody
-who asked for less motion gets a camera move, and that a phone gets no camera
-at all and keeps the card it already had.
+so it letterboxes by design — that is the bar, not full coverage), that the thing
+itself ends up standing in the part of the window the words leave free, never
+under them, that a small object is pushed in on harder than a big one, that nobody
+who asked for less motion gets a camera move, and that a phone leaves the stage
+alone and leans in on the picture at the top of its own screen instead.
 
 **`onescreen.js`** opens every object in every scenario at three window shapes
 — on the reset grammar, every *face* of every object: the lock as it is
@@ -162,6 +162,8 @@ beside the lock when there is no room under it, so that nothing has to be made
 small; a lock with two ends is tried with one of them showing and with both),
 and a story beat raised mid-puzzle, which has to wait rather than land on top of
 the clue.
+A phone is the exception: it is in somebody's hand, so what does not fit may be
+scrolled to, and has to be reachable.
 One check there is not about scrolling but about the same layer: two rooms
 arriving together must leave one gate card, not a stack.
 
