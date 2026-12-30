@@ -137,8 +137,9 @@ across comes away and stays away, and a focus knob walked end to end brings each
 thing under it sharp at exactly one setting — and the drawings: every object is
 standing in the room under its own ring, a lock drawn open looks different once
 it is, and every close-up arrives big enough to read on the shared screen and on
-a phone without running off the side. It runs on whichever scenarios are on the
-reset grammar, from their own data.
+a phone without running off the side, under a title that is clear of the button
+that closes it. It runs on whichever scenarios are on the reset grammar, from
+their own data.
 
 **`camera.js`** drives every object in a scenario at three window shapes and
 checks the geometry rather than the look: that leaning in never shows more of
