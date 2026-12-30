@@ -32,7 +32,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const SCENARIOS = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
+const SCENARIOS = ['eldermoor', 'vorstag', 'prospero', 'midnight', 'erebus'];      // in the order the front page spells them: N, I, G, H, T
 const root = path.join(__dirname, '..');
 
 // the front page's list, and the stories it promises
@@ -71,7 +71,8 @@ const squash = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
    it says has to be true of a file it has not seen. */
 if (front.map(f => f.id).join() !== SCENARIOS.join()) fail('scenarios/index.js', `lists ${front.map(f => f.id).join(', ')} — expected ${SCENARIOS.join(', ')}`);
 for (const f of front) {
-  for (const key of ['title', 'sub', 'tagline', 'icon', 'card']) if (!f[key]) fail(`index [${f.id}]`, `has no ${key} for the front page`);
+  for (const key of ['title', 'hook', 'letter']) if (!f[key]) fail(`index [${f.id}]`, `has no ${key} for the front page`);
+  for (const key of ['x', 'w', 'd', 'fill']) if (!(f.letter || {})[key]) fail(`index [${f.id}]`, `its letter has no ${key}`);
   if (!(f.emojis && f.emojis.length >= 6)) fail(`index [${f.id}]`, 'has fewer than six badges for a crew to choose from');
   const s = loaded.find(x => x.id === f.id);
   const n = s ? s.rooms.reduce((a, r) => a + r.objects.filter(o => o.puzzle).length, 0) : 0;

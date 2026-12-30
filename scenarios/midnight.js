@@ -387,7 +387,7 @@ const POS1 = {
 };
 
 const ROOM1 = {
-  id:'baggage', name:'Room 1 — The Baggage Car', scene:'baggage', stageFx:'rocking',
+  id:'baggage', name:'Room 1 — The Baggage Car', floor:'#20150c', scene:'baggage', stageFx:'rocking',
   relays:[{el:'rl-baggage',mode:'pulse',period:3.6}],
   wrongVfx:'shadow',
   intro:"You wake on a mail sack. The train is moving fast, and every station going past the open door is dark.",
@@ -408,7 +408,7 @@ const ROOM1 = {
     { id:'mailcage', icon:'📮', name:'The Mail Cage', pos:POS1.mailcage,
       desc:"The cage's tag board: four tags to set, for the trunks that leave this car, first off to last.",
       sprite:st=>ART.sprite(POS1.mailcage, 280, 370, cageBody(st)),
-      puzzle:{ type:'combo', opens:'hinge', from:['trunks', 'linemap'], plate:cagePlate, wheels:[1, 2, 3, 4].map(n=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ text:String(n) } })), answer:DROP, tryLabel:'SET THE TAGS',
+      puzzle:{ type:'combo', opens:'hinge', from:['trunks', 'linemap'], plate:cagePlate, wheels:[1, 2, 3, 4].map(n=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ text:String(n) } })), answer:DROP, tryLabel:'Set the tags',
         miss:"The cage stays locked. Those would go off at the wrong stations.",
         hints:[
           "Four tags for four trunks, first off to last. Each trunk is labelled with a station, and the line on the wall shows where each station comes.",
@@ -424,7 +424,7 @@ const ROOM1 = {
     { id:'strongbox', icon:'🧰', name:'Strongbox', pos:POS1.strongbox,
       desc:"The porter's strongbox. Three number wheels, each with a station's picture over it.",
       sprite:st=>ART.sprite(POS1.strongbox, 150, 120, strongboxBody(st)),
-      puzzle:{ type:'combo', opens:'lid', from:['mailcage', 'punch'], wheels:SAFE_MARKS.map(g=>({ mark:{ glyph:g } })), answer:SAFE, tryLabel:'OPEN IT',
+      puzzle:{ type:'combo', opens:'lid', from:['mailcage', 'punch'], wheels:SAFE_MARKS.map(g=>({ mark:{ glyph:g } })), answer:SAFE, tryLabel:'Open it',
         miss:"The lid won't lift.",
         hints:[
           "Three wheels, each under a station. The tickets from the mail cage each name a station and a seat.",
@@ -438,7 +438,7 @@ const ROOM1 = {
       deadDesc:"The barrier on the gangway door holds a blank ticket, and won't open for one that hasn't been punched. You have nothing to punch it with.",
       deadFigure:ART.svg(620, 330, gangTicket(false)),
       sprite:st=>ART.sprite(POS1.gangway, 130, 450, gangwayBody(st)),
-      puzzle:{ type:'toggle', opens:'catch', feel:'paper', from:['linemap'], figure:ART.svg(620, 330, gangTicket(true)), answer:STOPS, tryLabel:'HAND IT OVER',
+      puzzle:{ type:'toggle', opens:'catch', feel:'paper', from:['linemap'], figure:ART.svg(620, 330, gangTicket(true)), answer:STOPS, tryLabel:'Hand it over',
         gm:'punch anchor, key, star, leaf and fish: the five stations with the crescent beside them on the line',
         miss:"The barrier pushes the ticket back out. That isn't this train's journey.",
         hints:[
@@ -569,7 +569,7 @@ const POS2 = {
 };
 
 const ROOM2 = {
-  id:'sleeper', name:'Room 2 — The Sleeper Corridor', scene:'sleeper', stageFx:'rocking',
+  id:'sleeper', name:'Room 2 — The Sleeper Corridor', floor:'#3a1620', scene:'sleeper', stageFx:'rocking',
   relays:[{el:'rl-sleeper',mode:'pulse',period:4.2}],
   wrongVfx:'shadow',
   intro:"Berths 10, 11, 12 and 14. And at the end of the car, a door there is no number for.",
@@ -590,7 +590,7 @@ const ROOM2 = {
     { id:'berth13', icon:'🚪', name:'Berth 13', pos:POS2.berth13,
       desc:"A card on the door: wake me for my stop. Its little clock is set to nothing.",
       sprite:st=>ART.sprite(POS2.berth13, 150, 370, berthBody(st)),
-      puzzle:{ type:'clock', opens:'hinge', from:['coat', 'timetable'], start:{h:12,m:0}, answer:WAKE, window:['2:25', WAKE], tryLabel:'SET THE CARD',
+      puzzle:{ type:'clock', opens:'hinge', from:['coat', 'timetable'], start:{h:12,m:0}, answer:WAKE, window:['2:25', WAKE], tryLabel:'Set the card',
         miss:"The door stays shut. She would sleep straight through her stop.",
         hints:[
           "She wants waking for her stop. Her ticket, in the coat on the hook, says where she is going.",
@@ -738,7 +738,7 @@ const POS3 = {
 };
 
 const ROOM3 = {
-  id:'dining', name:'Room 3 — The Dining Car', scene:'dining', stageFx:'rocking',
+  id:'dining', name:'Room 3 — The Dining Car', floor:'#2a1810', scene:'dining', stageFx:'rocking',
   relays:[{el:'rl-dining',mode:'pulse',period:3.2}],
   wrongVfx:'flash',
   intro:"The tables are laid, the soup is hot, and every chair is pushed back as if its diner has only just stood up.",
@@ -775,7 +775,7 @@ const ROOM3 = {
     { id:'cabinet', icon:'🗄️', name:'Spirits Cabinet', pos:POS3.cabinet,
       desc:"The steward's spirits cabinet. Five letter wheels.",
       sprite:st=>ART.sprite(POS3.cabinet, 120, 120, cabinetBody(st)),
-      puzzle:{ type:'combo', opens:'glass', from:['till', 'bottles'], wheels:5, faces:'ACEGHINORSTW', answer:CABINET.join(''), tryLabel:'OPEN IT',
+      puzzle:{ type:'combo', opens:'glass', from:['till', 'bottles'], wheels:5, faces:'ACEGHINORSTW', answer:CABINET.join(''), tryLabel:'Open it',
         miss:"The cabinet stays locked.",
         hints:[
           "Five letters, and five bottles on the barman's card from the till. The bottles on the bar each wear a letter.",
@@ -793,7 +793,7 @@ const ROOM3 = {
       deadDesc:"The door to the engine is bolted, and its clock is locked behind a little brass door with a keyhole.",
       deadFigure:st=>ART.svg(170, 370, vestibuleBody(st)),
       sprite:st=>ART.sprite(POS3.vestibule, 170, 370, vestibuleBody(st)),
-      puzzle:{ type:'clock', opens:'clockwork', from:['window'], start:{h:12,m:0}, answer:GHOST_TIME, tryLabel:'SET THE CLOCK',
+      puzzle:{ type:'clock', opens:'clockwork', from:['window'], start:{h:12,m:0}, answer:GHOST_TIME, tryLabel:'Set the clock',
         miss:"The clock ticks on, and the door stays shut. That is not the hour this train keeps.",
         hints:[
           "The clock wants an hour. Every clock on this train stopped; one outside didn't.",
@@ -908,7 +908,7 @@ const POS4 = {
 };
 
 const ROOM4 = {
-  id:'locomotive', name:'Room 4 — The Locomotive', scene:'locomotive', stageFx:'rocking',
+  id:'locomotive', name:'Room 4 — The Locomotive', floor:'#2a1b10', scene:'locomotive', stageFx:'rocking',
   relays:[{el:'rl-locomotive',mode:'pulse',period:2.4}],
   wrongVfx:'sparks',
   intro:"The cab is empty and the fire is roaring. The Special has slowed to a crawl, a mile short of the junction, as though it were waiting to be told which way.",
@@ -929,7 +929,7 @@ const ROOM4 = {
     { id:'levers', icon:'🎚️', name:'Ground Frame', pos:POS4.levers,
       desc:"Ten levers, in reach of the cab steps: red for signals, black for points, white for spare. Pull the ones that set the road.",
       sprite:st=>ART.sprite(POS4.levers, 760, 420, frame(false, st.solved ? ROAD_HOME : [])),
-      puzzle:{ type:'toggle', opens:'points', from:['diagram', 'routecard'], figure:ART.svg(760, 420, frame(true)), answer:ROAD_HOME, tryLabel:'SET THE ROAD',
+      puzzle:{ type:'toggle', opens:'points', from:['diagram', 'routecard'], figure:ART.svg(760, 420, frame(true)), answer:ROAD_HOME, tryLabel:'Set the road',
         gm:'pull levers 1, 2, 4 and 5: the entry signal, both points to their reverse roads, and the signal for the road to the crown',
         miss:"The frame locks solid. That road does not lead home, or a signal is wrong.",
         hints:[
@@ -958,25 +958,15 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 registerScenario({
   id:'midnight', classic:true,
   titleFx:'rails', titleLightning:false,
-  titleArt:`<svg viewBox="0 0 560 200">
-    ${[0,1,2,3].map(i=>`<line class="railstripe" x1="0" y1="${40+i*20}" x2="560" y2="${42+i*20}" stroke="#8f86a8" stroke-width="1.5" stroke-dasharray="30 70" opacity=".35"/>`).join('')}
-    <rect x="80" y="120" width="400" height="56" rx="10" fill="#241207"/>
-    ${[0,1,2,3,4,5].map(i=>`<rect class="flick" x="${108+i*62}" y="134" width="30" height="22" rx="4" fill="#c9a04a" opacity=".85" style="animation-delay:${i*.35}s"/>`).join('')}
-    <rect x="52" y="96" width="70" height="80" rx="8" fill="#170f08"/>
-    <circle class="slowblink" cx="87" cy="120" r="8" fill="#ffd98c"/>
-    ${[130,230,330,430].map(x=>`<circle cx="${x}" cy="182" r="12" fill="none" stroke="#0d0805" stroke-width="5"/>`).join('')}
-    <ellipse class="steam" cx="70" cy="80" rx="20" ry="9" fill="#8f86a8" opacity=".4"/>
-    <ellipse class="steam" cx="96" cy="66" rx="14" ry="7" fill="#8f86a8" opacity=".3" style="animation-delay:1.6s"/>
-  </svg>`,
   story:[
     "The Midnight Special left the terminus at 11:50 with a full first class, a string quartet, and hot supper service. You woke at a station stop that appears on no timetable — and you are, as far as you can tell, the only souls left aboard.",
     "The supper is still steaming. The berths are turned down. And somewhere down the corridor, patient as arithmetic, a ticket punch clicks — the Conductor, keeping accounts for a company that closed its books in 1887.",
     "There is one junction left where this line still touches the living one. Reach the locomotive, set the road home at the junction, and whistle for it — before the timetable runs out of minutes. And whatever you hear behind you: your ticket is <em>not</em> ready."
   ],
-  begin:'🚂 BEGIN — 45:00', finalButton:'MAKE THE JUNCTION 🚂',
-  ratings:['🏆 Master of the Line','🚂 First-Class Escapist','🎫 Coach Passenger','🛟 Barely Made the Junction','🌙 Riding Forever'],
-  shareTitle:'ESCAPED THE MIDNIGHT SPECIAL!',
-  victoryTitle:'🚂 THE JUNCTION IS YOURS',
+  begin:'Get aboard', finalButton:'Make the junction',
+  ratings:['Master of the Line','First-Class Escapist','Coach Passenger','Barely Made the Junction','Riding Forever'],
+  shareTitle:'escaped the Midnight Special',
+  victoryTitle:'The junction is yours',
   victoryProse:`The whistle screams into the dark, the points clatter under the wheels, and the Special leans off the dead line onto the living one hard enough to throw sparks past the windows.<br><br>
     Dawn comes up like a held breath released. Far behind you, on the dead line, a station that is not on any map stands lit for a moment — and on its platform a lantern swings side to side, and a gloved hand raises a ticket punch in salute. Accounts settled. Passage paid.<br><br>
     The next station has a name you recognize. You have never been so glad to hear a timetable read aloud.`,

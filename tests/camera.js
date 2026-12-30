@@ -1,14 +1,15 @@
-/* The examine camera.
+/* Looking at one thing.
 
-   Examining something pushes the stage in on it instead of opening a window
-   over it. Three things can go wrong and all three are invisible until a team
-   hits them mid-game:
+   Examining something moves the picture in on it, and the words and the lock
+   come up out of the dark beside it. Three things can go wrong and all three
+   are invisible until a team hits them mid-game:
 
-     - the stage pulls away from an edge and shows the black behind it, which
-       happens to objects near the corners of the 1600x900 board;
-     - the spotlight ends up somewhere the object isn't, because the focus was
-       clamped after the light was aimed;
-     - the camera runs on a phone, which has no stage at all.
+     - the picture pulls away from an edge and shows the black behind it, which
+       happens to things near the corners of the 1600x900 board;
+     - the thing itself ends up under the words, because the picture could not
+       move far enough to bring it into the clear;
+     - the camera runs on a phone, which has no stage at all: there it is the
+       picture across the top that leans in.
 
    So this drives every object in a scenario, at several window shapes, and
    checks the geometry rather than the look.
@@ -63,30 +64,23 @@ const settle = (p) => p.evaluate(() => new Promise((done) => {
   setTimeout(tick, 60);                       // let the move begin before deciding it has ended
 }));
 
-/** The stage's box, the spotlight, and where the focused object actually is. */
-const look = (p) => p.evaluate(() => {
-  const st = document.getElementById('stage').getBoundingClientRect();
-  const cs = getComputedStyle(document.documentElement);
-  const pct = (v, of) => v.endsWith('%') ? parseFloat(v) / 100 * of : NaN;
+/** The stage's box, how much of the window the words have, and where the thing is. */
+const look = (p, o) => p.evaluate((o) => {
+  const st = document.getElementById('stage').getBoundingClientRect(), at = (x, y) => [st.left + x / 100 * st.width, st.top + y / 100 * st.height];
+  const free = innerWidth - pane, a = o && at(o.x, o.y), b = o && at(o.x + o.w, o.y + o.h);
   return {
-    stage: { l: st.left, t: st.top, r: st.right, b: st.bottom },
     /* The board is a contain-fit, so a 16:9 stage in a 11:10 window letterboxes
-       by design — `covers` is not the bar. What matters is that leaning in
-       never shows MORE of the black than standing back did. */
-    worstEdge: Math.round(Math.max(0, st.left, st.top, innerWidth - st.right, innerHeight - st.bottom)),
+       by design. What matters is that leaning in never shows MORE of the black
+       than standing back did, in the part of the window that is not words. */
+    worstEdge: Math.round(Math.max(0, st.left, st.top, free - st.right, innerHeight - st.bottom)),
     centred: Math.abs((st.left + st.right) / 2 - innerWidth / 2) < 1.5
       && Math.abs((st.top + st.bottom) / 2 - innerHeight / 2) < 1.5,
-    zoomed: !!camFocus,
-    k: camFocus ? +camFocus.k.toFixed(2) : null,
-    light: camFocus ? {
-      x: pct(cs.getPropertyValue('--fx').trim(), innerWidth),
-      y: pct(cs.getPropertyValue('--fy').trim(), innerHeight),
-    } : null,
-    focusOnScreen: camFocus ? stageToScreen(camFocus.x, camFocus.y) : null,
-    transform: document.getElementById('stage').style.transform,
-    vw: innerWidth, vh: innerHeight,
+    zoomed: !!camFocus, k: camFocus ? camFocus.k : null,
+    // how much of the thing can be seen beside the words, and whether its middle can
+    seen: o && Math.max(0, Math.min(b[0], free) - Math.max(a[0], 0)) / Math.min(b[0] - a[0], free),
+    middle: o && (a[0] + b[0]) / 2 > 0 && (a[0] + b[0]) / 2 < free && (a[1] + b[1]) / 2 > 0 && (a[1] + b[1]) / 2 < innerHeight,
   };
-});
+}, o || null);
 
 (async () => {
   const browser = await launch();
@@ -103,9 +97,9 @@ const look = (p) => p.evaluate(() => {
         `letterbox ${wide.worstEdge}px, centred ${wide.centred}`);
 
       const all = await p.evaluate(() => ACTIVE.rooms.flatMap((r, ri) =>
-        r.objects.map(o => ({ room: ri, id: o.id, w: o.pos.w, x: o.pos.x, y: o.pos.y }))));
+        r.objects.map(o => ({ room: ri, id: o.id, ...o.pos }))));
 
-      let blackEdge = [], lightOff = [], noZoom = [];
+      const blackEdge = [], hidden = [], noZoom = [];
       for (const o of all) {
         await p.evaluate(({ room, id }) => {
           if (S.roomIndex !== room) enterRoom(room);
@@ -119,22 +113,21 @@ const look = (p) => p.evaluate(() => {
         }
         await p.evaluate((id) => openModal(id), o.id);
         await settle(p);                      // let the push-in finish
-        const m = await look(p);
-        if (!m.zoomed) { noZoom.push(o.id); continue; }
+        const m = await look(p, o);
+        if (!m.zoomed || m.k < 1.149 || m.k > 2.801) { noZoom.push(`${o.id} ${m.k}`); continue; }
         if (m.worstEdge > wide.worstEdge + 0.6) {
           blackEdge.push(`${o.id} shows ${m.worstEdge}px vs ${wide.worstEdge}px standing back (at ${o.x},${o.y})`);
         }
-        // the light must be on the thing, wherever clamping actually put it
-        const dx = Math.abs(m.light.x - m.focusOnScreen.x), dy = Math.abs(m.light.y - m.focusOnScreen.y);
-        if (dx > 2 || dy > 2) lightOff.push(`${o.id} off by ${Math.round(Math.max(dx, dy))}px`);
+        // and the thing itself is what is standing in the clear
+        if (!m.middle || m.seen < 0.6) hidden.push(`${o.id} ${Math.round(m.seen * 100)}% of it, middle ${m.middle}`);
         await p.evaluate(() => closeModal());
         await settle(p);
       }
       ok(`${shape.name}: ${all.length} objects, none show more black than the wide shot`,
         !blackEdge.length, blackEdge.slice(0, 4).join(', '));
-      ok(`${shape.name}: the spotlight lands on the object every time`,
-        !lightOff.length, lightOff.slice(0, 4).join(', '));
-      ok(`${shape.name}: every object gets a push-in`, !noZoom.length, noZoom.join(', '));
+      ok(`${shape.name}: the thing you are looking at is never under the words`,
+        !hidden.length, hidden.slice(0, 4).join(', '));
+      ok(`${shape.name}: every object is leaned in on, and none too far`, !noZoom.length, noZoom.join(', '));
 
       // and it comes back — once the pull-out has actually finished: this is a
       // check on where the camera ends up, not on how quickly the test can look.
@@ -175,7 +168,7 @@ const look = (p) => p.evaluate(() => {
   const big = await zoomOf(huge);
   ok(`a small thing (${tiny.id}, ${tiny.w}% wide) is pushed in on harder than a big one (${huge.id}, ${huge.w}%): ${small.toFixed(2)}x vs ${big.toFixed(2)}x`,
     small > big + 0.2, `${small} vs ${big}`);
-  ok('and neither runs past the cap', small <= 2.8001 && big >= 1.4999, `${small}, ${big}`);
+  ok('and neither runs past the cap', small <= 2.8001 && big >= 1.1499, `${small}, ${big}`);
   await p.close();
 
   /* ---------------------------------------------------------- reduced motion */
@@ -193,17 +186,18 @@ const look = (p) => p.evaluate(() => {
   const ph = await ctx.newPage();
   ph.on('pageerror', e => errs.push('phone: ' + e.message));
   await start(ph, 'eldermoor');
-  await ph.evaluate(() => { S.isPhone = true; document.body.classList.add('phone'); });
+  await ph.evaluate(() => { S.isPhone = true; document.body.classList.add('phone'); enterRoomPhone(); });
+  const view = () => ph.evaluate(() => { const v = document.querySelector('#phone-scene svg').getAttribute('viewBox').split(/[ ,]+/).map(Number), o = ACTIVE.rooms[0].objects[0].pos, x = (o.x + o.w / 2) * 16, y = (o.y + o.h / 2) * 9; return { wide: v[2], holds: x > v[0] && x < v[0] + v[2] && y > v[1] && y < v[1] + v[3] }; });
+  await ph.waitForTimeout(300);
+  const back = await view();
   await ph.evaluate(() => openModal(ACTIVE.rooms[0].objects[0].id));
-  await ph.waitForTimeout(400);
+  await ph.waitForTimeout(900);
   ok('a phone gets no camera at all', await ph.evaluate(() => !camFocus));
-  ok('and keeps the card it already had', await ph.evaluate(() => {
-    const m = getComputedStyle(document.getElementById('modal'));
-    return m.borderTopWidth !== '0px' && parseFloat(m.borderTopLeftRadius) > 0;
-  }));
-  ok('wearing the right material', await ph.evaluate(() =>
+  const near = await view();
+  ok('its own picture leans in on the thing instead', near.wide < back.wide * 0.8 && near.holds, JSON.stringify({ back, near }));
+  ok('and what is under the picture is the floor of that room', await ph.evaluate(() =>
     document.body.dataset.scenario === 'eldermoor'
-    && getComputedStyle(document.body).getPropertyValue('--card').trim().length > 0));
+    && getComputedStyle(document.body).getPropertyValue('--floor').trim() === ACTIVE.rooms[0].floor));
   await ctx.close();
 
   console.log('\nJS errors:', errs.length ? errs.slice(0, 5) : 'none');

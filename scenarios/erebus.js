@@ -394,7 +394,7 @@ const POS1 = {
 };
 
 const ROOM1 = {
-  id:'perimeter', name:'Room 1 — The Perimeter', scene:'perimeter',
+  id:'perimeter', name:'Room 1 — The Perimeter', floor:'#2a3b4d', scene:'perimeter',
   stageFx:'gust',
   relays:[{el:'rl-perimeter',mode:'pulse',period:3.2}],
   wrongVfx:'shake',
@@ -414,7 +414,7 @@ const ROOM1 = {
     { id:'signout', icon:'🏷️', name:'Sign-out Board', pos:POS1.signout,
       desc:"A tag for everyone who goes out, and a picture to turn to say where. Each tag is stamped with the tread of a boot.",
       sprite:st=>ART.sprite(POS1.signout, 80, 120, signoutBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['tracks'], wheels:SIGNOUT_MARKS.map(g=>({ faces:{ glyphs:['snowcat', 'antenna', 'drum', 'hole', 'flag', 'penguin'] }, mark:{ glyph:g } })), answer:SIGNOUT, tryLabel:'SIGN THEM BACK',
+      puzzle:{ type:'combo', opens:'catch', from:['tracks'], wheels:SIGNOUT_MARKS.map(g=>({ faces:{ glyphs:['snowcat', 'antenna', 'drum', 'hole', 'flag', 'penguin'] }, mark:{ glyph:g } })), answer:SIGNOUT, tryLabel:'Sign them back',
         miss:"The board's catch stays down.",
         hints:[
           "Four tags, each stamped with a boot's tread, and a picture of where that boot went. The snow at the foot of the steps has been walked on.",
@@ -449,7 +449,7 @@ const ROOM1 = {
       deadDesc:"The storm door is bolted on a timer, and the timer has been dead since the generator stopped.",
       deadFigure:st=>ART.svg(140, 210, doorBody(st)),
       sprite:st=>ART.sprite(POS1.door, 140, 210, doorBody(st)),
-      puzzle:{ type:'clock', opens:'bolts', from:['sundial'], start:{h:12,m:0}, answer:RING_TIME, tryLabel:'SET THE TIMER',
+      puzzle:{ type:'clock', opens:'bolts', from:['sundial'], start:{h:12,m:0}, answer:RING_TIME, tryLabel:'Set the timer',
         miss:"The timer clicks, and the bolts stay where they are. That is not now.",
         hints:[
           "The door wants the time of day, and every clock in the station stopped with the power. The sun didn't.",
@@ -682,7 +682,7 @@ const POS2 = {
 const ROLL_SAY = PLAYERS.map(([t, [a, b2]]) => { const n = a + b2, to = landsOn(n); return `${t} ${a}+${b2} = ${n}` + (to === n ? '' : `, ${to > n ? 'up the ladder' : 'down the snake'} to ${to}`); });
 
 const ROOM2 = {
-  id:'quarters', name:'Room 2 — Crew Quarters', scene:'quarters',
+  id:'quarters', name:'Room 2 — Crew Quarters', floor:'#1b242c', scene:'quarters',
   relays:[{el:'rl-quarters',mode:'pulse',period:3.8}],
   wrongVfx:'shadow',
   intro:"The bunks are made. The parkas are on their hooks. Nobody is here, and the heater is still running.",
@@ -699,7 +699,7 @@ const ROOM2 = {
     { id:'footlocker', icon:'🧳', name:'Foot Locker', pos:POS2.footlocker,
       desc:"A steel-banded foot locker at the end of the bunks. Four wheels of colours, and an animal stamped over each.",
       sprite:st=>ART.sprite(POS2.footlocker, 220, 110, footlockerBody(st)),
-      puzzle:{ type:'combo', opens:'hasp', from:['boardgame'], wheels:LOCKER_MARKS.map(g=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ glyph:g } })), answer:LOCKER, tryLabel:'OPEN IT',
+      puzzle:{ type:'combo', opens:'hasp', from:['boardgame'], wheels:LOCKER_MARKS.map(g=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ glyph:g } })), answer:LOCKER, tryLabel:'Open it',
         miss:"The hasp doesn't move.",
         hints:[
           "Four wheels, an animal over each, and a colour to find for each one. The same four animals are playing the game on the table.",
@@ -731,7 +731,7 @@ const ROOM2 = {
     { id:'genpanel', icon:'⚡', name:'Generator Panel', pos:POS2.genpanel, hiddenUntil:'gendoor',
       desc:"The generator will only start with each day tank's level set on its panel: four gauges, banded in the tanks' colours.",
       sprite:st=>ART.sprite(POS2.genpanel, 96, 140, genpanelBody(st)),
-      puzzle:{ type:'levels', opens:'engine', feel:'pour', from:['tanks'], skin:'tanks', max:5, cols:PANEL_ORDER.map(c=>({ mark:{ color:c } })), answer:PANEL, tryLabel:'CRANK IT',
+      puzzle:{ type:'levels', opens:'engine', feel:'pour', from:['tanks'], skin:'tanks', max:5, cols:PANEL_ORDER.map(c=>({ mark:{ color:c } })), answer:PANEL, tryLabel:'Crank it',
         miss:"The generator turns over, coughs, and dies. One of those was wrong.",
         hints:[
           "Four gauges, each banded with a colour. The day tanks along the wall are banded in the same four colours, and none of them has a gauge.",
@@ -877,7 +877,7 @@ const POS3 = {
 };
 
 const ROOM3 = {
-  id:'corelab', name:'Room 3 — The Ice Core Lab', scene:'corelab',
+  id:'corelab', name:'Room 3 — The Ice Core Lab', floor:'#13212c', scene:'corelab',
   relays:[{el:'rl-corelab',mode:'pulse',period:2.6}],
   wrongVfx:'sparks',
   intro:"Minus forty in here, by design. Sample case E-9 is open, and its meltwater has been walking around.",
@@ -917,7 +917,7 @@ const ROOM3 = {
     { id:'airlock', icon:'☣️', name:'Decontamination Airlock', pos:POS3.airlock,
       desc:"The airlock to the tunnel won't cycle until you declare what you are carrying out: one picture for each well, by its dots.",
       sprite:st=>ART.sprite(POS3.airlock, 160, 420, airlockBody(st)),
-      puzzle:{ type:'combo', opens:'airlock', from:['microscope'], wheels:WELLS.map(g=>({ faces:{ glyphs:['amoeba', 'diatom', 'beetle', 'snowflake', 'leaf', 'mushroom', 'shell', 'star'] }, mark:{ glyph:g } })), answer:AIRLOCK, tryLabel:'CYCLE IT',
+      puzzle:{ type:'combo', opens:'airlock', from:['microscope'], wheels:WELLS.map(g=>({ faces:{ glyphs:['amoeba', 'diatom', 'beetle', 'snowflake', 'leaf', 'mushroom', 'shell', 'star'] }, mark:{ glyph:g } })), answer:AIRLOCK, tryLabel:'Cycle it',
         miss:"The airlock hisses, and the inner door stays sealed. That isn't what you're carrying.",
         hints:[
           "Three wheels of tiny living things, each marked with one, two or three dots: the wells on E-9's slide.",
@@ -1069,7 +1069,7 @@ const POS4 = {
 };
 
 const ROOM4 = {
-  id:'radiotower', name:'Room 4 — The Radio Tower', scene:'radiotower',
+  id:'radiotower', name:'Room 4 — The Radio Tower', floor:'#28394a', scene:'radiotower',
   relays:[{el:'rl-radiotower',mode:'pulse',period:3.0}],
   wrongVfx:'shake',
   intro:"Dawn is a rumour on the horizon, and the plane is up there waiting. Light the runway and bring it down.",
@@ -1086,7 +1086,7 @@ const ROOM4 = {
     { id:'lockbox', icon:'🧨', name:'Flare Box', pos:POS4.lockbox,
       desc:"The flare box at the foot of the mast. Three wheels, and a plate that wants the wind.",
       sprite:st=>ART.sprite(POS4.lockbox, 130, 100, lockboxBody(st)),
-      puzzle:{ type:'combo', opens:'lid', from:['windsock'], wheels:3, answer:LOCKBOX, plate:lockboxPlate, tryLabel:'OPEN IT',
+      puzzle:{ type:'combo', opens:'lid', from:['windsock'], wheels:3, answer:LOCKBOX, plate:lockboxPlate, tryLabel:'Open it',
         miss:"The lid stays down.",
         hints:[
           "The plate wants the wind, and a wind is always given as where it comes from. The windsock on the deck is out in it.",
@@ -1104,7 +1104,7 @@ const ROOM4 = {
       deadDesc:"Twelve drums of fuel set out on the runway, and nothing to light them with.",
       deadFigure:ART.svg(640, 420, runwayPlan(false, false)),
       sprite:st=>ART.sprite(POS4.runway, 1200, 180, runwaySprite(st)),
-      puzzle:{ type:'toggle', opens:'fire', feel:'stone', from:['pilotcard', 'windsock'], figure:ART.svg(640, 420, runwayPlan(false, true)), answer:RUNWAY_T, tryLabel:'LIGHT THEM',
+      puzzle:{ type:'toggle', opens:'fire', feel:'stone', from:['pilotcard', 'windsock'], figure:ART.svg(640, 420, runwayPlan(false, true)), answer:RUNWAY_T, tryLabel:'Light them',
         gm:'the three drums across the left (west) end, and the three along the middle row beside them',
         miss:"The plane's lights swing past and keep going. That T would bring it down with the wind behind it.",
         hints:[
@@ -1136,25 +1136,15 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 registerScenario({
   id:'erebus', classic:true,
   titleFx:'snow', titleLightning:false,
-  titleArt:`<svg viewBox="0 0 560 200">
-    <path class="aurora" d="M40 30 q120 -24 220 10 q140 40 260 -10 l0 44 q-120 44 -260 14 q-100 -26 -220 -6z" fill="#3fd68c" opacity=".25"/>
-    ${Array.from({length:24},(_,i)=>`<circle class="tw" cx="${(i*47+16)%560}" cy="${(i*13)%80+6}" r="${.6+(i%3)*.5}" fill="#dfe8ff" style="animation-delay:${(i*.6)%4}s"/>`).join('')}
-    <path d="M0 160 q140 -18 280 -4 t280 -8 v52 h-560z" fill="#8aa4ba"/>
-    <rect x="330" y="110" width="150" height="52" rx="8" fill="#1a2836"/>
-    <rect x="360" y="88" width="50" height="28" rx="6" fill="#14202c"/>
-    <rect class="flick" x="442" y="124" width="20" height="16" fill="#5a4a1a"/>
-    <path d="M120 160 L140 60 L160 160" stroke="#2a3a48" stroke-width="4" fill="none"/>
-    <circle class="slowblink" cx="140" cy="54" r="4" fill="#c94a3d"/>
-  </svg>`,
   story:[
     "Station Erebus missed nine scheduled radio checks in a row. Your survey team drew the short straw: fly in, restore contact, find the crew. The pilot will not cut his engines while you look.",
     "The station is warm, lit, and empty. The bunks are made; the parkas are on their hooks. In the ice core lab, sample E-9 — drilled from three hundred thousand years down — stands open. From the inside.",
     "The plane can land once more at dawn, if somebody on the ground lays out the runway for it. Work warm, work fast — and whatever is walking around in here, do not let it follow you onto that plane."
   ],
-  begin:'❄️ BEGIN — 45:00', finalButton:'CALL THE PLANE 🛩️',
-  ratings:['🏆 Polar Legend','❄️ Able Surveyor','⛏️ Field Hand','🛟 Barely Made the Plane','🌨️ Lost to the White'],
-  shareTitle:'ESCAPED STATION EREBUS!',
-  victoryTitle:'🛩️ WHEELS UP',
+  begin:'Touch down', finalButton:'Call the plane in',
+  ratings:['Polar Legend','Able Surveyor','Field Hand','Barely Made the Plane','Lost to the White'],
+  shareTitle:'escaped Station Erebus',
+  victoryTitle:'Wheels up',
   victoryProse:`The T burns on the snow with its crossbar into the wind, and the plane drops out of the grey along its stem like a promise kept, skis shrieking, props clawing the storm.<br><br>
     As you climb away, the whole station shrinks to a scatter of lights — and between the burning drums, dead center in your T, something stands looking up. It does not shield its eyes from the fire. It waited three hundred thousand years; it can wait out a little heat.<br><br>
     Nobody talks on the flight home. You watch the ice the whole way, and the ice watches back.`,

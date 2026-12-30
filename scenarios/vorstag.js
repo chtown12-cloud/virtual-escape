@@ -431,7 +431,7 @@ const POS1 = {
 };
 
 const ROOM1 = {
-  id:'gatehouse', name:'Room 1 — The Gatehouse Court', scene:'gatehouse',
+  id:'gatehouse', name:'Room 1 — The Gatehouse Court', floor:'#1f182c', scene:'gatehouse',
   stageFx:'shudder',
   relays:[{el:'rl-gatehouse',mode:'pulse',period:3.6}],
   wrongVfx:'flash',
@@ -477,7 +477,7 @@ const ROOM1 = {
       desc:"The bar is cranked back. What holds the door now is its lock: five pins behind a raven, and the keyhole at the right-hand end.",
       deadDesc:"Barred from the inside. There is a square socket where a crank handle belongs, and no handle in it.",
       sprite:st=>ART.sprite(POS1.keepdoor, 160, 252, doorBody(st)),
-      puzzle:{ type:'levels', opens:'door', from:['wellcover'], cols:5, max:5, answer:PINS, plate:lockPlate, scale:false, tryLabel:'TRY THE DOOR',
+      puzzle:{ type:'levels', opens:'door', from:['wellcover'], cols:5, max:5, answer:PINS, plate:lockPlate, scale:false, tryLabel:'Try the door',
         miss:"The pins drop back. Nothing gave.",
         hints:[
           "Five pins to lift, under a raven. The keys from the well each carry a different device on the bow.",
@@ -658,7 +658,7 @@ const POS2 = {
 };
 
 const ROOM2 = {
-  id:'library', name:'Room 2 — The Library', scene:'library',
+  id:'library', name:'Room 2 — The Library', floor:'#251616', scene:'library',
   relays:[{el:'rl-library',mode:'pulse',period:4.0}],
   wrongVfx:'shadow',
   intro:"Ten thousand books, one cold hearth relit by nobody, and the Baron's organ waiting mid-hymn.",
@@ -675,7 +675,7 @@ const ROOM2 = {
     { id:'cabinet', icon:'🗝️', name:'Curio Cabinet', pos:POS2.cabinet,
       desc:"Glass doors and a brass clasp: five wheels of letters, A to H, and a little ivory chessman on each.",
       sprite:st=>ART.sprite(POS2.cabinet, 110, 160, cabinetBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['chess'], faces:'ABCDEFGH', wheels:CABINET_PIECES.map(g=>({ mark:{ glyph:g } })), answer:CABINET, tryLabel:'TRY THE CLASP',
+      puzzle:{ type:'combo', opens:'catch', from:['chess'], faces:'ABCDEFGH', wheels:CABINET_PIECES.map(g=>({ mark:{ glyph:g } })), answer:CABINET, tryLabel:'Try the clasp',
         miss:"The clasp holds. Somewhere in the walls, a pipe sighs.",
         hints:[
           "Five wheels of letters, A to H, and a chess piece over each. There is a game on the table by the shelves.",
@@ -683,7 +683,7 @@ const ROOM2 = {
           `Pawn C, knight A, bishop G, rook E, queen D: ${CABINET.split('').join(', ')}.`
         ],
         solvedText:"The clasp lets go. On the cabinet's one shelf sits a music box with a crank, and a strip of punched paper already fed into it.",
-        inside:{ name:'The music box', figure:musicFig, tool:{ type:'listen', notes:TUNE, label:'▶ turn the crank' } } } },
+        inside:{ name:'The music box', figure:musicFig, tool:{ type:'listen', notes:TUNE, label:'turn the crank' } } } },
     { id:'organ', icon:'🎹', name:'The Organ', pos:POS2.organ,
       desc:"Five great pipes, no two the same length, and nobody has stood them in order.",
       sprite:st=>ART.sprite(POS2.organ, 320, 426, organBody + (st.solved ? `<ellipse cx="160" cy="200" rx="150" ry="170" fill="#ffd894" opacity=".09"/><path d="M40 330H280" stroke="#ffd894" stroke-width="3" opacity=".5"/>` : '')),
@@ -703,7 +703,7 @@ const ROOM2 = {
     { id:'lectern', icon:'📖', name:'The Lectern', pos:POS2.lectern,
       desc:"A heavy book chained to a lectern, shut with a clasp of four wheels ringed in gold, red, green and blue.",
       sprite:st=>ART.sprite(POS2.lectern, 100, 252, lecternBody(st.solved)),
-      puzzle:{ type:'combo', opens:'paper', from:['mantel'], wheels:LECTERN_RINGS.map(c=>({ mark:{ color:c } })), answer:LECTERN, tryLabel:'OPEN THE BOOK',
+      puzzle:{ type:'combo', opens:'paper', from:['mantel'], wheels:LECTERN_RINGS.map(c=>({ mark:{ color:c } })), answer:LECTERN, tryLabel:'Open the book',
         miss:"The clasp does not give.",
         hints:[
           "Four wheels of figures, each ringed in a colour. The same four colours are on the mantelpiece.",
@@ -723,7 +723,7 @@ const ROOM2 = {
       deadDesc:"Brass worlds on brass arms, and every arm held fast by a brake. A thin pipe runs from the brake, under the floor, to the organ.",
       deadFigure:st=>ART.svg(180, 240, orreryBody(st)),
       sprite:st=>ART.sprite(POS2.orrery, 180, 240, orreryBody(st)),
-      puzzle:{ type:'combo', opens:'gears', from:['ceiling'], wheels:ORRERY_MARKS.map(g=>({ faces:{ glyphs:BEASTS }, mark:{ glyph:g } })), answer:ORRERY, tryLabel:'ALIGN THE ARMS',
+      puzzle:{ type:'combo', opens:'gears', from:['ceiling'], wheels:ORRERY_MARKS.map(g=>({ faces:{ glyphs:BEASTS }, mark:{ glyph:g } })), answer:ORRERY, tryLabel:'Align the arms',
         miss:"The arms swing, and drift apart again.",
         hints:[
           "Four wheels of beasts, each marked with a sun, a moon, a star or a comet. The same eight beasts are painted on the ceiling.",
@@ -902,7 +902,7 @@ const POS3 = {
 };
 
 const ROOM3 = {
-  id:'laboratory', name:'Room 3 — The Laboratory', scene:'laboratory',
+  id:'laboratory', name:'Room 3 — The Laboratory', floor:'#162020', scene:'laboratory',
   relays:[{el:'rl-laboratory',mode:'pulse',period:2.8}],
   wrongVfx:'sparks',
   intro:"The great work is gone from the slab. The straps were opened from the inside.",
@@ -966,7 +966,7 @@ const ROOM3 = {
       deadDesc:"A dumbwaiter from the cellar. Its call box is dead, and its fuse socket is empty.",
       deadFigure:st=>ART.svg(180, 240, dumbBody(st)),
       sprite:st=>ART.sprite(POS3.dumb, 180, 240, dumbBody(st)),
-      puzzle:{ type:'combo', opens:'chain', from:['slab'], faces:{ colors:['red', 'yellow', 'green', 'blue', 'purple', 'white'] }, wheels:DUMB_MARKS.map(g=>({ mark:{ glyph:g } })), answer:DUMB, tryLabel:'CALL IT UP',
+      puzzle:{ type:'combo', opens:'chain', from:['slab'], faces:{ colors:['red', 'yellow', 'green', 'blue', 'purple', 'white'] }, wheels:DUMB_MARKS.map(g=>({ mark:{ glyph:g } })), answer:DUMB, tryLabel:'Call it up',
         miss:"Far below, a bell rings once, and nothing comes.",
         hints:[
           "Four wheels of colours: a head, a heart, a hand and a foot. Something in this room was put together from exactly those.",
@@ -1126,7 +1126,7 @@ const POS4 = {
 };
 
 const ROOM4 = {
-  id:'tower', name:'Room 4 — The Tower', scene:'tower',
+  id:'tower', name:'Room 4 — The Tower', floor:'#241c36', scene:'tower',
   stageFx:'shudder',
   relays:[{el:'rl-tower',mode:'pulse',period:2.6}],
   wrongVfx:'flash',
@@ -1144,7 +1144,7 @@ const ROOM4 = {
     { id:'winch', icon:'🏗️', name:'Portcullis Winch', pos:POS4.winch,
       desc:"The chain to the portcullis comes up through the floor and round this drum. Six clutches, each with an emblem: one way, the other way, or not at all.",
       sprite:st=>ART.sprite(POS4.winch, 260, 256, winchBody(st)),
-      puzzle:{ type:'combo', opens:'winch', from:['gears'], faces:SPIN_FACES, wheels:CLUTCH_MARKS.map(g=>({ mark:{ glyph:g } })), answer:CLUTCHES, tryLabel:'ENGAGE',
+      puzzle:{ type:'combo', opens:'winch', from:['gears'], faces:SPIN_FACES, wheels:CLUTCH_MARKS.map(g=>({ mark:{ glyph:g } })), answer:CLUTCHES, tryLabel:'Engage',
         miss:"The drum lurches, the gears shriek, and the clutches throw themselves out again.",
         hints:[
           "Six clutches, each marked with an emblem: clockwise, anticlockwise, or still. The same emblems are on the drive gears behind the guard.",
@@ -1159,7 +1159,7 @@ const ROOM4 = {
     { id:'capacitor', icon:'🫙', name:'The Capacitor', pos:POS4.capacitor,
       desc:"Three Leyden jars under three coloured caps, all of them empty. Each takes its charge in five steps.",
       sprite:st=>ART.sprite(POS4.capacitor, 260, 210, bankBody(st.solved)),
-      puzzle:{ type:'levels', opens:'charge', feel:'pour', from:['camera'], cols:BANK.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:CAPACITOR, tryLabel:'CLOSE THE CIRCUIT',
+      puzzle:{ type:'levels', opens:'charge', feel:'pour', from:['camera'], cols:BANK.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:CAPACITOR, tryLabel:'Close the circuit',
         miss:"Blue fire crawls up the jars and dies. Not like that.",
         hints:[
           "Three jars to charge, and a photograph of them full. But the caps in the photograph are colours this capacitor doesn't have.",
@@ -1174,7 +1174,7 @@ const ROOM4 = {
     { id:'towerclock', icon:'🕰️', name:'The Great Clock', pos:POS4.towerclock,
       desc:"The tower's great clock, stopped. The Baron kept it to the village church to the minute.",
       sprite:st=>ART.sprite(POS4.towerclock, 240, 240, clockBody(st.solved)),
-      puzzle:{ type:'clock', opens:'clockwork', from:['telescope'], start:{h:3,m:40}, answer:TOWER_TIME, tryLabel:'START THE CLOCK',
+      puzzle:{ type:'clock', opens:'clockwork', from:['telescope'], start:{h:3,m:40}, answer:TOWER_TIME, tryLabel:'Start the clock',
         miss:"The great clock ticks twice and stops again. That is not the village's time.",
         hints:[
           "A clock to set, and a telescope trained on the village church — which has a clock of its own.",
@@ -1202,25 +1202,15 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 registerScenario({
   id:'vorstag', classic:true,
   titleFx:'rain', titleLightning:true,
-  titleArt:`<svg viewBox="0 0 560 200">
-    <path class="flick" d="M350 10 l-20 52 18 -5 -28 66" stroke="#cfd6ff" stroke-width="4" fill="none" opacity=".65"/>
-    <g fill="#120d1e">
-      <rect x="130" y="90" width="70" height="110"/><path d="M130 90 h70 l0 -18 -12 0 0 10 -14 0 0 -10 -14 0 0 10 -14 0 0 -10 -12 0z"/>
-      <rect x="240" y="50" width="90" height="150"/><path d="M240 50 h90 l0 -20 -15 0 0 11 -19 0 0 -11 -19 0 0 11 -19 0 0 -11 -14 0z"/>
-      <rect x="370" y="100" width="60" height="100"/><path d="M370 100 h60 l0 -16 -10 0 0 9 -13 0 0 -9 -13 0 0 9 -13 0 0 -9 -11 0z"/>
-    </g>
-    <rect class="flick" x="272" y="86" width="18" height="26" fill="#5a4a1a"/>
-    <path d="M0 200 h560" stroke="#0d0a16" stroke-width="14"/>
-  </svg>`,
   story:[
     "The mountain road washed out beneath your carriage, and Castle Vorstag — dead these forty years, the villagers swear — stood with its gate open and its fires lit.",
     "The gate is closed now. The late Baron's laboratory sits at the top of the keep, and the famous slab, the one the trials were about, is empty. The straps were unbuckled from the inside, and folded.",
     "The portcullis runs on the storm: charge the tower, catch the lightning, signal the village. And if you hear something dragging its feet in the halls — it isn't dragging them toward the exit. It doesn't need one."
   ],
-  begin:'⚡ BEGIN — 45:00', finalButton:'RIDE THE LIGHTNING ⚡',
-  ratings:['🏆 Master Galvanist','⚡ Able Alchemist','🕯️ Candle Apprentice','🛟 Barely Made the Gate','🌩️ Kept By the Castle'],
-  shareTitle:'ESCAPED CASTLE VORSTAG!',
-  victoryTitle:'⚡ THE GATE IS OPEN',
+  begin:'Step inside', finalButton:'Ride the lightning',
+  ratings:['Master Galvanist','Able Alchemist','Candle Apprentice','Barely Made the Gate','Kept By the Castle'],
+  shareTitle:'escaped Castle Vorstag',
+  victoryTitle:'The gate is open',
   victoryProse:`The strike takes the rod with a sound like the sky tearing loose, the coil drinks it whole, and the portcullis climbs its chains for the first time in forty years. You run the causeway in the rain, lungs burning, the village lights swinging up ahead.<br><br>
     At the valley gate you look back once. On the tower's crown, framed against the storm, something tall raises one arm — not reaching. Waving. The way you'd wave to guests you hoped might visit again.<br><br>
     The Baron built it a body. Nobody ever taught it goodbye.`,
