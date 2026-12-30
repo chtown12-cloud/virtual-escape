@@ -207,6 +207,15 @@ async function stale(browser) {
   if (!held) fail(tag, 'no poll was ever held up, so nothing was tested');
   else if (seen.min !== 5 || seen.end !== 5) fail(tag, `a wrong try costs 5 seconds; the clock showed ${seen.min} after an old answer landed, and ended on ${seen.end}`);
   else ok(tag, 'a wrong try stays charged when an answer from before it arrives late');
+  // nor may the answer to one thing you did undo the next: a wrong try and two hints, faster than the server can reply
+  const quick = await p.evaluate(async () => {
+    const id = currentRoom().objects.find((o) => o.puzzle).id, seen = [S.penaltySec], look = setInterval(() => seen.push(S.penaltySec), 5);
+    wrongAnswer(); revealHint(id); revealHint(id);
+    await new Promise((f) => setTimeout(f, 1500)); clearInterval(look);
+    return { dips: seen.filter((x, i) => i && x < seen[i - 1]).length, low: Math.min(...seen.slice(2)), end: S.penaltySec, server: NET.state.penaltySec };
+  });
+  if (quick.dips || quick.end !== 100 || quick.server !== 100) fail(tag, `a wrong try and two hints make 1:40 with the one before; the clock went backwards ${quick.dips} times, as low as ${quick.low}, and ended on ${quick.end} (server ${quick.server})`);
+  else ok(tag, 'a wrong try and two hints in a hurry never run the clock backwards');
   await ctx.close();
 }
 
