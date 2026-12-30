@@ -50,7 +50,7 @@ const checks = {
         film.shots.forEach((s, i) => {
           const at = `shot ${i + 1}`;
           for (const n of [0, 1, 4, 11]) {
-            const html = s.art({ flag: n ? '⚓' : '', faces: bits.slice(0, n) }); box.innerHTML = ART.svg(1600, 900, html);
+            const html = ENDING.picture(s, { flag: n ? '⚓' : '', faces: bits.slice(0, n) }); box.innerHTML = html;
             if (/NaN|undefined|null|\[object/.test(html)) bad.push(`${at} with ${n} aboard has ${/.{12}(NaN|undefined|null|\[object).{6}/.exec(html)[0]} in it`);
             const there = new Set([...box.querySelectorAll('[data-a]')].flatMap((e) => e.dataset.a.split(' '))), moves = s.moves.concat(s.late ? s.late[1] : []);
             if (n === 11) { moves.forEach((m) => there.has(m[0]) || bad.push(`${at} moves "${m[0]}", which is not in it`)); there.forEach((a) => film.shots.some((x) => x.moves.concat(x.late ? x.late[1] : []).some((m) => m[0] === a)) || bad.push(`${at} names "${a}" and nothing ever moves it`)); }
@@ -81,12 +81,13 @@ const checks = {
     await ctx.close();
   },
 
-  /* no more than three flashes in any second, over a quarter of the picture (WCAG 2.3.1) */
+  /* no more than three flashes in any second, over a quarter of the picture (WCAG 2.3.1); and since every moment of
+     every film is being looked at anyway: that the picture reaches all the way to the edge in each of them */
   async flashes(browser) {
     const look = async (id) => {
       const { p, ctx } = await open(browser, '/?s=' + id, { size: { width: 320, height: 180 } }); await until(p, () => ACTIVE && ACTIVE.rooms);
-      const shots = await p.evaluate(async () => { await fetchEnding(); document.body.innerHTML = '<div id="film" style="position:fixed;inset:0;background:#000"></div><style>*{image-rendering:auto}</style>'; document.body.className = ''; return ENDING.films[ACTIVE.id].shots.map((s) => s.ms); });
-      const step = 90, most = [];
+      const shots = await p.evaluate(async () => { await fetchEnding(); document.body.innerHTML = '<div id="film" style="position:fixed;inset:0;background:#f0f"></div><style>*{image-rendering:auto}</style>'; document.body.className = ''; return ENDING.films[ACTIVE.id].shots.map((s) => s.ms); });
+      const step = 90, most = [], bare = [];
       for (let i = 0; i < shots.length; i++) {
         const frames = [];
         await p.evaluate((i) => { const root = document.getElementById('film'); root.innerHTML = ''; window.__m = ENDING.mount(root, ENDING.films[ACTIVE.id].shots[i], { flag: '⚓', faces: ['🦜', '🌊'] }, { hold: 0 }); }, i);
@@ -94,20 +95,21 @@ const checks = {
           await p.evaluate((t) => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; }); }, t);
           frames.push((await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64'));
         }
-        most.push(await p.evaluate(async ({ frames, step }) => {
+        const [worst, holes] = await p.evaluate(async ({ frames, step }) => {
           const c = document.createElement('canvas'); c.width = 16; c.height = 9; const x = c.getContext('2d', { willReadFrequently: true }), lum = [];
+          const w = document.createElement('canvas'); w.width = 320; w.height = 180; const y = w.getContext('2d', { willReadFrequently: true }), holes = [];
           const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-          for (const f of frames) { const im = new Image(); im.src = 'data:image/jpeg;base64,' + f; await im.decode(); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 16, 9); const d = x.getImageData(0, 0, 16, 9).data; lum.push(Array.from({ length: 144 }, (_, k) => 0.2126 * lin(d[k * 4]) + 0.7152 * lin(d[k * 4 + 1]) + 0.0722 * lin(d[k * 4 + 2]))); }
+          for (const f of frames) { const im = new Image(); im.src = 'data:image/jpeg;base64,' + f; await im.decode(); y.drawImage(im, 0, 0); const q = y.getImageData(0, 0, 320, 180).data; let pink = 0; for (let k = 0; k < q.length; k += 4) if (q[k] > 190 && q[k + 1] < 70 && q[k + 2] > 190) pink++; if (pink > 40) holes.push((lum.length * step / 1000).toFixed(1) + ' s'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 16, 9); const d = x.getImageData(0, 0, 16, 9).data; lum.push(Array.from({ length: 144 }, (_, k) => 0.2126 * lin(d[k * 4]) + 0.7152 * lin(d[k * 4 + 1]) + 0.0722 * lin(d[k * 4 + 2]))); }
           // for every patch of the picture, when it turned from getting lighter to getting darker or back, by a tenth or more
           const turns = Array.from({ length: 144 }, (_, k) => { const at = []; let ref = lum[0][k], dir = 0; for (let i = 1; i < lum.length; i++) { const v = lum[i][k]; if (dir >= 0 && v > ref) ref = v; else if (dir <= 0 && v < ref) ref = v; if (Math.abs(v - ref) >= 0.1) { dir = v > ref ? 1 : -1; ref = v; at.push(i * step); } } return at; });
           let worst = 0; for (let t = 0; t < frames.length * step; t += step) { const n = turns.map((at) => at.filter((a) => a >= t && a < t + 1000).length / 2).sort((a, b) => b - a); worst = Math.max(worst, n[36]); }
-          return worst;
-        }, { frames, step }));
+          return [worst, holes];
+        }, { frames, step }); most.push(worst); if (holes.length) bare.push(`shot ${i + 1} at ${holes.slice(0, 4).join(', ')}`);
       }
-      await ctx.close(); return most;
+      await ctx.close(); return { most, bare };
     };
     const got = await Promise.all(ALL.map(look));
-    ALL.forEach((id, i) => check(`${id}: nothing in it flashes more than three times in a second`, got[i].every((n) => n <= 3), got[i].join(', ')));
+    ALL.forEach((id, i) => { check(`${id}: nothing in it flashes more than three times in a second`, got[i].most.every((n) => n <= 3), got[i].most.join(', ')); check(`${id}: and the picture never ends before the screen does`, !got[i].bare.length, got[i].bare.join('; ')); });
   },
 
   /* sent for at the door of the last room, and only this story's */
@@ -158,10 +160,12 @@ const checks = {
     const one = async (id) => {
       const h = await open(browser, '/?s=' + id); await start(h.p); await begin(h.p); await toTheDoor(h.p); await until(h.p, (id) => window.ENDING && ENDING.has(id), id);
       await h.p.evaluate(() => { window.__music = []; const was = SOUND.victory; SOUND.victory = function (x) { window.__music.push(x); return was.call(SOUND, x); }; });
+      const gap = h.p.evaluate(() => new Promise((done) => { const root = document.getElementById('scene'); let bare = 0, film = 0; (function look() { const f = root.querySelector('.film-shot'), room = [...root.children].some((e) => e !== f); if (!room && !(f && +getComputedStyle(f).opacity > 0.99)) bare++; if (f) film++; film < 40 ? requestAnimationFrame(look) : done({ bare, room }); })(); }));
       await h.p.click('#continue-btn'); await until(h.p, () => document.querySelector('.film-shot')); await h.p.waitForTimeout(1300); await ways[id](h.p);
       const now = await until(h.p, () => document.querySelector('.end-card'), null, 900);
       const got = await h.p.evaluate(() => ({ prose: document.querySelector('.end-card') && document.querySelector('.end-card').textContent.includes(ACTIVE.victoryProse.replace(/<[^>]*>/g, '').trim().slice(0, 40)), shots: document.querySelectorAll('.film-shot').length, music: window.__music, moving: document.querySelector('.film-shot').getAnimations({ subtree: true }).some((a) => a.playState === 'running') }));
       await h.p.waitForTimeout(2600); const after = await h.p.evaluate(() => ({ say: document.getElementById('film-say').classList.contains('on'), cards: document.querySelectorAll('.end-card').length, shots: document.querySelectorAll('.film-shot').length }));
+      const between = await Promise.race([gap, h.p.waitForTimeout(4000)]); check(`${id}: the room is there until the film is, and then it is gone`, between && between.bare === 0 && !between.room, JSON.stringify(between));
       check(`${id}: one press, and the card is up at once with the story on it`, now && got.prose === true && got.shots === 1, JSON.stringify(got));
       check(`${id}: on its last picture, still moving, to its own music`, got.moving && got.music.length > 0 && got.music.every((m) => m === id), JSON.stringify(got));
       check(`${id}: and nothing of the film goes on without it`, !after.say && after.cards === 1 && after.shots === 1 && !h.errors.length, JSON.stringify(after) + h.errors.join(' | '));

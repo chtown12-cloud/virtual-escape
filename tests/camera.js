@@ -5,7 +5,9 @@
    are invisible until a team hits them mid-game:
 
      - the picture pulls away from an edge and shows the black behind it, which
-       happens to things near the corners of the 1600x900 board;
+       happens to things near the corners of the 1600x900 board, and to
+       everything for a third of a second if the dark beside the words does not
+       keep up with the picture on its way in or out;
      - the thing itself ends up under the words, because the picture could not
        move far enough to bring it into the clear;
      - the camera runs on a phone, which has no stage at all: there it is the
@@ -82,11 +84,40 @@ const look = (p, o) => p.evaluate((o) => {
   };
 }, o || null);
 
+/** The way in to the thing furthest to the right in every room, and the way out again, a moment at a time.
+    What is behind the picture is painted pink for this, and there must not be any. */
+async function onTheWay(browser, scenario, errs) {
+  const p = await browser.newPage({ viewport: { width: 1600, height: 900 } }), seen = [];
+  p.on('pageerror', e => errs.push(`${scenario} on the way: ${e.message}`));
+  await start(p, scenario);
+  await p.addStyleTag({ content: 'html,body,#stage-wrap{background:#f0f!important}' });
+  const pink = async (t) => {
+    await p.evaluate((t) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; }), t);
+    const shot = (await p.screenshot({ type: 'jpeg', quality: 60, clip: { x: 640, y: 0, width: 960, height: 900 } })).toString('base64');
+    return p.evaluate(async (s) => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + s; await im.decode(); const c = document.createElement('canvas'); c.width = 240; c.height = 225; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 240, 225); const d = x.getImageData(0, 0, 240, 225).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 60 && d[i + 2] > 60 && d[i + 1] < d[i] * 0.3 && Math.abs(d[i] - d[i + 2]) < 40) n++; return n / 54000; }, shot);
+  };
+  for (let room = 0; room < 4; room++) {
+    const id = await p.evaluate((room) => { if (S.roomIndex !== room) enterRoom(room); const o = ACTIVE.rooms[room].objects.filter((x) => !x.hiddenUntil).sort((a, b) => (b.pos.x + b.pos.w) - (a.pos.x + a.pos.w))[0]; return o.id; }, room);
+    if (await p.locator('#enter-room-btn').count()) { await p.click('#enter-room-btn', { force: true }); await clearBeat(p); }
+    await settle(p);
+    const still = await pink(0);                                // what is that colour anyway in this room
+    for (const way of ['in', 'out']) {
+      await p.evaluate(([way, id]) => new Promise((done) => { way === 'in' ? openModal(id) : closeModal(); requestAnimationFrame(() => requestAnimationFrame(done)); }), [way, id]);
+      for (const t of [20, 80, 160, 260, 380, 520, 610]) { const n = await pink(t); if (n > still + 0.004) seen.push(`room ${room + 1}, ${id}, ${t} ms on the way ${way}: ${Math.round(n * 100)}%`); }
+      await p.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) { a.play(); } }));
+      await settle(p);
+    }
+  }
+  ok(`${scenario}: and nobody sees behind the picture on the way in or out`, !seen.length, `${seen.length} moments: ${seen.slice(0, 4).join('; ')}`);
+  await p.close();
+}
+
 (async () => {
   const browser = await launch();
   const errs = [];
 
   for (const scenario of SCENARIOS) {
+    await onTheWay(browser, scenario, errs);
     for (const shape of SHAPES) {
       const p = await browser.newPage({ viewport: { width: shape.width, height: shape.height } });
       p.on('pageerror', e => errs.push(`${scenario} ${shape.name}: ${e.message}`));
