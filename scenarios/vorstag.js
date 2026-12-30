@@ -274,7 +274,7 @@ const WRONG_BEATS=[
   "From the cellar, faint and patient: the sound of a chain being gathered up, link by link.",
   "In the corridor, the portrait's eyes are wrong now. You don't remember them being wrong."
 ];
-const WRONG_SOUNDS=['knock','hiss','clank','clank','growl'];
+const WRONG_SOUNDS=['softdoor','gust','it','links','creak'];
 
 /* ============================================================
    THE DRAWINGS, AND THE ROOMS THEY STAND IN
@@ -435,7 +435,6 @@ const ROOM1 = {
   id:'gatehouse', name:'Room 1 — The Gatehouse Court', scene:'gatehouse',
   stageFx:'shudder',
   relays:[{el:'rl-gatehouse',mode:'pulse',period:3.6}],
-  wrongSound:'thunder',
   wrongVfx:'flash',
   intro:"The castle took you in from the storm. Then the portcullis came down behind you.",
   objective:"Find your way into the keep — <b>glowing rings</b> mark what there is to look at. Whatever opens a lock is somewhere else in the court.",
@@ -451,7 +450,7 @@ const ROOM1 = {
     { id:'wellcover', icon:'🪣', name:'The Well', pos:POS1.wellcover, ringAt:[50,80],
       desc:"A stone face is set into the well's oak cover. Its eyes roll four ways, and it wants to be shown six looks.",
       sprite:st=>ART.sprite(POS1.wellcover, 220, 244, wellBody(st.solved)),
-      puzzle:{ type:'dirpad', from:['gargoyles'], slots:GAZE.length, answer:GAZE, labels:false,
+      puzzle:{ type:'dirpad', opens:'stone', feel:'stone', from:['gargoyles'], slots:GAZE.length, answer:GAZE, labels:false,
         miss:"The stone eyes roll back to the middle. That is not what it wanted to see.",
         hints:[
           "A face whose eyes roll four ways, and six places to fill. Something else in this court is looking at things — six of them, up on the wall.",
@@ -467,7 +466,7 @@ const ROOM1 = {
     { id:'strongbox', icon:'🧰', name:"Gatekeeper's Strongbox", pos:POS1.strongbox,
       desc:"Iron-bound, and no keyhole anywhere on it: six enamel shields on the lid, and it will take four of them.",
       sprite:st=>ART.sprite(POS1.strongbox, 130, 90, boxBody(st.solved)),
-      puzzle:{ type:'press', from:['shields'], figure:boxFig, slots:MISSING.length, repeat:true, answer:MISSING,
+      puzzle:{ type:'press', opens:'lid', from:['shields'], figure:boxFig, slots:MISSING.length, repeat:true, answer:MISSING,
         miss:"The lid stays down, and the four you pressed spring back.",
         hints:[
           "Six little shields to press, four at a time. The same six devices hang on the wall by the gate — or most of them do.",
@@ -479,7 +478,7 @@ const ROOM1 = {
       desc:"The bar is cranked back. What holds the door now is its lock: five pins behind a raven, and the keyhole at the right-hand end.",
       deadDesc:"Barred from the inside. There is a square socket where a crank handle belongs, and no handle in it.",
       sprite:st=>ART.sprite(POS1.keepdoor, 160, 252, doorBody(st)),
-      puzzle:{ type:'levels', from:['wellcover'], cols:5, max:5, answer:PINS, plate:lockPlate, scale:false, tryLabel:'TRY THE DOOR',
+      puzzle:{ type:'levels', opens:'door', from:['wellcover'], cols:5, max:5, answer:PINS, plate:lockPlate, scale:false, tryLabel:'TRY THE DOOR',
         miss:"The pins drop back. Nothing gave.",
         hints:[
           "Five pins to lift, under a raven. The keys from the well each carry a different device on the bow.",
@@ -662,12 +661,11 @@ const POS2 = {
 const ROOM2 = {
   id:'library', name:'Room 2 — The Library', scene:'library',
   relays:[{el:'rl-library',mode:'pulse',period:4.0}],
-  wrongSound:'creak',
   wrongVfx:'shadow',
   intro:"Ten thousand books, one cold hearth relit by nobody, and the Baron's organ waiting mid-hymn.",
   objective:"The Baron hid his laboratory behind a game, a tune and the stars. <b>Play the room.</b>",
   entryBeat:"The fire in the hearth is burning. It was not burning when the household died, and no one has been here since. Something keeps this room warm. Something likes it here.",
-  entrySound:'knock',
+  entrySound:'logshift',
   completeText:"The orrery's arms swing into line, and a bookcase rolls aside on iron rails, breathing out forty years of cold air and the smell of a hospital. The laboratory stair leads down.",
   chain:`The white pieces on the chessboard stand on files c, a, g, e and d, and the cabinet's five letter wheels wear a white pawn, knight, bishop, rook and queen: ${CABINET} → the cabinet holds a music box whose paper strip punches seven notes; each lane has its own tooth, and the organ's five pipes are the comb's five lengths in another order — short tooth, short pipe — so, counting pipes from the left: ${ORGAN.split('').join(', ')} → the volumes on the mantel run I to IX with four gone and a ribbon in each gap, red III, blue VI, green VII, gold IX, and the lectern's wheels are ringed gold, red, green, blue: ${LECTERN} → the lectern's book holds an opera glass, and through it the painted ceiling shows a tiny sun by the snake, a moon by the crab, a star by the raven and a comet by the beetle → with the organ played the orrery's brake lets go, and its arms are set ${ORRERY.join(', ')}.`,
   objects:[
@@ -678,7 +676,7 @@ const ROOM2 = {
     { id:'cabinet', icon:'🗝️', name:'Curio Cabinet', pos:POS2.cabinet,
       desc:"Glass doors and a brass clasp: five wheels of letters, A to H, and a little ivory chessman on each.",
       sprite:st=>ART.sprite(POS2.cabinet, 110, 160, cabinetBody(st.solved)),
-      puzzle:{ type:'combo', from:['chess'], faces:'ABCDEFGH', wheels:CABINET_PIECES.map(g=>({ mark:{ glyph:g } })), answer:CABINET, tryLabel:'TRY THE CLASP',
+      puzzle:{ type:'combo', opens:'catch', from:['chess'], faces:'ABCDEFGH', wheels:CABINET_PIECES.map(g=>({ mark:{ glyph:g } })), answer:CABINET, tryLabel:'TRY THE CLASP',
         miss:"The clasp holds. Somewhere in the walls, a pipe sighs.",
         hints:[
           "Five wheels of letters, A to H, and a chess piece over each. There is a game on the table by the shelves.",
@@ -690,7 +688,7 @@ const ROOM2 = {
     { id:'organ', icon:'🎹', name:'The Organ', pos:POS2.organ,
       desc:"Five great pipes, no two the same length, and nobody has stood them in order.",
       sprite:st=>ART.sprite(POS2.organ, 320, 426, organBody + (st.solved ? `<ellipse cx="160" cy="200" rx="150" ry="170" fill="#ffd894" opacity=".09"/><path d="M40 330H280" stroke="#ffd894" stroke-width="3" opacity=".5"/>` : '')),
-      puzzle:{ type:'press', from:['cabinet'], figure:organFig, slots:STRIP.length, repeat:true, answer:ORGAN, tones:Object.fromEntries(ORGAN_PIPES.map((len, i) => [String(i + 1), PITCH[len]])),
+      puzzle:{ type:'press', opens:'valve', from:['cabinet'], figure:organFig, slots:STRIP.length, repeat:true, answer:ORGAN, tones:Object.fromEntries(ORGAN_PIPES.map((len, i) => [String(i + 1), PITCH[len]])),
         gm:`pipes counted from the left: ${ORGAN.split('').join(', ')}`,
         miss:"The organ wheezes the wrong tune at you, and stops.",
         hints:[
@@ -706,7 +704,7 @@ const ROOM2 = {
     { id:'lectern', icon:'📖', name:'The Lectern', pos:POS2.lectern,
       desc:"A heavy book chained to a lectern, shut with a clasp of four wheels ringed in gold, red, green and blue.",
       sprite:st=>ART.sprite(POS2.lectern, 100, 252, lecternBody(st.solved)),
-      puzzle:{ type:'combo', from:['mantel'], wheels:LECTERN_RINGS.map(c=>({ mark:{ color:c } })), answer:LECTERN, tryLabel:'OPEN THE BOOK',
+      puzzle:{ type:'combo', opens:'paper', from:['mantel'], wheels:LECTERN_RINGS.map(c=>({ mark:{ color:c } })), answer:LECTERN, tryLabel:'OPEN THE BOOK',
         miss:"The clasp does not give.",
         hints:[
           "Four wheels of figures, each ringed in a colour. The same four colours are on the mantelpiece.",
@@ -726,7 +724,7 @@ const ROOM2 = {
       deadDesc:"Brass worlds on brass arms, and every arm held fast by a brake. A thin pipe runs from the brake, under the floor, to the organ.",
       deadFigure:st=>ART.svg(180, 240, orreryBody(st)),
       sprite:st=>ART.sprite(POS2.orrery, 180, 240, orreryBody(st)),
-      puzzle:{ type:'combo', from:['ceiling'], wheels:ORRERY_MARKS.map(g=>({ faces:{ glyphs:BEASTS }, mark:{ glyph:g } })), answer:ORRERY, tryLabel:'ALIGN THE ARMS',
+      puzzle:{ type:'combo', opens:'gears', from:['ceiling'], wheels:ORRERY_MARKS.map(g=>({ faces:{ glyphs:BEASTS }, mark:{ glyph:g } })), answer:ORRERY, tryLabel:'ALIGN THE ARMS',
         miss:"The arms swing, and drift apart again.",
         hints:[
           "Four wheels of beasts, each marked with a sun, a moon, a star or a comet. The same eight beasts are painted on the ceiling.",
@@ -881,12 +879,11 @@ const POS3 = {
 const ROOM3 = {
   id:'laboratory', name:'Room 3 — The Laboratory', scene:'laboratory',
   relays:[{el:'rl-laboratory',mode:'pulse',period:2.8}],
-  wrongSound:'clank',
   wrongVfx:'sparks',
   intro:"The great work is gone from the slab. The straps were opened from the inside.",
   objective:"Wake the Baron's machinery. Whatever he made here, <b>you need what powered it.</b>",
   entryBeat:"On the slab, the leather straps lie neatly unbuckled — not torn. It took its time. It folded them.",
-  entrySound:'clank',
+  entrySound:'it',
   completeText:"The dumbwaiter rattles down to you with the tower key on its shelf. Somewhere below, in the dark of the cellar, something begins — slowly, in a voice like wet gravel — to hum the tune you played on the organ.",
   chain:`The four gauges read ${GAUGES.join(', ')} from the left — one is plain, one is numbered the other way round, one only at every fifth mark, and one from the top down: the locker's keypad takes ${LOCKER_CODE}, and in the locker is the fuse the dumbwaiter's call box is missing → on the chalkboard the heavier pan always rides lower: green is lighter than yellow, yellow than purple, purple than red and red than blue, and the jar rack has a feather at one end and an anvil at the other: ${LIGHT_TO_HEAVY.join(', ')} → with the jars racked the slab wakes, and its four clamps glow blue at the head, red at the heart, yellow at the hand and green at the foot → the dumbwaiter's call wheels are marked head, heart, hand and foot: ${DUMB.join(', ')}.`,
   objects:[
@@ -897,7 +894,7 @@ const ROOM3 = {
     { id:'locker', icon:'🗄️', name:'Steel Locker', pos:POS3.locker,
       desc:"A steel locker with a twelve-key pad, and four places on its little window.",
       sprite:st=>ART.sprite(POS3.locker, 140, 240, lockerBody(st.solved)),
-      puzzle:{ type:'keypad', from:['gauges'], answer:LOCKER_CODE,
+      puzzle:{ type:'keypad', opens:'hinge', feel:'panel', from:['gauges'], answer:LOCKER_CODE,
         miss:"The pad clicks its tongue at you and clears.",
         hints:[
           "Four figures, and four gauges on the panel beside it.",
@@ -913,7 +910,7 @@ const ROOM3 = {
     { id:'rack', icon:'🧪', name:'The Jar Rack', pos:POS3.rack,
       desc:"Five jars in a rack with a feather carved at one end and an anvil at the other. They are not standing the way the Baron left them.",
       sprite:st=>ART.sprite(POS3.rack, 360, 120, rackBody(st.solved)),
-      puzzle:{ type:'tiles', from:['board'], cols:5, pieces:JAR_PIECES, start:['red', 'green', 'blue', 'yellow', 'purple'], answer:LIGHT_TO_HEAVY, plate:rackPlate,
+      puzzle:{ type:'tiles', opens:'glass', feel:'glass', from:['board'], cols:5, pieces:JAR_PIECES, start:['red', 'green', 'blue', 'yellow', 'purple'], answer:LIGHT_TO_HEAVY, plate:rackPlate,
         gm:`left to right: ${LIGHT_TO_HEAVY.join(', ')}`,
         hints:[
           "Tap one jar, then another, to swap them. The rack has a feather at one end and an anvil at the other.",
@@ -931,7 +928,7 @@ const ROOM3 = {
       deadDesc:"A dumbwaiter from the cellar. Its call box is dead, and its fuse socket is empty.",
       deadFigure:st=>ART.svg(180, 240, dumbBody(st)),
       sprite:st=>ART.sprite(POS3.dumb, 180, 240, dumbBody(st)),
-      puzzle:{ type:'combo', from:['slab'], faces:{ colors:['red', 'yellow', 'green', 'blue', 'purple', 'white'] }, wheels:DUMB_MARKS.map(g=>({ mark:{ glyph:g } })), answer:DUMB, tryLabel:'CALL IT UP',
+      puzzle:{ type:'combo', opens:'chain', from:['slab'], faces:{ colors:['red', 'yellow', 'green', 'blue', 'purple', 'white'] }, wheels:DUMB_MARKS.map(g=>({ mark:{ glyph:g } })), answer:DUMB, tryLabel:'CALL IT UP',
         miss:"Far below, a bell rings once, and nothing comes.",
         hints:[
           "Four wheels of colours: a head, a heart, a hand and a foot. Something in this room was put together from exactly those.",
@@ -1094,7 +1091,6 @@ const ROOM4 = {
   id:'tower', name:'Room 4 — The Tower', scene:'tower',
   stageFx:'shudder',
   relays:[{el:'rl-tower',mode:'pulse',period:2.6}],
-  wrongSound:'thunder',
   wrongVfx:'flash',
   intro:"The storm the Baron waited his whole life for is here. Catch it, and the gate lifts.",
   objective:"Set the winch, charge the jars, start the clock — and <b>ride the lightning</b>. The portcullis runs on the storm.",
@@ -1110,7 +1106,7 @@ const ROOM4 = {
     { id:'winch', icon:'🏗️', name:'Portcullis Winch', pos:POS4.winch,
       desc:"The chain to the portcullis comes up through the floor and round this drum. Six clutches, each with an emblem: one way, the other way, or not at all.",
       sprite:st=>ART.sprite(POS4.winch, 260, 256, winchBody(st)),
-      puzzle:{ type:'combo', from:['gears'], faces:SPIN_FACES, wheels:CLUTCH_MARKS.map(g=>({ mark:{ glyph:g } })), answer:CLUTCHES, tryLabel:'ENGAGE',
+      puzzle:{ type:'combo', opens:'winch', from:['gears'], faces:SPIN_FACES, wheels:CLUTCH_MARKS.map(g=>({ mark:{ glyph:g } })), answer:CLUTCHES, tryLabel:'ENGAGE',
         miss:"The drum lurches, the gears shriek, and the clutches throw themselves out again.",
         hints:[
           "Six clutches, each marked with an emblem: clockwise, anticlockwise, or still. The same emblems are on the drive gears behind the guard.",
@@ -1125,7 +1121,7 @@ const ROOM4 = {
     { id:'capacitor', icon:'🫙', name:'The Capacitor', pos:POS4.capacitor,
       desc:"Three Leyden jars under three coloured caps, all of them empty. Each takes its charge in five steps.",
       sprite:st=>ART.sprite(POS4.capacitor, 260, 210, bankBody(st.solved)),
-      puzzle:{ type:'levels', from:['camera'], cols:BANK.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:CAPACITOR, tryLabel:'CLOSE THE CIRCUIT',
+      puzzle:{ type:'levels', opens:'charge', feel:'pour', from:['camera'], cols:BANK.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:CAPACITOR, tryLabel:'CLOSE THE CIRCUIT',
         miss:"Blue fire crawls up the jars and dies. Not like that.",
         hints:[
           "Three jars to charge, and a photograph of them full. But the caps in the photograph are colours this capacitor doesn't have.",
@@ -1140,7 +1136,7 @@ const ROOM4 = {
     { id:'towerclock', icon:'🕰️', name:'The Great Clock', pos:POS4.towerclock,
       desc:"The tower's great clock, stopped. The Baron kept it to the village church to the minute.",
       sprite:st=>ART.sprite(POS4.towerclock, 240, 240, clockBody(st.solved)),
-      puzzle:{ type:'clock', from:['telescope'], start:{h:3,m:40}, answer:TOWER_TIME, tryLabel:'START THE CLOCK',
+      puzzle:{ type:'clock', opens:'clockwork', from:['telescope'], start:{h:3,m:40}, answer:TOWER_TIME, tryLabel:'START THE CLOCK',
         miss:"The great clock ticks twice and stops again. That is not the village's time.",
         hints:[
           "A clock to set, and a telescope trained on the village church — which has a clock of its own.",
@@ -1153,7 +1149,7 @@ const ROOM4 = {
       deadDesc:"The rod lies in its cradle under three dark lamps. The winch, the capacitor and the clock must all be ready before it will rise.",
       deadFigure:st=>ART.svg(148, 540, rodBody(st)),
       sprite:st=>ART.sprite(POS4.rod, 148, 540, rodBody(st)),
-      puzzle:{ type:'tune', min:0, max:100, step:1, start:12, at:ROD_AT, tol:1, unit:'',
+      puzzle:{ type:'tune', opens:'charge', min:0, max:100, step:1, start:12, at:ROD_AT, tol:1, unit:'',
         hints:[
           "Sweep the coil's dial slowly and watch the meter: it climbs as you get close.",
           "Somewhere past the middle of the dial the meter fills completely. Hold it there.",
@@ -1192,18 +1188,26 @@ registerScenario({
     The Baron built it a body. Nobody ever taught it goodbye.`,
   gameOverProse:`The chapel bell tolls one. Far below you, unhurried, the doors of the keep begin to open on their own.<br><br>The storm moves on across the valley, taking its lightning with it.`,
   flare:{x:779,y:600,hue:[190,170,255]},
+  /* A walled yard; a room of books, which swallow a sound; a stone cellar; the open top of a tower. */
+  acoustics:[
+    {size:1.3, tone:2700, pre:.045, wet:.17},
+    {size:.7, tone:1700, pre:.012, wet:.13},
+    {size:2.5, tone:3000, pre:.018, wet:.28},
+    {size:.8, tone:2300, pre:.06, wet:.08}
+  ],
   ambience:[
-    {wind:.12, drone:.03},
-    {drone:.04, hum:.028, wind:.02},
-    {hum:.045, drone:.05, wind:.015},
-    {wind:.2, drone:.07}
+    {rain:.05, wind:.09, drone:.03},
+    {fire:.17, drone:.035, wind:.03, rain:.008},
+    {hum:.045, drone:.045, wind:.03, fire:.13},
+    {wind:.2, rain:.035, drone:.06}
   ],
   fx:['mist','pollen','drips','embers'],
+  // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'thunder',p:.4,v:'flash'},{s:'wolf',p:.25,v:'shadow'}],
-    [{s:'creak',p:.4,v:'shadow'},{s:'bell',p:.12}],
-    [{s:'drip',p:.4},{s:'clank',p:.3,v:'shake'}],
-    [{s:'thunder',p:.55,v:'flash'},{s:'clank',p:.2,v:'shake'}]
+    [{s:'thunder',w:2,far:.45,v:'flash'},{s:'wolf',w:1,far:.75,v:'shadow'},{s:'gurgle',w:2,at:-.7,far:.2},{s:'gate',w:2,at:.1,far:.4},{s:'churchbell',w:1,far:.9},{s:'cloth',w:1,at:.6,far:.45}],
+    [{s:'creak',w:2,far:.35,v:'shadow'},{s:'logshift',w:2,at:.1,far:.25,v:'surge'},{s:'rattle',w:2,at:-.7,far:.35},{s:'mouse',w:1,far:.3},{s:'paper',w:1,far:.35},{s:'thunder',w:1,far:.9}],
+    [{s:'bubble',w:3,at:.3,far:.2},{s:'drip',w:2,far:.4},{s:'arc',w:2,at:-.4,far:.3,v:'sparks'},{s:'glass',w:2,far:.25},{s:'chain',w:1,at:.8,far:.45},{s:'clank',w:1,far:.6,v:'shake'}],
+    [{s:'thunder',w:3,far:.2,v:'flash'},{s:'gears',w:2,at:.5,far:.3},{s:'cloth',w:2,at:-.7,far:.25},{s:'chain',w:1,far:.35},{s:'gust',w:2,far:.2},{s:'clank',w:1,far:.45,v:'shake'}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
@@ -1220,6 +1224,7 @@ registerScenario({
     arrival:'A shadow crosses the far doorway at the height of a man, and the rain goes on falling through where it was.',
     midroom:'The jar you had already settled is standing open. Its wax seal is on the floor beside it.'
   },
+  finale:'strike',          // what it sounds like to get away
   wrongBeats:WRONG_BEATS, wrongSounds:WRONG_SOUNDS,
   scenes:SCENES, rooms:ROOMS
 });

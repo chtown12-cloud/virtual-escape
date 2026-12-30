@@ -18,10 +18,12 @@ and race the clock.
 
 Every scenario: 4 rooms, 10 to 17 locks, illustrated animated scenes (SVG parallax,
 fog, snow, fireflies, film grain), discoverable glowing hotspots, an unseen
-monster delivered through narrative beats, and a fully synthesized WebAudio
-soundscape with a distinct signature per room (surf and gulls; reactor hum and
-sonar pings; thunder and organ; blizzard and generator chug; rail clack and far
-whistles). No image or audio files — everything is generated in the browser.
+monster delivered through narrative beats, and a synthesized soundscape in which
+every room has its own echo and half a dozen things that can happen in it (surf,
+gulls and a halyard on the mast; coolant in the pipes of a steel hall; thunder
+rolling round a tower; wind on a guy-wire; the joints in the rails). The monster
+has a sound of its own, and it is nearer in every room. No image or audio
+files — everything is generated in the browser.
 
 **How the puzzles work.** Every scenario is built the way a physical escape room is: locks that look like
 locks, and whatever opens each one somewhere else in the room. A padlock with
@@ -301,14 +303,22 @@ Line):
   where. Every input is shape-validated, nothing it returns is treated as
   markup, and sessions expire after 6 hours.
 - **`dev-server.js`** — local static + API server for development and tests.
+- **`lib/sound.js`** — everything you can hear, made in the browser: there is
+  not one audio file. Beds that never stop (sea, rain, the rails), things that
+  happen now and then and stand somewhere (left, right, near, far), what your
+  hands do to a lock, and an echo worked out for each room. No music until you
+  are out. The shared screen plays the place; a phone plays only the lock in
+  its owner's hands, and the sound button goes from locks to everything to off.
+  To hear it all without playing: [`tests/listen.html`](tests/listen.html), or
+  on the live site <https://chtown12-cloud.github.io/virtual-escape/tests/listen.html>.
 - **`scenarios/index.js`** — the front page: each story's name, picture, badges
   and number of locks. It is all a visitor downloads until they pick one; a
   story's rooms arrive with the click (`loadStory()`), and on a phone while the
   player is typing their name.
 - **`scenarios/*.js`** — one file per scenario, self-registering via
   `registerScenario({...})`: title art, story, ratings,
-  victory/game-over prose, ambience presets, ambient sound events, wrong-answer
-  beats, four SVG scene builders, and the `rooms` array (puzzles, hints,
+  victory/game-over prose, what each room sounds like (`ambience`, `acoustics`,
+  `events`) and each lock opening (`opens`), wrong-answer beats, four SVG scene builders, and the `rooms` array (puzzles, hints,
   hotspot coordinates in % of the 1600×900 stage). Chaining uses `hiddenUntil`
   (not in the room yet), `needs` (there, but dead until something else is
   open) and, in the older scenarios, `revealedBy`. A rebuilt scenario sets

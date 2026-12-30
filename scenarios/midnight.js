@@ -230,7 +230,7 @@ const WRONG_BEATS=[
   "The train slows — almost stops — then hauls forward again, as though something climbed aboard.",
   "A voice two cars back, muffled and courteous: “Tickets, please.” Nobody answers it anymore."
 ];
-const WRONG_SOUNDS=['clank','hiss','knock','clank','bell'];
+const WRONG_SOUNDS=['punch','lampsout','whistle','brakes','breath'];
 
 /* ============================================================
    THE DRAWINGS, AND THE ROOMS THEY STAND IN
@@ -389,12 +389,11 @@ const POS1 = {
 const ROOM1 = {
   id:'baggage', name:'Room 1 — The Baggage Car', scene:'baggage', stageFx:'rocking',
   relays:[{el:'rl-baggage',mode:'pulse',period:3.6}],
-  wrongSound:'clack',
   wrongVfx:'shadow',
   intro:"You wake on a mail sack. The train is moving fast, and every station going past the open door is dark.",
   objective:"Get forward through the train — <b>glowing rings</b> mark what you can look at. Whatever opens a lock is somewhere else in this car.",
   entryBeat:"Somewhere ahead, a ticket punch clicks. Then again, closer. The Conductor is working his way down the train.",
-  entrySound:'clack',
+  entrySound:'it',
   completeText:"The barrier takes your ticket and the gangway door swings in on a corridor of sleeping-car doors. Behind you, a punch clicks once, very close.",
   chain:`The line on the wall runs ${LINE.join(', ')}, with the special's crescent at ${STOPS.join(', ')}; the four trunks are strapped ${TRUNKS.map(([c, s]) => `${c} for ${s}`).join(', ')}, so they come off ${DROP.join(', ')} → the mail cage holds the night's tickets, three of them punched with the Conductor's crescent (the punch hangs by the gangway): ${TICKETS.filter(t => t[2] === 'crescent').map(t => `${t[0]} seat ${t[1]}`).join(', ')} → the strongbox's wheels are marked ${SAFE_MARKS.join(', ')}: ${SAFE.join(', ')} → it holds the porter's punch, and the gangway barrier wants a ticket punched at every crescent stop: ${STOPS.join(', ')}.`,
   objects:[
@@ -409,7 +408,7 @@ const ROOM1 = {
     { id:'mailcage', icon:'📮', name:'The Mail Cage', pos:POS1.mailcage,
       desc:"The cage's tag board: four tags to set, for the trunks that leave this car, first off to last.",
       sprite:st=>ART.sprite(POS1.mailcage, 280, 370, cageBody(st)),
-      puzzle:{ type:'combo', from:['trunks', 'linemap'], plate:cagePlate, wheels:[1, 2, 3, 4].map(n=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ text:String(n) } })), answer:DROP, tryLabel:'SET THE TAGS',
+      puzzle:{ type:'combo', opens:'hinge', from:['trunks', 'linemap'], plate:cagePlate, wheels:[1, 2, 3, 4].map(n=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ text:String(n) } })), answer:DROP, tryLabel:'SET THE TAGS',
         miss:"The cage stays locked. Those would go off at the wrong stations.",
         hints:[
           "Four tags for four trunks, first off to last. Each trunk is labelled with a station, and the line on the wall shows where each station comes.",
@@ -425,7 +424,7 @@ const ROOM1 = {
     { id:'strongbox', icon:'🧰', name:'Strongbox', pos:POS1.strongbox,
       desc:"The porter's strongbox. Three number wheels, each with a station's picture over it.",
       sprite:st=>ART.sprite(POS1.strongbox, 150, 120, strongboxBody(st)),
-      puzzle:{ type:'combo', from:['mailcage', 'punch'], wheels:SAFE_MARKS.map(g=>({ mark:{ glyph:g } })), answer:SAFE, tryLabel:'OPEN IT',
+      puzzle:{ type:'combo', opens:'lid', from:['mailcage', 'punch'], wheels:SAFE_MARKS.map(g=>({ mark:{ glyph:g } })), answer:SAFE, tryLabel:'OPEN IT',
         miss:"The lid won't lift.",
         hints:[
           "Three wheels, each under a station. The tickets from the mail cage each name a station and a seat.",
@@ -439,7 +438,7 @@ const ROOM1 = {
       deadDesc:"The barrier on the gangway door holds a blank ticket, and won't open for one that hasn't been punched. You have nothing to punch it with.",
       deadFigure:ART.svg(620, 330, gangTicket(false)),
       sprite:st=>ART.sprite(POS1.gangway, 130, 450, gangwayBody(st)),
-      puzzle:{ type:'toggle', from:['linemap'], figure:ART.svg(620, 330, gangTicket(true)), answer:STOPS, tryLabel:'HAND IT OVER',
+      puzzle:{ type:'toggle', opens:'catch', feel:'paper', from:['linemap'], figure:ART.svg(620, 330, gangTicket(true)), answer:STOPS, tryLabel:'HAND IT OVER',
         gm:'punch anchor, key, star, leaf and fish: the five stations with the crescent beside them on the line',
         miss:"The barrier pushes the ticket back out. That isn't this train's journey.",
         hints:[
@@ -572,12 +571,11 @@ const POS2 = {
 const ROOM2 = {
   id:'sleeper', name:'Room 2 — The Sleeper Corridor', scene:'sleeper', stageFx:'rocking',
   relays:[{el:'rl-sleeper',mode:'pulse',period:4.2}],
-  wrongSound:'creak',
   wrongVfx:'shadow',
   intro:"Berths 10, 11, 12 and 14. And at the end of the car, a door there is no number for.",
   objective:"The dining car door is bolted from the far side. Whatever opens a lock is somewhere else in this corridor.",
   entryBeat:"Every berth is made up and every berth is empty. Behind the door at the end, a gramophone is playing at the wrong speed.",
-  entrySound:'creak',
+  entrySound:'slowsong',
   completeText:"The last bell rings, and far off a bolt slides back. The dining car door opens on candlelight and laid tables, and a smell of dinner that has been keeping warm since 1927.",
   chain:`Her coat hangs outside berth 13 with her ticket in the pocket: ${HER_STOP}, punched with the crescent; the timetable's crescent column has the special at ${HER_STOP} at ${WAKE}, so the card on her door is set to ${WAKE} (anything from 2:25 counts as waking her in time) → inside, her gramophone runs slow until it is brought up to 78 → her record's five notes are the call bells for berths ${HER_SONG.join(', ')}, rung in that order.`,
   objects:[
@@ -592,7 +590,7 @@ const ROOM2 = {
     { id:'berth13', icon:'🚪', name:'Berth 13', pos:POS2.berth13,
       desc:"A card on the door: wake me for my stop. Its little clock is set to nothing.",
       sprite:st=>ART.sprite(POS2.berth13, 150, 370, berthBody(st)),
-      puzzle:{ type:'clock', from:['coat', 'timetable'], start:{h:12,m:0}, answer:WAKE, window:['2:25', WAKE], tryLabel:'SET THE CARD',
+      puzzle:{ type:'clock', opens:'hinge', from:['coat', 'timetable'], start:{h:12,m:0}, answer:WAKE, window:['2:25', WAKE], tryLabel:'SET THE CARD',
         miss:"The door stays shut. She would sleep straight through her stop.",
         hints:[
           "She wants waking for her stop. Her ticket, in the coat on the hook, says where she is going.",
@@ -603,7 +601,7 @@ const ROOM2 = {
     { id:'gramophone', icon:'📀', name:'Her Gramophone', pos:POS2.gramophone, hiddenUntil:'berth13',
       desc:"Her record, dragging round far too slowly. Bring it up to speed until her song comes clear.",
       sprite:st=>ART.sprite(POS2.gramophone, 90, 110, gramBody(st)),
-      puzzle:{ type:'tune', min:16, max:90, step:1, start:24, at:78, tol:1, unit:'rpm',
+      puzzle:{ type:'tune', opens:'needle', min:16, max:90, step:1, start:24, at:78, tol:1, unit:'rpm',
         hints:[
           "Turn the speed up slowly and listen: the record drags, then wobbles, then plays.",
           "Gramophones of her day ran fast, well past seventy.",
@@ -614,7 +612,7 @@ const ROOM2 = {
     { id:'bellpanel', icon:'🛎️', name:'Call Bells', pos:POS2.bellpanel,
       desc:"The attendant's bell push for each berth. The dining car door is bolted from the far side, and somebody over there is listening.",
       sprite:ART.sprite(POS2.bellpanel, BOARD[0], BOARD[1], bellBoard(false)),
-      puzzle:{ type:'press', from:['gramophone'], slots:5, answer:HER_SONG, tones:BELL_TONE, figure:ART.svg(BOARD[0], BOARD[1], bellBoard(true)),
+      puzzle:{ type:'press', opens:'bolts', from:['gramophone'], slots:5, answer:HER_SONG, tones:BELL_TONE, figure:ART.svg(BOARD[0], BOARD[1], bellBoard(true)),
         echo:Object.fromEntries(BELLS.map(n => [n, n])),
         miss:"The bells ring out down the car, and nothing answers.",
         hints:[
@@ -742,12 +740,11 @@ const POS3 = {
 const ROOM3 = {
   id:'dining', name:'Room 3 — The Dining Car', scene:'dining', stageFx:'rocking',
   relays:[{el:'rl-dining',mode:'pulse',period:3.2}],
-  wrongSound:'bell',
   wrongVfx:'flash',
   intro:"The tables are laid, the soup is hot, and every chair is pushed back as if its diner has only just stood up.",
   objective:"Get through the vestibule to the engine. Whatever opens a lock is somewhere else in this car.",
   entryBeat:"Outside the window a lit platform slides past, and is gone. A minute later, the same platform slides past again.",
-  entrySound:'bell',
+  entrySound:'platform',
   completeText:"The vestibule clock strikes, once, and the door opens on coal dust and firelight. Behind you every chair in the dining car scrapes back at the same moment.",
   chain:`The last bill on the spike is ${Object.entries(ORDER).map(([d, n]) => `${n} ${d}`).join(', ')}, and the chef's board prices them ${MENU.map(([d, p]) => `${d} ${p}`).join(', ')}: ${BILL} → the till holds the house cocktail's card, five bottles drawn in the order they are poured; the bottles on the bar wear the letters ${SHELF.map(([sh, l]) => `${l} (${sh})`).join(', ')}, so the spirits cabinet takes ${CABINET.join('')} → it holds the steward's key, which wakes the vestibule clock, and the platform clock of the station that keeps going past the window says ${GHOST_TIME}.`,
   objects:[
@@ -762,7 +759,7 @@ const ROOM3 = {
     { id:'till', icon:'💷', name:'The Till', pos:POS3.till,
       desc:"The till won't open until tonight's last bill is rung up.",
       sprite:st=>ART.sprite(POS3.till, 130, 120, tillBody(st)),
-      puzzle:{ type:'keypad', from:['slip', 'menu'], answer:BILL,
+      puzzle:{ type:'keypad', opens:'till', feel:'till', from:['slip', 'menu'], answer:BILL,
         miss:"The till rings, and the drawer stays shut. That isn't what they owed.",
         hints:[
           "The till wants the last bill. The order on the spike says what the table had; the chef's board says what each thing cost.",
@@ -778,7 +775,7 @@ const ROOM3 = {
     { id:'cabinet', icon:'🗄️', name:'Spirits Cabinet', pos:POS3.cabinet,
       desc:"The steward's spirits cabinet. Five letter wheels.",
       sprite:st=>ART.sprite(POS3.cabinet, 120, 120, cabinetBody(st)),
-      puzzle:{ type:'combo', from:['till', 'bottles'], wheels:5, faces:'ACEGHINORSTW', answer:CABINET.join(''), tryLabel:'OPEN IT',
+      puzzle:{ type:'combo', opens:'glass', from:['till', 'bottles'], wheels:5, faces:'ACEGHINORSTW', answer:CABINET.join(''), tryLabel:'OPEN IT',
         miss:"The cabinet stays locked.",
         hints:[
           "Five letters, and five bottles on the barman's card from the till. The bottles on the bar each wear a letter.",
@@ -796,7 +793,7 @@ const ROOM3 = {
       deadDesc:"The door to the engine is bolted, and its clock is locked behind a little brass door with a keyhole.",
       deadFigure:st=>ART.svg(170, 370, vestibuleBody(st)),
       sprite:st=>ART.sprite(POS3.vestibule, 170, 370, vestibuleBody(st)),
-      puzzle:{ type:'clock', from:['window'], start:{h:12,m:0}, answer:GHOST_TIME, tryLabel:'SET THE CLOCK',
+      puzzle:{ type:'clock', opens:'clockwork', from:['window'], start:{h:12,m:0}, answer:GHOST_TIME, tryLabel:'SET THE CLOCK',
         miss:"The clock ticks on, and the door stays shut. That is not the hour this train keeps.",
         hints:[
           "The clock wants an hour. Every clock on this train stopped; one outside didn't.",
@@ -898,12 +895,11 @@ const POS4 = {
 const ROOM4 = {
   id:'locomotive', name:'Room 4 — The Locomotive', scene:'locomotive', stageFx:'rocking',
   relays:[{el:'rl-locomotive',mode:'pulse',period:2.4}],
-  wrongSound:'clank',
   wrongVfx:'sparks',
   intro:"The cab is empty, the fire is roaring, and the regulator is wide open. The junction is coming up fast.",
   objective:"Set the road home at the junction, then <b>whistle and go</b>. Whatever opens a lock is somewhere else in this cab.",
   entryBeat:"Nobody is driving. The firebox door swings open and shut on its own, feeding the fire, and the punch clicks once in the tender behind you.",
-  entrySound:'clank',
+  entrySound:'firedoor',
   completeText:"The whistle screams, the points clatter under the wheels, and the Special leans onto the road home.",
   chain:`The driver's route card shows this train, the crescent, going home to the crown: the terminus. On the diagram the road to the crown leaves the main line at point 2 and climbs again at point 5, both on the roads drawn with a gap (reverse), past signal 1 at the entry and signal 4 at the top; the ground frame wants exactly levers ${ROAD_HOME.slice().sort((a, b) => a - b).join(', ')} pulled → then the whistle and the regulator together.`,
   objects:[
@@ -918,7 +914,7 @@ const ROOM4 = {
     { id:'levers', icon:'🎚️', name:'Ground Frame', pos:POS4.levers,
       desc:"Ten levers, in reach of the cab steps: red for signals, black for points, white for spare. Pull the ones that set the road.",
       sprite:st=>ART.sprite(POS4.levers, 760, 420, frame(false, st.solved ? ROAD_HOME : [])),
-      puzzle:{ type:'toggle', from:['diagram', 'routecard'], figure:ART.svg(760, 420, frame(true)), answer:ROAD_HOME, tryLabel:'SET THE ROAD',
+      puzzle:{ type:'toggle', opens:'points', from:['diagram', 'routecard'], figure:ART.svg(760, 420, frame(true)), answer:ROAD_HOME, tryLabel:'SET THE ROAD',
         gm:'pull levers 1, 2, 4 and 5: the entry signal, both points to their reverse roads, and the signal for the road to the crown',
         miss:"The frame locks solid. That road does not lead home, or a signal is wrong.",
         hints:[
@@ -932,7 +928,7 @@ const ROOM4 = {
       deadDesc:"The whistle and the regulator. Go now and the train takes whatever road the junction is set to.",
       deadFigure:st=>ART.svg(240, 260, whistleBody(st)),
       sprite:st=>ART.sprite(POS4.whistle, 240, 260, whistleBody(st)),
-      puzzle:{ type:'simul',
+      puzzle:{ type:'simul', opens:'valve',
         stations:[{id:'loco-whistle',label:'Whistle Cord',icon:'📯'},{id:'loco-regulator',label:'Regulator',icon:'🎚️'}],
         need:2, pullLabel:'WHISTLE AND GO',
         hints:[
@@ -972,18 +968,26 @@ registerScenario({
     The next station has a name you recognize. You have never been so glad to hear a timetable read aloud.`,
   gameOverProse:`Somewhere behind you a clock finishes striking six, and the timetable simply… ends.<br><br>The Special glides on into the blank pages, smooth as sleep. Down the corridor, the ticket punch begins — unhurried, patient — to click its way toward the cab.`,
   flare:{x:160,y:560,hue:[255,215,140]},
+  /* Bare boards and crates; carpet and curtains; glass and silver; an iron cab. */
+  acoustics:[
+    {size:.45, tone:3000, pre:.005, wet:.15},
+    {size:.3, tone:1700, pre:.004, wet:.1},
+    {size:.5, tone:3600, pre:.006, wet:.14},
+    {size:.8, tone:3200, pre:.006, wet:.17}
+  ],
   ambience:[
-    {drone:.04, hum:.03, wind:.03},
-    {drone:.04, hum:.03, wind:.025},
-    {drone:.045, hum:.035, wind:.02},
-    {drone:.06, hum:.05, wind:.05}
+    {rails:.12, drone:.03, hum:.02, wind:.04},
+    {rails:.085, drone:.03, hum:.025, wind:.02},
+    {rails:.09, drone:.035, hum:.025, wind:.02},
+    {rails:.11, steam:.07, fire:.12, drone:.04, wind:.07}
   ],
   fx:['soot','soot','pollen','embers'],
+  // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'clack',p:.65},{s:'creak',p:.3,v:'shadow'}],
-    [{s:'clack',p:.65},{s:'crackle',p:.22,v:'sparks'}],
-    [{s:'clack',p:.6},{s:'bell',p:.14}],
-    [{s:'chug',p:.5,v:'shake'},{s:'whistlefar',p:.2,v:'dim'}]
+    [{s:'creak',w:2,far:.3,v:'shadow'},{s:'trunk',w:2,far:.25},{s:'lantern',w:2,at:.2,far:.2},{s:'links',w:1,at:-.9,far:.4},{s:'paper',w:1,far:.3},{s:'whistle',w:1,at:.8,far:.75,v:'dim'}],
+    [{s:'rattle',w:3,far:.3},{s:'crackle',w:2,at:-.3,far:.3,v:'sparks'},{s:'creak',w:2,far:.35},{s:'platform',w:1,at:.9,to:-.9,far:.5,v:'shadow'},{s:'glass',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8}],
+    [{s:'cutlery',w:3,far:.2},{s:'glass',w:2,far:.25},{s:'platform',w:2,at:.9,to:-.9,far:.35,v:'shadow'},{s:'bell',w:1,at:-.6,far:.45},{s:'creak',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8,v:'dim'}],
+    [{s:'steam',w:3,far:.2},{s:'clank',w:2,far:.25,v:'shake'},{s:'shovel',w:2,at:.4,far:.25},{s:'firedoor',w:2,at:.1,far:.15,v:'surge'},{s:'whistle',w:1,at:0,far:.4,v:'dim'},{s:'links',w:1,at:.9,far:.35}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
@@ -996,12 +1000,14 @@ registerScenario({
   // them: the lights fail, something crosses the room, and a clue they had
   // already settled turns up disturbed.
   intrusions:{
+    keeps:'rails',        // the one thing still to be heard while the lights are out
     squeeze:'The lights fail the length of the train. For a while there is only the rail joints underneath you, counting.',
     arrival:'A figure passes the corridor glass, walking the other way. The train is doing sixty.',
     midroom:'The setting you had already laid out has been turned back. The table is exactly as it was before you touched it.'
   },
   // One wording for every lock in this fiction: a salt-seized crate and a
   // frozen hut safe do not fail the same way.
+  finale:'whistle',          // what it sounds like to get away
   wrongBeats:WRONG_BEATS, wrongSounds:WRONG_SOUNDS,
   scenes:SCENES, rooms:ROOMS
 });

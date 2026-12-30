@@ -368,7 +368,7 @@ async function pulses(p, id, tool, t) {
  * needed; if it cannot, somebody on a silent phone is stuck.
  */
 async function byEye(p, src, lock, t, reopen) {
-  await p.evaluate(() => { if (!muted) toggleMute(); });
+  await p.evaluate(() => SOUND.setMode('off'));
   await p.click('#modal [data-notes]');
   const n = await p.evaluate(() => document.querySelectorAll('#modal .inside [data-mark]').length);
   const done = await p.waitForFunction((n) => document.querySelectorAll('#modal .inside [data-mark].on').length === n, n, { timeout: 6000 }).then(() => true, () => false);
@@ -397,7 +397,7 @@ async function byEye(p, src, lock, t, reopen) {
   for (const ring of read) await p.click(`#modal [data-key="${lights[ring]}"]`, { force: true });
   await p.waitForTimeout(150);
   t.hit(await p.evaluate((id) => S.solved.has(id), lock), `${lock}: did not open for what the record showed (grooves ${read.map(r => r + 1).join(', ')})`);
-  await p.evaluate(() => { if (muted) toggleMute(); });
+  await p.evaluate(() => SOUND.setMode('all'));
 }
 
 (async () => {

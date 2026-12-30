@@ -252,7 +252,7 @@ const WRONG_BEATS=[
   "Down the corridor, a maintenance light dies — then the next one. Then the next.",
   "The vent grille nearest you flexes outward, once, like something leaned on it from inside."
 ];
-const WRONG_SOUNDS=['clank','hiss','clank','growl','hiss'];
+const WRONG_SOUNDS=['hullgroan','breath','airlid','lampsout','scrape'];
 
 /* ============================================================
    THE DRAWINGS, AND THE ROOMS THEY STAND IN
@@ -509,11 +509,10 @@ const ROOM1 = {
   id:'cryobay', name:'Room 1 — The Cryo Bay', scene:'cryobay',
   stageFx:'drift',
   relays:[{el:'rl-cryobay',mode:'pulse',period:3.8}],
-  wrongSound:'clank',
   intro:"You wake choking on cryo-fluid, forty years past your wake date. The other pods are dark.",
   objective:"<b>Glowing rings</b> mark what is worth a closer look. A lock shows you the kind of answer it wants — the answer itself is always somewhere else in the bay.",
   entryBeat:"The bay's ceiling panels creak, one after another, in a slow line from the vent to the door — the sound of weight moving where no crew could walk.",
-  entrySound:'clank',
+  entrySound:'hullgroan',
   completeText:"The lift takes the number and grinds upward toward the bridge. Behind you, in the bay, a pod lid whines open. You do not go back to check.",
   chain:`The locker's four wheels wear a bolt, a snowflake, a trefoil and a drop; the pipe run gives each pictogram a colour and the diamond on the cargo crate gives each colour a number: ${LOCKER_CODE} → the evacuation plan shows nine compartments with most of the hatches between them welded; the one open way from the cryo bay to the lift runs ${ROUTE.join(', ')}, pressed in that order on the terminal → its cracked screen shows the top halves of the five pod readouts and the frosted pods show the bottom halves: ${LIFT_CODE}, keyed into the lift once the power cell from the locker is in it.`,
   objects:[
@@ -528,7 +527,7 @@ const ROOM1 = {
     { id:'locker', icon:'🗄️', name:'Maintenance Locker', pos:POS1.locker,
       desc:"Still shut, which is more than can be said for most things on this deck. Four wheels, a pictogram over each.",
       sprite:st=>ART.sprite(POS1.locker, 134, 275, lockerBody(st.solved)),
-      puzzle:{ type:'combo', from:['pipes','crate'],
+      puzzle:{ type:'combo', opens:'seal', from:['pipes','crate'],
         wheels:LOCKER_WHEELS.map(g=>({ mark:{ glyph:g } })), faces:'0123456789', answer:LOCKER_CODE,
         hints:[
           "Four wheels, and over each one a pictogram: a bolt, a snowflake, a trefoil, a drop. The same four pictures are riveted up somewhere else in this bay.",
@@ -544,7 +543,7 @@ const ROOM1 = {
     { id:'terminal', icon:'🖥️', name:'Medical Terminal', pos:POS1.terminal,
       desc:"Locked to a pattern: nine keys, and it wants seven of them in the right order.",
       sprite:st=>ART.sprite(POS1.terminal, 150, 180, terminalBody(st.solved)),
-      puzzle:{ type:'press', from:['placard'], figure:padFig, slots:ROUTE.length, trail:true, answer:ROUTE,
+      puzzle:{ type:'press', opens:'screen', feel:'panel', from:['placard'], figure:padFig, slots:ROUTE.length, trail:true, answer:ROUTE,
         hints:[
           "Nine keys with nine pictures on them — the same nine pictures as the compartments on the evacuation plan.",
           "On the plan most of the hatches are welded. Only one way runs from the pin in the cryo bay to the lift: press the compartments in the order you would walk through them, starting where you are standing.",
@@ -560,7 +559,7 @@ const ROOM1 = {
       desc:"The only way off this deck that has not been welded. Its keypad has a cell in it now, and five empty places on the display.",
       deadDesc:"The only way off this deck that has not been welded. Its keypad is dark, and where a power cell should sit there is an empty cradle.",
       sprite:st=>ART.sprite(POS1.lift, 126, 350, liftBody(st)),
-      puzzle:{ type:'keypad', from:['terminal','pods'], answer:LIFT_CODE,
+      puzzle:{ type:'keypad', opens:'motor', feel:'panel', from:['terminal','pods'], answer:LIFT_CODE,
         hints:[
           "Five digits. There is one five-figure number in this bay, and it is written in two places — neither of which shows you all of it.",
           "The readouts on the pods are frosted over on top. The same five readouts on the medical terminal are lost below the crack. Put the top half of each on its bottom half.",
@@ -793,12 +792,11 @@ const ROOM2 = {
   id:'bridge', name:'Room 2 — The Bridge', scene:'bridge',
   stageFx:'drift',
   relays:[{el:'rl-bridge',mode:'pulse',period:2.4}],
-  wrongSound:'ping',
   wrongVfx:'sparks',
   intro:"The bridge is forty years of dust and one turned chair. The viewport is full of the wrong stars.",
   objective:"The ship has been listening to something for decades. Put the dish back on it — then <b>listen</b> yourself.",
   entryBeat:"The captain's chair faces the viewport. The dust on the armrests is disturbed — four long furrows on each side, as if something sat here recently. And gripped.",
-  entrySound:'clank',
+  entrySound:'servo',
   completeText:"The reactor takes the setting and channels power aft. A service map blinks: ESCAPE POD — VIA HYDROPONICS. The green deck. The one the crew sealed first.",
   chain:`Five of the twelve keys on the captain's armrest are worn to bare metal, and the five letters make one word: ${LOG_WORD}, which opens his log → on the glass of the viewport he ringed four star figures in grease pencil and numbered them; the star chart names each figure with a picture, so the helm takes ${RINGED.join(', ')} → with the dish on that heading the beacon comes through as a run of coloured pulses, sent back on the comms keys: ${PULSE.join(', ')} → the star wheel from the log's drawer is turned until its slot shows the sky exactly as the viewport does, and its pointer then stands at ${AT_HOUR}, so the chronometer is set to ${AT_HOUR}:00 → engineering's scope, awake once the beacon is answered, shows each coloured rod as a blip on one of five rings, and the rods are drawn to match: ${ROD_SET.join(', ')}.`,
   objects:[
@@ -809,7 +807,7 @@ const ROOM2 = {
     { id:'log', icon:'📓', name:"Captain's Log", pos:POS2.log,
       desc:"His station, and the drawer under it. The log wants a word of five letters before it will show anybody anything.",
       sprite:st=>ART.sprite(POS2.log, 120, 90, logBody(st.solved)),
-      puzzle:{ type:'combo', from:['chair'], skin:'plate',
+      puzzle:{ type:'combo', opens:'catch', from:['chair'], skin:'plate',
         wheels:5, faces:ARM_KEYS.join('').split('').sort().join(''), answer:LOG_WORD, tryLabel:'OPEN THE LOG',
         hints:[
           "Five letters, typed every watch for forty years by the same hand. A hand like that leaves a mark on what it touches.",
@@ -829,7 +827,7 @@ const ROOM2 = {
     { id:'nav', icon:'🧭', name:'Helm', pos:POS2.nav,
       desc:"The dish follows the helm. Four windows, a picture in each, numbered one to four.",
       sprite:st=>ART.sprite(POS2.nav, 180, 94, navBody(st.solved)),
-      puzzle:{ type:'combo', from:['viewport','starchart'], skin:'plate',
+      puzzle:{ type:'combo', opens:'motor', from:['viewport','starchart'], skin:'plate',
         wheels:[1,2,3,4].map(n=>({ mark:{ text:String(n) } })), faces:{ glyphs:Object.keys(STARS).sort() }, answer:RINGED, tryLabel:'SET THE HEADING',
         hints:[
           "Four windows numbered one to four — and four rings on the glass of the viewport, numbered the same way in grease pencil.",
@@ -838,7 +836,7 @@ const ROOM2 = {
         ],
         solvedText:"Somewhere on the hull forty years of seized bearings let go, and the dish comes round. The static on the bridge speaker changes.",
         solveBeat:"For a moment, between pulses, the channel carries something else: a slow scrape, close to the microphone. It is coming from inside the ship.",
-        beatSound:'hiss' } },
+        beatSound:'scrape' } },
     { id:'beacon', icon:'📡', name:'Bridge Speaker', pos:POS2.beacon, needs:'nav',
       desc:"The beacon the ship has been holding station on, coming through at last: the same run of pulses, over and over.",
       deadDesc:"Static, flat and even. Whatever the dish is pointed at, it is not pointed at anything that is talking.",
@@ -848,7 +846,7 @@ const ROOM2 = {
     { id:'comms', icon:'🎛️', name:'Comms Panel', pos:POS2.comms,
       desc:"A transmit key for each of four tones, each under its own coloured cap.",
       sprite:st=>ART.sprite(POS2.comms, 180, 94, commsBody(st.solved)),
-      puzzle:{ type:'press', from:['beacon'], repeat:true, slots:PULSE.length, answer:PULSE,
+      puzzle:{ type:'press', opens:'screen', feel:'panel', from:['beacon'], repeat:true, slots:PULSE.length, answer:PULSE,
         keys:{ colors:KEY_COLOURS },
         miss:"The panel sends it. Nothing comes back but the same pulses as before.",
         hints:[
@@ -860,7 +858,7 @@ const ROOM2 = {
     { id:'chrono', icon:'🕰️', name:"Ship's Chronometer", pos:POS2.chrono,
       desc:"Stopped at the moment the bridge was abandoned. Nothing aft of here will take an order until the ship knows what time it is.",
       sprite:st=>ART.sprite(POS2.chrono, 80, 108, chronoBody(st.solved)),
-      puzzle:{ type:'clock', from:['log','viewport'], start:{h:12,m:0}, answer:`${AT_HOUR}:00`, tryLabel:'START IT',
+      puzzle:{ type:'clock', opens:'ticks', from:['log','viewport'], start:{h:12,m:0}, answer:`${AT_HOUR}:00`, tryLabel:'START IT',
         hints:[
           "A clock that has lost the time, on a ship that still has the stars. The captain kept something in his drawer for exactly this.",
           "Turn the star wheel until its slot shows the sky as the viewport shows it — the same figures, the same way up, in the same order. Then read where the pointer on its rim has come to.",
@@ -876,7 +874,7 @@ const ROOM2 = {
       desc:"Five control rods under five coloured caps, all of them driven home. Each can be drawn out as far as the fifth mark.",
       deadDesc:"Five control rods, all driven home. The board is lit but takes no orders: its clock reads forty years of nothing.",
       sprite:st=>ART.sprite(POS2.reactor, 120, 360, reactorBody(st)),
-      puzzle:{ type:'levels', from:['scope'], cols:RODS.map(r=>({ mark:{ color:r[0] } })), max:5, answer:ROD_SET, tryLabel:'ENGAGE',
+      puzzle:{ type:'levels', opens:'core', from:['scope'], cols:RODS.map(r=>({ mark:{ color:r[0] } })), max:5, answer:ROD_SET, tryLabel:'ENGAGE',
         hints:[
           "Five rods, five colours, and five marks up each one. Engineering's scope has the same five colours on it, once the beacon has been answered.",
           "On the scope each coloured line carries one bright mark, and the rings are numbered out from the middle. The ring a mark sits on is how far that colour's rod is drawn.",
@@ -884,7 +882,7 @@ const ROOM2 = {
         ],
         solvedText:"The rods settle with a sound like a held breath let go, and the deck plates begin, very faintly, to hum.",
         solveBeat:"Under the hum there is another sound, in the wall behind the pillar. Something moving away from the heat. Quickly.",
-        beatSound:'clank' } },
+        beatSound:'it' } },
   ]
 };
 
@@ -1080,11 +1078,10 @@ const ROOM3 = {
   id:'hydro', name:'Room 3 — Hydroponics', scene:'hydro',
   stageFx:'drift',
   relays:[{el:'rl-hydro',mode:'pulse',period:4.4}],
-  wrongSound:'hiss',
   intro:"The grow lights still burn. The plants have not stopped growing in forty years. Neither has anything else down here.",
   objective:"Cross the green deck to the aft airlock. The vent covers down here are <b>off</b>.",
   entryBeat:"The weld on the entry hatch was cut from the inside of the deck — the metal is peeled outward in four long strips, evenly spaced. You all look at the spacing. Nobody says what it looks like.",
-  entrySound:'growl',
+  entrySound:'gate',
   completeText:"The aft airlock cycles you through toward the pod bay. Behind you, in the green, the drip-lines swing gently where nothing has touched them.",
   chain:`Five specimen plants stand at five heights, and each wheel on the case is marked with a place in that order: third, first, fifth, second and fourth shortest are ${CASE_SET.join(', ')} → the weigh log has four weighings of seed canisters; two flowers come to 8, so a flower is 4, a leaf 7, a mushroom 3 and a vine 2, and the vault's wheels (${VAULT_WHEELS.join(', ')}) take ${VAULT_CODE} → the feed card from the case wants bed 1 green, bed 2 orange and bed 3 purple, mixed from the vault's red, yellow and blue: yellow and blue onto bed 1, red and yellow onto bed 2, red and blue onto bed 3 → the growth lets go of the airlock, and what is in the vent knocks in groups of ${KNOCKS.join(', ')}: ${KNOCKS.join('')}.`,
   objects:[
@@ -1095,7 +1092,7 @@ const ROOM3 = {
     { id:'case', icon:'🧫', name:'Specimen Case', pos:POS3.case,
       desc:"The botanist's own. Five wheels of leaves, and over each wheel a little row of rising bars with one picked out.",
       sprite:st=>ART.sprite(POS3.case, 120, 142, caseBody(st.solved)),
-      puzzle:{ type:'combo', from:['plants'], skin:'plate',
+      puzzle:{ type:'combo', opens:'catch', from:['plants'], skin:'plate',
         wheels:CASE_MARKS.map(n=>({ mark:{ bar:n, of:5 } })), faces:{ glyphs:['branch','cairn','flower','leaf','mushroom','nest','vine'] }, answer:CASE_SET, tryLabel:'TRY THE CATCH',
         hints:[
           "Five wheels, and over each one a row of rising bars with a single bar picked out. Something in this room comes in five heights.",
@@ -1111,7 +1108,7 @@ const ROOM3 = {
     { id:'vault', icon:'🌱', name:'Seed Vault', pos:POS3.vault,
       desc:"Cold, squat, and shut. Four wheels of numbers, a kind of seed pictured over each.",
       sprite:st=>ART.sprite(POS3.vault, 134, 172, vaultBody(st.solved)),
-      puzzle:{ type:'combo', from:['scale'],
+      puzzle:{ type:'combo', opens:'seal', from:['scale'],
         wheels:VAULT_WHEELS.map(g=>({ mark:{ glyph:g } })), faces:'0123456789', answer:VAULT_CODE,
         hints:[
           "Four wheels under four seed pictures. The weigh log by the scale is all seed canisters, and what they came to.",
@@ -1124,7 +1121,7 @@ const ROOM3 = {
       desc:"Three dyes down, three beds across, and a valve wherever they cross. The cartridges are in, and every valve is shut.",
       deadDesc:"Three feed lines out to the beds and nine valves to work them — and three empty bays where the dye cartridges go.",
       sprite:st=>ART.sprite(POS3.manifold, 160, 150, manifoldBody(st)),
-      puzzle:{ type:'toggle', from:['case'], figure:manifoldFig, answer:VALVES_OPEN, onChange:showMix, tryLabel:'RUN THE PUMPS',
+      puzzle:{ type:'toggle', opens:'flow', from:['case'], figure:manifoldFig, answer:VALVES_OPEN, onChange:showMix, tryLabel:'RUN THE PUMPS',
         miss:"The pumps run, and stop. Whatever is in the beds did not care for that.",
         hints:[
           "Nine valves: three dyes down, three beds across. The card from the specimen case says what colour each bed is to be fed.",
@@ -1133,7 +1130,7 @@ const ROOM3 = {
         ],
         solvedText:"The lines run their colours out to the beds. Along the aft wall the purple growth shudders, and lets go of the airlock as if stung.",
         solveBeat:"Where the growth has pulled back from the bulkhead there are marks in the metal. Four of them, parallel. Then four more. It has been at this door for a long time.",
-        beatSound:'growl' } },
+        beatSound:'it' } },
     { id:'vent', icon:'🕳️', name:'Torn Vent', pos:POS3.vent,
       desc:"The cover hangs by one screw. Something up in the duct is knocking: a few, a pause, a few more. Then it starts again.",
       figure:ART.svg(ventArt.w, ventArt.h, ventArt.body),
@@ -1143,7 +1140,7 @@ const ROOM3 = {
       desc:"The way aft, clear at last. A keypad, four places on its display, and nothing anywhere to say what goes in them.",
       deadDesc:"The way aft. Its keypad is under a hand's depth of purple growth, and the growth is not letting go.",
       sprite:st=>ART.sprite(POS3.airlock, 230, 432, airlockBody(st)),
-      puzzle:{ type:'keypad', from:['vent'], answer:KNOCKS.join(''),
+      puzzle:{ type:'keypad', opens:'airlock', feel:'panel', from:['vent'], answer:KNOCKS.join(''),
         hints:[
           "Four digits, and nothing in this room is written down to give them to you. Something in it is counting, though.",
           "The torn vent over the beds. Whatever is up there knocks in groups, with a pause between them, and then starts over. Count each group.",
@@ -1346,12 +1343,11 @@ const ROOM4 = {
   id:'podbay', name:'Room 4 — The Escape Pod Bay', scene:'podbay',
   stageFx:'drift',
   relays:[{el:'rl-podbay',mode:'pulse',period:2.2}],
-  wrongSound:'clank',
   wrongVfx:'shake',
   intro:"One pod left. The crew never reached it. You will.",
   objective:"Fuel her, free her, and open the doors — the beacon window won't wait. <b>Neither will the thing in the vents.</b>",
   entryBeat:"The pod bay's dust is untouched except for one path — a wide, smooth track circling the pod itself. Around and around. Years of it. Something has been guarding your way out, or coveting it.",
-  entrySound:'hiss',
+  entrySound:'scrape',
   completeText:"Clamps clear, tanks green, the bay doors standing open on the dark. The burn is done the moment somebody says go.",
   chain:`The pod is held by four clamps, each tagged with when it lets go, one to six: above, right, below, above, left, below, thrown on the lever as ${RELEASE.split('').join(', ')} → the fuelling table has a row for every kind of pod, told apart by its engines; the pod in the ring has ${POD_ENGINES}, and that row reads ${TABLE_COLUMNS.map((c, i) => c + ' ' + FUEL[POD_ENGINES][i]).join(', ')} — but the tanks stand ${TANK_ORDER.join(', ')}, so they are filled to ${TANK_SET.join(', ')} → on the orbital screen the station moves one mark an hour and is ${HOURS_OUT} marks short of where the pod's path crosses its ring; the bay clock reads ${NOW.h}:${NOW.m}, so the bay doors are set for ${LAUNCH_AT} → with the doors open, the burn card says where on the gauge to let go of the ignition handle: ${BURN}.`,
   objects:[
@@ -1362,7 +1358,7 @@ const ROOM4 = {
     { id:'release', icon:'🕹️', name:'Clamp Release', pos:POS4.release, ringAt:[50,39],
       desc:"One lever that throws four ways, and six lamps over it waiting to be lit.",
       sprite:st=>ART.sprite(POS4.release, 240, 226, releaseBody(st.solved)),
-      puzzle:{ type:'dirpad', from:['pod'], slots:RELEASE.length, answer:RELEASE, labels:false,
+      puzzle:{ type:'dirpad', opens:'clamps', from:['pod'], slots:RELEASE.length, answer:RELEASE, labels:false,
         miss:"A clamp bites down harder instead of letting go. Not that order.",
         hints:[
           "A lever that throws four ways, and six places to fill. The pod is held by four clamps: one above her, one below, one on each side.",
@@ -1377,7 +1373,7 @@ const ROOM4 = {
     { id:'tanks', icon:'⛽', name:'Fuel Panel', pos:POS4.tanks,
       desc:"Three tanks under three coloured caps, all of them dry. Each fills in five steps.",
       sprite:st=>ART.sprite(POS4.tanks, 190, 150, tanksBody(st.solved)),
-      puzzle:{ type:'levels', from:['pod','fueltable'], cols:TANK_ORDER.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:TANK_SET, tryLabel:'OPEN THE FEED',
+      puzzle:{ type:'levels', opens:'flow', feel:'pour', from:['pod','fueltable'], cols:TANK_ORDER.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:TANK_SET, tryLabel:'OPEN THE FEED',
         miss:"The feed opens, the pod's own gauges disagree, and the feed shuts itself again.",
         hints:[
           "Three tanks to fill, and a table beside them that says how full — for three different kinds of pod.",
@@ -1396,7 +1392,7 @@ const ROOM4 = {
     { id:'doors', icon:'🚪', name:'Door Timer', pos:POS4.doors, behind:true,
       desc:"The bay doors open on a clock, once, at whatever time it is given, and stay open for as long as it takes one pod to leave.",
       sprite:st=>ART.sprite(POS4.doors, 140, 120, doorsBody(st)) + (st.solved ? DOORS_OPEN : ''),
-      puzzle:{ type:'clock', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'SET THE DOORS',
+      puzzle:{ type:'clock', opens:'grind', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'SET THE DOORS',
         miss:"The timer takes it. The doors open on empty sky, wait, and close again. Nothing was there to meet you.",
         hints:[
           "The bay doors are on a timer, and the timer is a clock. There is another clock in this bay, and a screen with something on its way round a planet.",
@@ -1405,14 +1401,14 @@ const ROOM4 = {
         ],
         solvedText:"The timer runs out its hours in a breath. The bay doors grind apart on forty years of ice, and there is nothing in front of the pod now but stars — and a card in the timer's tray.",
         solveBeat:"Something lands on the deck behind you, heavily, and does not come closer. It is deciding.",
-        beatSound:'clank',
+        beatSound:'landing',
         inside:{ name:'The burn card', figure:burnFig } } },
     { id:'launch', icon:'🔥', name:'Ignition', pos:POS4.launch, needs:READY.map(r=>r[0]), ringAt:[76,22],
       desc:"One handle. Pull it and hold and the burn builds; let go and she goes with whatever she has. There is no second pull.",
       deadDesc:"The ignition handle, locked out, under three lamps. It will not move until she is fuelled, free of her clamps, and has open doors in front of her.",
       deadFigure:st=>ART.svg(240, 176, launchBody(st)),
       sprite:st=>ART.sprite(POS4.launch, 240, 176, launchBody(st)),
-      puzzle:{ type:'hold', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'HOLD THE BURN',
+      puzzle:{ type:'hold', opens:'core', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'HOLD THE BURN',
         short:"Not enough burn to clear the bay. She settles back onto the rails.", over:"Too much. The pod's own safeties cut the burn before she tears herself off the rails.",
         hints:[
           "One handle: hold it and the gauge climbs, let go and that is your burn. The card that came out of the door timer says where to let go.",
@@ -1451,18 +1447,26 @@ registerScenario({
     The beacon's star swells ahead. You don't look at the aft camera again.`,
   gameOverProse:`The reactor's hum stutters and dies somewhere far below. The emergency lights drop to red.<br><br>In the new silence, the vents begin — unhurried, deliberate — to open.`,
   flare:{x:810,y:700,hue:[120,190,255]},
+  /* A steel hall full of glass; a bridge; wet growth on every wall; a hangar. */
+  acoustics:[
+    {size:2, tone:5200, pre:.012, wet:.26},
+    {size:1, tone:3800, pre:.008, wet:.18},
+    {size:.7, tone:1900, pre:.01, wet:.14},
+    {size:2.9, tone:3400, pre:.03, wet:.3}
+  ],
   ambience:[
-    {hum:.05, drone:.03, wind:.018},
-    {hum:.04, drone:.045, wind:.02},
-    {hum:.028, drone:.05, rustle:.07, wind:.03},
-    {hum:.05, drone:.07, wind:.04}
+    {hum:.045, drone:.03, wind:.08},        // on a ship the wind is the air plant
+    {hum:.035, drone:.04, wind:.065},
+    {hum:.028, drone:.045, rustle:.05, wind:.045},
+    {hum:.045, drone:.055, wind:.09}
   ],
   fx:['mist','ash','spores','ash'],
+  // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'hiss',p:.5},{s:'clank',p:.22,v:'shake'}],
-    [{s:'ping',p:.5,v:'sparks'},{s:'crackle',p:.3,v:'sparks'}],
-    [{s:'drip',p:.55},{s:'hiss',p:.25}],
-    [{s:'clank',p:.4,v:'shake'},{s:'hiss',p:.3}]
+    [{s:'hiss',w:2,far:.35},{s:'gurgle',w:2,at:-.6,far:.35},{s:'icecrack',w:2,far:.25},{s:'clank',w:1,far:.6,v:'shake'},{s:'servo',w:1,far:.45},{s:'hullgroan',w:1,far:.5,v:'dim'}],
+    [{s:'ping',w:2,far:.3,v:'sparks'},{s:'crackle',w:2,at:.5,far:.25,v:'sparks'},{s:'relay',w:2,far:.25},{s:'whistler',w:2,at:0,far:.3},{s:'servo',w:1,at:-.6,far:.4},{s:'hullgroan',w:1,far:.6}],
+    [{s:'drip',w:3,far:.25},{s:'gurgle',w:2,far:.3},{s:'leaves',w:2,far:.25,v:'shadow'},{s:'hiss',w:2,far:.4},{s:'buzz',w:1,at:0,far:.35,v:'dim'},{s:'servo',w:1,far:.5}],
+    [{s:'clank',w:2,far:.45,v:'shake'},{s:'hiss',w:2,far:.35},{s:'hullgroan',w:2,far:.5},{s:'chain',w:1,at:.6,far:.4},{s:'servo',w:1,far:.45},{s:'relay',w:1,at:.8,far:.3,v:'sparks'}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
@@ -1479,6 +1483,7 @@ registerScenario({
     arrival:'Something goes past the viewport on the outside of the hull. It does not hurry.',
     midroom:'A panel you have already cracked flickers and resets itself. Nobody is standing near it.'
   },
+  finale:'launch',          // what it sounds like to get away
   wrongBeats:WRONG_BEATS, wrongSounds:WRONG_SOUNDS,
   scenes:SCENES, rooms:ROOMS
 });
