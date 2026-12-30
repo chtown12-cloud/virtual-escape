@@ -526,18 +526,36 @@ function gramBody(st) {
 const BELLS = ['10', '11', '12', '14', '15', '16'];
 const BELL_TONE = { 10: 392, 11: 440, 12: 523, 14: 587, 15: 659, 16: 784 };
 const HER_SONG = ['12', '15', '11', '16', '14'];
-const recordFig = ART.svg(420, 300, `<rect width="420" height="300" fill="${M.woodDark}"/><circle cx="210" cy="150" r="128" fill="#0c0806"/>`
-  + [110, 92, 74].map(r => `<circle cx="210" cy="150" r="${r}" fill="none" stroke="#2a201a" stroke-width="2"/>`).join('')
-  + `<circle cx="210" cy="150" r="44" fill="#8a2418"/>` + crescent(206, 150, 18, M.paper) + `<circle cx="210" cy="150" r="4" fill="#0c0806"/>`);
+/* Six grooves, one to a note, the lowest nearest the label. A groove lights while
+   its note sounds. The match used to be by ear alone, which on a silent phone, or
+   on a call that is not sharing its sound, was no match at all. */
+const grooves = (cx, cy, r0, gap, w) => BELLS.map((n, i) =>
+  `<circle class="groove" data-note="${BELL_TONE[n]}" cx="${cx}" cy="${cy}" r="${(r0 + i * gap).toFixed(1)}" fill="none" stroke="#3a2c22" stroke-width="${w}"/>`).join('');
+/** The mark a note leaves behind it: on its own groove, and further round for each place in the tune. */
+const noteLeft = (cx, cy, r0, gap, n, place, size, data) => {
+  const r = r0 + BELLS.indexOf(n) * gap, a = (-160 + place * 35) * Math.PI / 180;
+  return `<circle class="note-left" ${data} cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${size}" fill="${M.lamp}" stroke="#0c0806" stroke-width="2"/>`;
+};
+const recordFig = ART.svg(420, 300, `<rect width="420" height="300" fill="${M.woodDark}"/><circle cx="210" cy="150" r="136" fill="#0c0806"/>`
+  + grooves(210, 150, 57, 14, 2.5)
+  + `<circle cx="210" cy="150" r="44" fill="#8a2418"/>` + crescent(206, 150, 18, M.paper) + `<circle cx="210" cy="150" r="4" fill="#0c0806"/>`
+  + HER_SONG.map((n, i) => noteLeft(210, 150, 57, 14, n, i, 6.5, `data-mark="${i}"`)).join(''));
 
 /* ---- the attendant's call bells, at the end of the car ---- */
+const BOARD = [300, 580];
 const bellBoard = (keys) => {
-  let b = `<rect width="300" height="460" fill="${M.wall}"/><rect x="30" y="20" width="240" height="420" rx="14" fill="${M.brassDark}" stroke="#3a2a10" stroke-width="5"/>`
-    + `<rect x="44" y="34" width="212" height="392" rx="10" fill="${M.brass}"/>`;
+  let b = `<rect width="300" height="580" fill="${M.wall}"/><rect x="26" y="12" width="248" height="556" rx="14" fill="${M.brassDark}" stroke="#3a2a10" stroke-width="5"/>`
+    + `<rect x="38" y="24" width="224" height="532" rx="10" fill="${M.brass}"/>`;
+  // The glass at the top is the record again: the same label, the same six
+  // grooves. Each bell lights its own and leaves the same mark, so the two
+  // pictures can be held against each other.
+  b += `<circle cx="150" cy="130" r="96" fill="#0c0806" stroke="#3a2a10" stroke-width="5"/>` + grooves(150, 130, 34, 11, 2.2)
+    + `<circle cx="150" cy="130" r="24" fill="#8a2418"/>` + crescent(147.8, 130, 10, M.paper);
+  if (keys) HER_SONG.forEach((_, place) => BELLS.forEach(n => b += noteLeft(150, 130, 34, 11, n, place, 5.5, `data-place="${place}" data-for="${n}"`)));
   BELLS.forEach((n, i) => {
-    const x = 100 + (i % 2) * 100, y = 90 + Math.floor(i / 2) * 120;
-    const push = `<circle cx="${x}" cy="${y}" r="34" fill="${M.woodDark}" stroke="#3a2a10" stroke-width="4"/><circle cx="${x}" cy="${y}" r="22" fill="#e8dcc0"/>`
-      + W(x, y + 58, n, { size: 26, fill: M.ink, weight: 700, face: 'num' });
+    const x = 100 + (i % 2) * 100, y = 270 + Math.floor(i / 2) * 102;
+    const push = `<circle cx="${x}" cy="${y}" r="33" fill="${M.woodDark}" stroke="#3a2a10" stroke-width="4"/><circle cx="${x}" cy="${y}" r="22" fill="#e8dcc0"/>`
+      + W(x, y + 57, n, { size: 26, fill: M.ink, weight: 700, face: 'num' });
     b += keys ? `<g data-key="${n}" data-x="${x}" data-y="${y}">${push}</g>` : push;
   });
   return b;
@@ -595,13 +613,13 @@ const ROOM2 = {
         inside:{ name:'Her record', figure:recordFig, tool:{ type:'listen', notes:HER_SONG.map(n => BELL_TONE[n]), label:'play her song' } } } },
     { id:'bellpanel', icon:'🛎️', name:'Call Bells', pos:POS2.bellpanel,
       desc:"The attendant's bell push for each berth. The dining car door is bolted from the far side, and somebody over there is listening.",
-      sprite:ART.sprite(POS2.bellpanel, 300, 460, bellBoard(false)),
-      puzzle:{ type:'press', from:['gramophone'], slots:5, answer:HER_SONG, tones:BELL_TONE, figure:ART.svg(300, 460, bellBoard(true)),
+      sprite:ART.sprite(POS2.bellpanel, BOARD[0], BOARD[1], bellBoard(false)),
+      puzzle:{ type:'press', from:['gramophone'], slots:5, answer:HER_SONG, tones:BELL_TONE, figure:ART.svg(BOARD[0], BOARD[1], bellBoard(true)),
         echo:Object.fromEntries(BELLS.map(n => [n, n])),
         miss:"The bells ring out down the car, and nothing answers.",
         hints:[
           "Five rings on six bells, and each bell has its own note. Her record plays five notes.",
-          "Play her song, then press each bell to hear its note. Match them one by one: the first note of the song is the first bell to ring.",
+          "Play her song: each note lights one groove of the record. Press a bell and the glass above it lights the same way. Match them one by one, by ear or by eye: the first note of the song is the first bell to ring.",
           `Berths ${HER_SONG.join(', ')}.`
         ],
         solvedText:"The fifth bell rings, and at the end of the car a bolt slides back. Nobody is there to have drawn it." } },
@@ -929,21 +947,6 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
   id:'midnight', classic:true,
-  title:'The Midnight Special',
-  sub:'1927 · the overnight express · a stop that isn’t on the line',
-  tagline:'An empty express, supper still steaming, and a Conductor who punches tickets nobody bought.',
-  icon:'🚂',
-  card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="cgM" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0a0a14"/><stop offset="1" stop-color="#241a12"/></linearGradient></defs>
-    <rect width="300" height="130" fill="url(#cgM)"/>
-    ${[0,1,2].map(i=>`<line class="railstripe" x1="0" y1="${30+i*16}" x2="300" y2="${32+i*16}" stroke="#8f86a8" stroke-width="1.5" stroke-dasharray="26 60" opacity=".4"/>`).join('')}
-    <rect x="40" y="70" width="200" height="40" rx="8" fill="#241207"/>
-    ${[0,1,2,3].map(i=>`<rect class="flick" x="${58+i*48}" y="80" width="22" height="16" rx="3" fill="#c9a04a" opacity=".85" style="animation-delay:${i*.4}s"/>`).join('')}
-    <circle cx="70" cy="114" r="9" fill="none" stroke="#0d0805" stroke-width="4"/>
-    <circle cx="210" cy="114" r="9" fill="none" stroke="#0d0805" stroke-width="4"/>
-    <ellipse class="steam" cx="52" cy="60" rx="12" ry="6" fill="#8f86a8" opacity=".35"/>
-  </svg>`,
   titleFx:'rails', titleLightning:false,
   titleArt:`<svg viewBox="0 0 560 200">
     ${[0,1,2,3].map(i=>`<line class="railstripe" x1="0" y1="${40+i*20}" x2="560" y2="${42+i*20}" stroke="#8f86a8" stroke-width="1.5" stroke-dasharray="30 70" opacity=".35"/>`).join('')}
@@ -961,7 +964,6 @@ registerScenario({
     "There is one junction left where this line still touches the living one. Reach the locomotive, set the road home at the junction, and whistle for it — before the timetable runs out of minutes. And whatever you hear behind you: your ticket is <em>not</em> ready."
   ],
   begin:'🚂 BEGIN — 45:00', finalButton:'MAKE THE JUNCTION 🚂',
-  emojis:['🚂','🎩','🕰️','🎻','🥃','🎫','🌙','🔔','🧳','🪞','🐈‍⬛','💀'],
   ratings:['🏆 Master of the Line','🚂 First-Class Escapist','🎫 Coach Passenger','🛟 Barely Made the Junction','🌙 Riding Forever'],
   shareTitle:'ESCAPED THE MIDNIGHT SPECIAL!',
   victoryTitle:'🚂 THE JUNCTION IS YOURS',

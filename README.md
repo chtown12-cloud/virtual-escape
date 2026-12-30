@@ -301,8 +301,12 @@ Line):
   where. Every input is shape-validated, nothing it returns is treated as
   markup, and sessions expire after 6 hours.
 - **`dev-server.js`** — local static + API server for development and tests.
+- **`scenarios/index.js`** — the front page: each story's name, picture, badges
+  and number of locks. It is all a visitor downloads until they pick one; a
+  story's rooms arrive with the click (`loadStory()`), and on a phone while the
+  player is typing their name.
 - **`scenarios/*.js`** — one file per scenario, self-registering via
-  `registerScenario({...})`: metadata, title art, story, emojis, ratings,
+  `registerScenario({...})`: title art, story, ratings,
   victory/game-over prose, ambience presets, ambient sound events, wrong-answer
   beats, four SVG scene builders, and the `rooms` array (puzzles, hints,
   hotspot coordinates in % of the 1600×900 stage). Chaining uses `hiddenUntil`
@@ -311,5 +315,5 @@ Line):
   `classic:true` and gives each object its own `sprite`; see
   [PUZZLES.md](PUZZLES.md) for the shape of a clue and a lock.
 
-Adding a sixth scenario = one new file in `scenarios/` plus one `<script>` tag
-in `index.html`.
+Adding a sixth scenario = one new file in `scenarios/` plus its entry in
+`scenarios/index.js`.

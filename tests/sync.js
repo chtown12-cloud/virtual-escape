@@ -27,7 +27,7 @@
 const { launch } = require('./browser');
 const path = require('path');
 
-const BASE = 'http://localhost:8787';
+const BASE = process.env.BASE || 'http://localhost:8787';
 const ALL = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
 const TRANSPORTS = ['firebase', 'api'];
 const FAKE = path.join(__dirname, 'fake-firebase.js');
@@ -169,6 +169,47 @@ async function muster(browser, transport) {
   if (failed === before) ok(tag, 'phones wait for START, go in on it with the screen\'s clock; late arrivals go straight in; early START and a picked-up screen both reach the session');
 }
 
+/**
+ * An answer from before you acted must not undo what you did. The REST path
+ * asks the server how things stand every second and a half. Hold one of those
+ * answers up, get something wrong while it is in the air, and let it land
+ * before the server has said anything about the wrong try — which on a slow
+ * connection is most of the time.
+ */
+async function stale(browser) {
+  const tag = 'an old answer / api';
+  const ctx = await context(browser, 'api');
+  let hold = false, held = 0;
+  await ctx.route(/\/api\/room\?code=/, async (r) => {
+    if (!hold) return r.continue();
+    hold = false; held++;
+    const answer = await r.fetch();                                 // what the server said then…
+    await new Promise((f) => setTimeout(f, 500));
+    await r.fulfill({ response: answer });                          // …arriving now
+  });
+  await ctx.route(/\/api\/action/, async (r) => {
+    if (r.request().postDataJSON().action === 'wrong') await new Promise((f) => setTimeout(f, 800));
+    await r.continue();
+  });
+  const p = await ctx.newPage();
+  await p.goto(BASE + '/?s=erebus'); await p.click('#start-btn');
+  await until(p, () => !!S.code && NET.state.host.id === NET.playerId);
+  await p.click('#qr-done'); await until(p, () => NET.state.begun);
+  hold = true;
+  for (let i = 0; i < 60 && !held; i++) await p.waitForTimeout(50);
+  await p.waitForTimeout(150);
+  const seen = await p.evaluate(async () => {
+    window.showBeat = () => {};
+    wrongAnswer(); const low = [S.penaltySec];
+    const t = Date.now(); while (Date.now() - t < 1300) { await new Promise((f) => setTimeout(f, 10)); low.push(S.penaltySec); }
+    return { min: Math.min(...low), end: S.penaltySec };
+  });
+  if (!held) fail(tag, 'no poll was ever held up, so nothing was tested');
+  else if (seen.min !== 5 || seen.end !== 5) fail(tag, `a wrong try costs 5 seconds; the clock showed ${seen.min} after an old answer landed, and ended on ${seen.end}`);
+  else ok(tag, 'a wrong try stays charged when an answer from before it arrives late');
+  await ctx.close();
+}
+
 async function play(browser, id, transport) {
   const tag = `${id} / ${transport}`;
   const ctx = await context(browser, transport);
@@ -263,6 +304,7 @@ async function play(browser, id, transport) {
   for (const transport of TRANSPORTS) {
     console.log(`--- ${transport === 'firebase' ? 'Firebase (what the deployed site uses)' : 'REST fallback (the dev server)'} ---`);
     await muster(browser, transport);
+    if (transport === 'api') await stale(browser);
     for (const id of (want.length ? want : ALL)) await play(browser, id, transport);
   }
   await browser.close();

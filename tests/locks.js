@@ -17,7 +17,7 @@
 */
 const { launch, devices } = require('./browser');
 
-const BASE = 'http://localhost:8787';
+const BASE = process.env.BASE || 'http://localhost:8787';
 const ASKED = process.argv.slice(2);
 const QUICK = { timeout: 5000 };       // a control that is there is there at once
 
@@ -361,17 +361,56 @@ async function pulses(p, id, tool, t) {
   if (tool.colours > 1) t.hit(seen.colours.length === tool.colours, `${id}: showed ${seen.colours.length} colours of its ${tool.colours}`);
 }
 
+/**
+ * A tune, matched by eye. Plays it with the sound off, reads which groove each
+ * mark was left on, finds the thing on the lock that lights the same groove,
+ * and opens the lock with what it read. If this can be done the ears are not
+ * needed; if it cannot, somebody on a silent phone is stuck.
+ */
+async function byEye(p, src, lock, t, reopen) {
+  await p.evaluate(() => { if (!muted) toggleMute(); });
+  await p.click('#modal [data-notes]');
+  const n = await p.evaluate(() => document.querySelectorAll('#modal .inside [data-mark]').length);
+  const done = await p.waitForFunction((n) => document.querySelectorAll('#modal .inside [data-mark].on').length === n, n, { timeout: 6000 }).then(() => true, () => false);
+  t.hit(done, `${src}: the tune finished without leaving all ${n} of its marks`);
+  // which of the drawing's notes, in order of how far out they sit, each mark landed on
+  const read = await p.evaluate(() => {
+    const rings = [...document.querySelectorAll('#modal .inside .groove')].map(g => ({ r: +g.getAttribute('r'), x: +g.getAttribute('cx'), y: +g.getAttribute('cy') }));
+    return [...document.querySelectorAll('#modal .inside [data-mark]')].sort((a, b) => a.dataset.mark - b.dataset.mark).map(m => {
+      const d = Math.hypot(m.getAttribute('cx') - rings[0].x, m.getAttribute('cy') - rings[0].y);
+      return rings.map((g, i) => [Math.abs(g.r - d), i]).sort((a, b) => a[0] - b[0])[0][1];
+    });
+  });
+  await reopen(lock);
+  const lights = await p.evaluate(async () => {
+    const out = {}, keys = [...document.querySelectorAll('#modal [data-key]')].map(k => k.dataset.key);
+    for (const k of keys) {
+      document.querySelector('#modal .lk-clear').click();
+      document.querySelector(`#modal [data-key="${k}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 30));
+      out[[...document.querySelectorAll('#modal .groove')].findIndex(g => g.classList.contains('sounding'))] = k;
+    }
+    document.querySelector('#modal .lk-clear').click();
+    return out;
+  });
+  t.hit(Object.keys(lights).length === 6 && !('-1' in lights), `${lock}: its keys light ${Object.keys(lights).length} different grooves`);
+  for (const ring of read) await p.click(`#modal [data-key="${lights[ring]}"]`, { force: true });
+  await p.waitForTimeout(150);
+  t.hit(await p.evaluate((id) => S.solved.has(id), lock), `${lock}: did not open for what the record showed (grooves ${read.map(r => r + 1).join(', ')})`);
+  await p.evaluate(() => { if (muted) toggleMute(); });
+}
+
 (async () => {
   const browser = await launch();
   const errs = [];
 
-  // which scenarios are on the reset grammar is the game's own business
+  // which scenarios there are is the game's own business
   const probe = await browser.newPage();
   await probe.goto(BASE + '/');
-  const classic = await probe.evaluate(() => SCENARIOS.filter(s => s.classic).map(s => s.id));
+  const all5 = await probe.evaluate(() => SCENARIOS.map(s => s.id));
   await probe.close();
-  const RUN = ASKED.length ? ASKED.filter(a => classic.includes(a)) : classic;
-  if (!RUN.length) { console.log('nothing on the reset grammar to test'); process.exit(ASKED.length ? 1 : 0); }
+  const RUN = ASKED.length ? ASKED.filter(a => all5.includes(a)) : all5;
+  if (!RUN.length) { console.log('no such scenario'); process.exit(1); }
 
   for (const scenario of RUN) {
     console.log(`--- ${scenario} ---`);
@@ -389,6 +428,8 @@ async function pulses(p, id, tool, t) {
       base.tool = tool(o.tool);
       base.inside = !!(pz && pz.inside);
       base.insideTool = pz && pz.inside && pz.inside.tool ? pz.inside.tool.type : null;
+      // a lock answered with a tune, and what plays it: the ones whose drawings carry grooves
+      base.tuned = pz && pz.tones && /groove/.test(pz.figure || '') ? pz.from[0] : null;
       base.insideGear = tool(pz && pz.inside && pz.inside.tool);
       if (!pz) return base;
       const faces = LOCKS.normFaces((pz.wheels && pz.wheels[0] && pz.wheels[0].faces) || pz.faces);
@@ -483,6 +524,14 @@ async function pulses(p, id, tool, t) {
         catch (e) { t.hit(false, `${o.id}: could not be worked at all — ${e.message.split('\n')[0]}`); }
       }
       if (t.n()) t.report(`${kind}: ${locks.map(o => o.id).join(', ')} behave like things in your hands`);
+    }
+
+    /* ---- a tune, with the sound off ---- */
+    for (const lock of all.filter(o => o.tuned)) {
+      const eye = tally();
+      await face(p, lock.room, lock.tuned, 'open');
+      await byEye(p, lock.tuned, lock.id, eye, (id) => face(p, lock.room, id));
+      eye.report(`${lock.id} can be opened from what ${lock.tuned} shows, without hearing a note of it`);
     }
 
     /* ---- the lantern ---- */

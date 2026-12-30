@@ -1102,21 +1102,6 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
   id:'erebus', classic:true,
-  title:'Station Erebus',
-  sub:'antarctica · nine days of silence · something thawed first',
-  tagline:'A silent research station, an opened ice core, and one plane that can still land at dawn.',
-  icon:'❄️',
-  card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="cgA" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#050a14"/><stop offset="1" stop-color="#1c2e44"/></linearGradient></defs>
-    <rect width="300" height="130" fill="url(#cgA)"/>
-    <path class="aurora" d="M20 20 q60 -14 120 8 q70 22 140 -8 l0 30 q-70 26 -140 6 q-60 -18 -120 -4z" fill="#3fd68c" opacity=".25"/>
-    <path d="M0 96 q80 -10 160 -2 t140 -4 v40 h-300z" fill="#8aa4ba"/>
-    <rect x="180" y="66" width="90" height="34" rx="6" fill="#1a2836"/>
-    <rect class="flick" x="246" y="76" width="14" height="12" fill="#5a4a1a"/>
-    <rect x="60" y="52" width="3" height="44" fill="#3a2d1a"/><path class="flag" d="M63 52 l20 5 -20 6z" fill="#c94a3d"/>
-    <rect x="110" y="60" width="3" height="36" fill="#3a2d1a"/><path class="flag" d="M113 60 l18 5 -18 5z" fill="#c94a3d"/>
-  </svg>`,
   titleFx:'snow', titleLightning:false,
   titleArt:`<svg viewBox="0 0 560 200">
     <path class="aurora" d="M40 30 q120 -24 220 10 q140 40 260 -10 l0 44 q-120 44 -260 14 q-100 -26 -220 -6z" fill="#3fd68c" opacity=".25"/>
@@ -1134,7 +1119,6 @@ registerScenario({
     "The plane can land once more at dawn, if somebody on the ground lays out the runway for it. Work warm, work fast — and whatever is walking around in here, do not let it follow you onto that plane."
   ],
   begin:'❄️ BEGIN — 45:00', finalButton:'CALL THE PLANE 🛩️',
-  emojis:['❄️','🐧','⛏️','🔬','🧊','🌨️','🚩','📡','🛩️','⛽','🧣','💀'],
   ratings:['🏆 Polar Legend','❄️ Able Surveyor','⛏️ Field Hand','🛟 Barely Made the Plane','🌨️ Lost to the White'],
   shareTitle:'ESCAPED STATION EREBUS!',
   victoryTitle:'🛩️ WHEELS UP',

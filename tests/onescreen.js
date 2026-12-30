@@ -20,7 +20,7 @@
 */
 const { launch, devices } = require('./browser');
 
-const BASE = 'http://localhost:8787';
+const BASE = process.env.BASE || 'http://localhost:8787';
 const SCENARIOS = process.argv.slice(2).length ? process.argv.slice(2)
   : ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
 const SHAPES = [
