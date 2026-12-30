@@ -228,6 +228,7 @@ ${Array.from({length:30},(_,i)=>`<circle class="tw" cx="${(i*59+14)%1600}" cy="$
   <rect x="1432" y="496" width="70" height="144" rx="4" fill="#1e2a36" stroke="#1a242c" stroke-width="5"/>
   <circle cx="1490" cy="572" r="5" fill="#8aa4ba"/>
   <path d="M1150 640H1530" stroke="#dce8f2" stroke-width="10"/>
+  <path d="M1236 398V368" stroke="#1a242c" stroke-width="7"/><circle cx="1236" cy="348" r="19" fill="none" stroke="#1a242c" stroke-width="8"/><circle cx="1236" cy="348" r="19" fill="none" stroke="#5c7488" stroke-width="3.5"/>
 </g>
 <!--SPRITES-->
 <g class="atmo">
@@ -1040,11 +1041,31 @@ function runwaySprite(st) {
   return b;
 }
 
+/* ---- the two direction finders ----
+   One here at the foot of the mast, its twin in the hut with the loop on the
+   roof. Where things are is the survey's own map, a mark to a place; how the
+   sets work is in pairs/erebus.js. The voice is found three times over, and
+   the marks are laid so that each line runs clean through three of them and
+   comes near no other (tests/pairs.js sees to that). */
+const RADIO_MAST = [84, 240];
+const RADIO_MARKS = [['mountain', 236, 42], ['flag', 294, 157], ['snowcat', 145, 161], ['cairn', 190, 101], ['penguin', 264, 97], ['drum', 189, 198], ['paw', 243, 177], ['hole', 199, 240], ['fan', 264, 240],
+  ['gull', 44, 118], ['snowflake', 112, 56], ['star', 334, 62], ['skull', 380, 184], ['bell', 46, 186], ['hut', 336, 240]].map(([id, x, y]) => ({ id, at:[x, y] }));
+const VOICE_AT = ['mountain', 'flag', 'hut'];
+function radioBody(st) {
+  const glow = st.solved ? '#5fd08a' : st.live ? E.lamp : '#26323c';
+  let b = `<ellipse cx="76" cy="154" rx="74" ry="9" fill="#0a1018" opacity=".35"/><rect x="16" y="108" width="118" height="46" rx="3" fill="#5a4632" stroke="${E.dark}" stroke-width="4"/><path d="M16 130H134M46 108V154M104 108V154" stroke="#3a2c1e" stroke-width="3"/>`;
+  b += `<path d="M75 66V52" stroke="${E.dark}" stroke-width="10"/><circle cx="75" cy="28" r="25" fill="none" stroke="${E.dark}" stroke-width="11"/><circle cx="75" cy="28" r="25" fill="none" stroke="#8aa4ba" stroke-width="5"/>`;
+  b += `<rect x="24" y="62" width="102" height="48" rx="6" fill="#33424e" stroke="${E.dark}" stroke-width="4"/><rect x="33" y="70" width="50" height="22" rx="3" fill="${glow}" opacity="${st.live || st.solved ? .95 : 1}"/>` + (st.live && !st.solved ? `<rect x="24" y="62" width="68" height="38" rx="8" fill="${E.lamp}" opacity=".2"/><path class="flick" d="M70 72V90" stroke="${E.red}" stroke-width="3"/>` : `<path d="M42 72V90" stroke="${E.dark}" stroke-width="3" opacity=".6"/>`);
+  b += `<circle cx="106" cy="86" r="11" fill="#c9a24a" stroke="${E.dark}" stroke-width="3"/><path d="M106 86V77" stroke="${E.dark}" stroke-width="3"/><path d="M38 101H80" stroke="#1a242c" stroke-width="4" stroke-dasharray="3 4"/>`;
+  return b + `<path d="M126 96Q146 100 148 116T172 122" fill="none" stroke="${E.dark}" stroke-width="4"/>`;
+}
+
 const POS4 = {
   windsock:  { x: 7.5,   y: 36.7, w: 18.75, h: 33.3 },
   lockbox:   { x: 55,    y: 65.6, w: 8.1,   h: 11.1 },
   pilotcard: { x: 75,    y: 52.2, w: 6.9,   h: 10 },
   runway:    { x: 18.75, y: 77.8, w: 75,    h: 20 },
+  radio:     { x: 38.4,  y: 52.6, w: 9.4,   h: 17.8 },
 };
 
 const ROOM4 = {
@@ -1055,8 +1076,8 @@ const ROOM4 = {
   objective:"Lay a <b>landing T</b> in fire on the runway, the way the pilot needs it. Whatever opens a lock is somewhere else out here.",
   entryBeat:"The tower's guy-wires are thrumming, all of them, evenly. Not the wind. Something at the far anchor point is testing, very gently, whether the tower would fall.",
   entrySound:'guywire',
-  completeText:"The T burns on the snow with its crossbar into the wind, and out in the grey the plane's lights turn toward it.",
-  chain:`From above, the windsock streams toward ${SOCK_TO} on the compass rose painted round its pole, so the wind comes from ${WIND_FROM} → the flare box takes ${LOCKBOX.join(', ')} and gives up its flares → the pilot's card shows a landing T laid with its crossbar on the side the wind comes from, and the plane landing along the stem toward it; on the runway plan north is marked, the west-south-west end is on the left, so the three drums across the left end and the three down the middle beside them.`,
+  completeText:"The voice stops, halfway through your name. The T burns on the snow with its crossbar into the wind, and out in the grey the plane's lights come round to it, for good this time.",
+  chain:`From above, the windsock streams toward ${SOCK_TO} on the compass rose painted round its pole, so the wind comes from ${WIND_FROM} → the flare box takes ${LOCKBOX.join(', ')} and gives up its flares → the pilot's card shows a landing T laid with its crossbar on the side the wind comes from, and the plane landing along the stem toward it; on the runway plan north is marked, the west-south-west end is on the left, so the three drums across the left end and the three down the middle beside them → the plane turns in and then away, because something is talking to the pilot in your voice: the direction finders on the mast and in the hut each give one line, and the lines cross on the ${VOICE_AT[0]}, then on the ${VOICE_AT[1]}, straight down the hut's own line, and then the hut's needle is hard over whichever way it points, because the voice is in the hut.`,
   objects:[
     { id:'windsock', icon:'🎐', name:'The Windsock', pos:POS4.windsock,
       desc:"Seen from the ladder above it: the sock on its pole, and a compass rose painted on the deck all round it.",
@@ -1090,7 +1111,23 @@ const ROOM4 = {
           "The pilot's card shows how to lay a landing T: the crossbar goes on the side the wind comes from, and the plane lands along the stem toward it.",
           `The wind comes from ${WIND_FROM}, west-south-west. North is marked on the runway plan: the left end is the west end. The crossbar goes there.`,
           "Light the three drums across the left end, and the three along the middle row beside them."
-        ] } },
+        ],
+        solvedText:"Six drums catch, one after another, and the T lies burning on the snow. Out in the grey the plane's lights turn in toward it. And then, slowly, away again.",
+        solveBeat:"Somebody is talking to the pilot. It is your voice, and it is none of you.",
+        beatSound:'crackle' } },
+    { id:'radio', icon:'📡', name:'Direction Finders', pos:POS4.radio, needs:'runway', ringAt:[50,54],
+      desc:"The pilot hears two of you, in one voice, and one of you is telling him to go round. A set can say which way that one is. Between them, two sets can say where.",
+      deadDesc:"A direction finder at the foot of the mast, and its twin in the hut. Both are switched on. There is nobody on the air but the pilot, asking for a light.",
+      deadFigure:st=>ART.svg(150, 160, radioBody(st)),
+      sprite:st=>ART.sprite(POS4.radio, 150, 160, radioBody(st)),
+      puzzle:{ type:'pair', opens:'power', hush:true, ends:[{ id:'radio-mast', label:'Set on the mast' }, { id:'radio-hut', label:'Set in the hut' }], mast:RADIO_MAST, marks:RADIO_MARKS, voice:VOICE_AT,
+        gm:`both pins in the ${VOICE_AT[0]}, then both in the ${VOICE_AT[1]}, then both in the hut`,
+        hints:[
+          "A set can only tell you which way the voice is, not how far. Turn yours until the needle is at its highest, and read out the marks your red line runs through. The other set does the same from where it stands.",
+          "One mark is on both your lines. Both put a pin in it, and the pilot has his fix. Then it moves, and you find it again. If a set is loud whichever way you point it, ask yourselves why that would be.",
+          `The first time it is at the ${VOICE_AT[0]}, the second at the ${VOICE_AT[1]}. The third time it is in the hut.`
+        ],
+        solvedText:"" } },
   ]
 };
 

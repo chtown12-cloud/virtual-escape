@@ -176,12 +176,11 @@ ${[380,520,1060,1200].map((x,i)=>`<g class="lampswing" style="animation-delay:${
 <!-- stray voltage arcing between the ceiling chains -->
 <path class="arcflick" d="M380 190 l24 10 -14 12 30 8 -16 14 28 10" stroke="#9fb8e8" stroke-width="2.5" fill="none"/>
 <path class="arcflick a2" d="M1060 210 l-22 12 16 10 -28 10 18 12 -24 10" stroke="#9fb8e8" stroke-width="2.5" fill="none"/>
-<!-- workbench with glassware -->
+<!-- the workbench -->
 <g>
   <rect x="80" y="560" width="480" height="20" fill="#3a2d1a"/>
   <rect x="96" y="580" width="448" height="110" fill="#241a10"/>
-  ${[0,1,2].map(i=>`<g><path d="M${150+i*130} 560 v-40 q0 -14 14 -14 q14 0 14 14 v40z" fill="#1c3a34" opacity=".9"/>
-   <ellipse class="steam" cx="${164+i*130}" cy="500" rx="9" ry="5" fill="#9fc8ae" opacity=".3" style="animation-delay:${i*1.2}s"/></g>`).join('')}
+  <path d="M150 580V690M320 580V690M490 580V690" stroke="#1a120a" stroke-width="4"/>
 </g>
 <!-- specimen shelf -->
 <g opacity=".9">
@@ -739,10 +738,12 @@ const ROOM2 = {
    ROOM 3 — THE LABORATORY
    Four gauges on the wall, no two of them read the same way, and a locker
    that wants four figures. A chalkboard of weighings and a rack of five
-   jars with a feather at one end and an anvil at the other. Rack them
-   right and the slab wakes: four clamps glow where a head, a heart, a hand
-   and a foot once lay — and the dumbwaiter's call wheels are marked with
-   exactly those.
+   jars with a feather at one end and an anvil at the other. Two tuning
+   forks on the bench, and the figure they draw in light on the far wall:
+   one pair of hands sees the figure, the other has the etching of what it
+   ought to be. Jars racked and forks in tune, the slab wakes: four clamps
+   glow where a head, a heart, a hand and a foot once lay — and the
+   dumbwaiter's call wheels are marked with exactly those.
    ============================================================ */
 
 /* ---- four gauges, four ways of reading one ---- */
@@ -838,6 +839,29 @@ function rackBody(done) {
   return b;
 }
 
+/* ---- the forks on the bench ----
+   One lies on its side and moves the light up and down; the other stands and
+   moves it from side to side; what they draw between them goes up on the
+   tiles. How they are worked is in pairs/vorstag.js. The numbers are notches
+   counted from the handle: how fast each fork has to go, five to three. */
+const FORK_NOTCHES = [1, 3], FORK_HUMPS = [5, 3];
+const ordinal = (n) => ['first', 'second', 'third', 'fourth', 'fifth'][n];
+const chord = (up, side, w, h) => { let d = ''; for (let i = 0; i <= 200; i++) { const u = i / 200 * 2 * Math.PI; d += `${(w * Math.sin(side * u + Math.PI / 2 / up)).toFixed(1)},${(-h * Math.sin(up * u)).toFixed(1)} `; } return d; };
+function forksBody(st) {
+  const on = st.solved, prong = 'fill="#8d989e" stroke="#0d0a16" stroke-width="3"', wt = (x, y) => `<rect x="${x - 10}" y="${y - 10}" width="20" height="20" rx="4" fill="${V.brass}" stroke="${V.dark}" stroke-width="3"/>`;
+  let b = `<g fill="#bfe9ff"><path d="M262 132L152 86L152 92Z" opacity="${on ? .28 : .1}"/><path d="M152 89L452 30L452 38Z" opacity="${on ? .2 : .07}"/>` + (on ? `<path d="M452 34L356 14L356 82Z" opacity=".12"/>` : '') + `</g>`;
+  // the one on its side
+  b += `<rect x="6" y="66" width="24" height="116" rx="4" fill="${V.wood}" stroke="${V.dark}" stroke-width="4"/><path d="M30 104H44" stroke="${V.dark}" stroke-width="16"/><path d="M30 104H44" stroke="#8d989e" stroke-width="10"/><path d="M42 84H150V95H54V113H150V124H42Z" ${prong}/>` + wt(on ? 78 : 134, 89) + wt(on ? 78 : 134, 119) + `<rect x="146" y="78" width="11" height="22" rx="2" fill="#e9f6fd" stroke="${V.dark}" stroke-width="2.5"/>`;
+  // the lamp
+  b += `<path d="M262 182V152H308V182Z" fill="${V.iron}" stroke="${V.dark}" stroke-width="4"/><rect x="258" y="110" width="56" height="44" rx="7" fill="${V.brassDark}" stroke="${V.dark}" stroke-width="4"/><path d="M270 110L286 94L302 110Z" fill="${V.brassDark}" stroke="${V.dark}" stroke-width="4"/><circle cx="260" cy="132" r="10" fill="${on ? '#fff' : '#cfe9f6'}" stroke="${V.dark}" stroke-width="3"/>`;
+  // the one that stands
+  b += `<rect x="424" y="152" width="62" height="30" rx="4" fill="${V.wood}" stroke="${V.dark}" stroke-width="4"/><path d="M455 152V138" stroke="${V.dark}" stroke-width="16"/><path d="M455 152V138" stroke="#8d989e" stroke-width="10"/><path d="M435 140V30H446V128H464V30H475V140Z" ${prong}/>` + wt(440, on ? 70 : 44) + wt(470, on ? 70 : 44) + `<rect x="430" y="22" width="22" height="11" rx="2" fill="#e9f6fd" stroke="${V.dark}" stroke-width="2.5"/>`;
+  // the Baron's plate, with its back to the room
+  b += `<g transform="rotate(-9 372 150)"><rect x="342" y="112" width="58" height="68" rx="3" fill="${V.woodDark}" stroke="${V.dark}" stroke-width="4"/><path d="M342 146H400M371 112V180" stroke="${V.wood}" stroke-width="4"/></g>`;
+  // and what is on the tiles
+  return b + (on ? `<g transform="translate(300 44)"><circle r="58" fill="#8fd8ff" opacity=".1"/><polyline points="${chord(FORK_HUMPS[0], FORK_HUMPS[1], 46, 36)}" fill="none" stroke="#7fd0ff" stroke-width="7" opacity=".25"/><polyline points="${chord(FORK_HUMPS[0], FORK_HUMPS[1], 46, 36)}" fill="none" stroke="#d8f2ff" stroke-width="2.4"/></g>` : `<circle class="slowblink" cx="300" cy="44" r="4" fill="#d8f2ff"/><circle cx="300" cy="44" r="14" fill="#8fd8ff" opacity=".14"/>`);
+}
+
 /* ---- the slab, and where the four clamps lie ---- */
 const CLAMPS = [['skull', 'blue', 72, 76], ['heart', 'red', 160, 68], ['hand', 'yellow', 244, 100], ['foot', 'green', 470, 64]];
 const DUMB_MARKS = ['skull', 'heart', 'hand', 'foot'];
@@ -874,6 +898,7 @@ const POS3 = {
   gauges:   { x: 77.5,  y: 42.2, w: 18.75, h: 15.6 },
   locker:   { x: 86.9,  y: 62.2, w: 8.75,  h: 26.7 },
   dumb:     { x: 69.4,  y: 66.1, w: 11.25, h: 26.7 },
+  forks:    { x: 5.8,   y: 42.4, w: 29,    h: 20 },
 };
 
 const ROOM3 = {
@@ -885,7 +910,7 @@ const ROOM3 = {
   entryBeat:"On the slab, the leather straps lie neatly unbuckled — not torn. It took its time. It folded them.",
   entrySound:'it',
   completeText:"The dumbwaiter rattles down to you with the tower key on its shelf. Somewhere below, in the dark of the cellar, something begins — slowly, in a voice like wet gravel — to hum the tune you played on the organ.",
-  chain:`The four gauges read ${GAUGES.join(', ')} from the left — one is plain, one is numbered the other way round, one only at every fifth mark, and one from the top down: the locker's keypad takes ${LOCKER_CODE}, and in the locker is the fuse the dumbwaiter's call box is missing → on the chalkboard the heavier pan always rides lower: green is lighter than yellow, yellow than purple, purple than red and red than blue, and the jar rack has a feather at one end and an anvil at the other: ${LIGHT_TO_HEAVY.join(', ')} → with the jars racked the slab wakes, and its four clamps glow blue at the head, red at the heart, yellow at the hand and green at the foot → the dumbwaiter's call wheels are marked head, heart, hand and foot: ${DUMB.join(', ')}.`,
+  chain:`The four gauges read ${GAUGES.join(', ')} from the left — one is plain, one is numbered the other way round, one only at every fifth mark, and one from the top down: the locker's keypad takes ${LOCKER_CODE}, and in the locker is the fuse the dumbwaiter's call box is missing → on the chalkboard the heavier pan always rides lower: green is lighter than yellow, yellow than purple, purple than red and red than blue, and the jar rack has a feather at one end and an anvil at the other: ${LIGHT_TO_HEAVY.join(', ')} → the Baron's plate has ${FORK_HUMPS[0]} humps along the top and ${FORK_HUMPS[1]} up the side, so the fork by the wall takes its weight on the ${ordinal(FORK_NOTCHES[0])} notch from the handle and the fork by the plate on the ${ordinal(FORK_NOTCHES[1])}, and they are struck together → with the jars racked and the forks in tune the slab wakes, and its four clamps glow blue at the head, red at the heart, yellow at the hand and green at the foot → the dumbwaiter's call wheels are marked head, heart, hand and foot: ${DUMB.join(', ')}.`,
   objects:[
     { id:'gauges', icon:'⏲️', name:'The Gauges', pos:POS3.gauges,
       desc:"Four gauges on one panel, made by four different hands, and each one reads its own way.",
@@ -917,10 +942,23 @@ const ROOM3 = {
           "The chalkboard weighs the jars two at a time, and the heavier pan always rides lower. Put them in order from the lightest, at the feather, to the heaviest, at the anvil.",
           `Feather to anvil: ${LIGHT_TO_HEAVY.join(', ')}.`
         ],
-        solvedText:"The last jar seats, and the rack hums. Across the room, something on the slab answers." } },
-    { id:'slab', icon:'⚡', name:'The Slab', pos:POS3.slab, needs:'rack',
+        solvedText:"The last jar seats, and the whole rack hums on its shelf. There is charge in this room again, and only one place it was ever meant to go." } },
+    { id:'forks', icon:'🎼', name:"The Baron's Forks", pos:POS3.forks, ringAt:[55,68],
+      desc:"Two tuning forks as long as your arm, a mirror on the tip of each, and one lamp between them. Strike them, and the light has something to say to the wall.",
+      sprite:st=>ART.sprite(POS3.forks, 500, 186, forksBody(st)),
+      puzzle:{ type:'pair', opens:'power', ends:[{ id:'forks-wall', label:'Fork by the wall' }, { id:'forks-plate', label:'Fork by the plate' }], notches:FORK_NOTCHES,
+        gm:`the wall's fork with its weight on the ${ordinal(FORK_NOTCHES[0])} notch from the handle, the plate's on the ${ordinal(FORK_NOTCHES[1])}, and both ringing at once`,
+        hints:[
+          "One fork alone only draws a line. Strike them both and the light draws a shape. One of you can see that shape, and the other has the Baron's plate of the shape it ought to be.",
+          "The fork by the wall moves the light up and down, the other from side to side. Slide a weight toward the tip and that fork slows. Count the humps on the plate, along the top and then up the side, and make the wall match.",
+          `${FORK_HUMPS[0] === 5 ? 'Five' : FORK_HUMPS[0]} humps along the top and ${FORK_HUMPS[1] === 3 ? 'three' : FORK_HUMPS[1]} up the side. Counting notches from the handle, the wall's fork wants its weight on the ${ordinal(FORK_NOTCHES[0])} and the plate's on the ${ordinal(FORK_NOTCHES[1])}. Then strike them both.`
+        ],
+        solvedText:"The light comes round square and stands on the tiles exactly as the Baron drew it. The two notes run together into one, and every wire in the room takes it up.",
+        solveBeat:"The forks go quiet. A third note, lower than either, goes on a moment longer from somewhere under the floor.",
+        beatSound:'it' } },
+    { id:'slab', icon:'⚡', name:'The Slab', pos:POS3.slab, needs:['rack','forks'],
       desc:"Four clamps on the slab are glowing, each where a part of something once lay — and each a different colour.",
-      deadDesc:"The slab, empty. Four dead clamps on wires lie where a head, a heart, a hand and a foot were strapped. Nothing is feeding them.",
+      deadDesc:"The slab, empty. Four dead clamps lie where a head, a heart, a hand and a foot were strapped. One wire runs to the jars and one to the forks, and it wants them both.",
       figure:ART.svg(520, 180, slabBody(true)), deadFigure:ART.svg(520, 180, slabBody(false)),
       sprite:st=>ART.sprite(POS3.slab, 520, 180, slabBody(st.live)) },
     { id:'dumb', icon:'🛗', name:'The Dumbwaiter', pos:POS3.dumb, needs:'locker',
@@ -932,7 +970,7 @@ const ROOM3 = {
         miss:"Far below, a bell rings once, and nothing comes.",
         hints:[
           "Four wheels of colours: a head, a heart, a hand and a foot. Something in this room was put together from exactly those.",
-          "The slab's four clamps are dead until the jar rack is set right. Then each one glows its own colour, where a head, a heart, a hand and a foot lay.",
+          "The slab's four clamps are dead until the jars are racked right and the forks are in tune. Then each one glows its own colour, where a head, a heart, a hand and a foot lay.",
           `Head ${DUMB[0]}, heart ${DUMB[1]}, hand ${DUMB[2]}, foot ${DUMB[3]}.`
         ],
         solvedText:"Chains rattle in the shaft, and the dumbwaiter comes up out of the dark with one thing on its shelf: the key to the tower stair." } },
