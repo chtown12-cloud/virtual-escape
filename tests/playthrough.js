@@ -289,7 +289,12 @@ async function runClassic(page, id) {
     if (note.length < 40) throw new Error(`[${id}] the last room says nothing before you leave`);
     await clickThrough('#continue-btn');
   }
-  await page.waitForSelector('.end-card', { timeout: 12000 });
+  // the ending is drawn (tests/ending.js watches it through); here it is only seen to start, and is let go
+  await page.waitForSelector('#scene .film-shot', { timeout: 6000 });
+  await page.waitForTimeout(700);
+  if (await page.locator('.end-card').count()) throw new Error(`[${id}] the score card did not wait for the ending`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.end-card', { timeout: 3000 });
   const card = await page.textContent('.end-card');
   const title = String(game.victory || '').replace(/[^A-Za-z ]/g, '').trim();
   if (title && !card.includes(title)) throw new Error(`[${id}] no victory text`);

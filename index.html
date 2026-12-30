@@ -428,7 +428,7 @@ pre.share{text-align:left;background:#0a1416;border:1px solid #2c4144;border-rad
 body.film #film-bars::before,body.film #film-bars::after{height:7vh}
 body.film-over #film-bars::before,body.film-over #film-bars::after{height:0}
 .film-shot,.film-shot svg{position:absolute;inset:0;width:100%;height:100%}
-#film-say{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:36;width:90vw;text-align:center;pointer-events:none;
+#film-say{position:fixed;left:50%;bottom:max(9vh,calc(52vh - 28.125vw));transform:translateX(-50%);z-index:36;width:90vw;text-align:center;pointer-events:none;
   font-family:var(--font-body);font-style:italic;font-size:clamp(1.05rem,2vw,1.8rem);line-height:1.35;color:#f6ecd8;text-wrap:balance;
   text-shadow:0 0 3px #000,0 2px 4px #000,0 0 26px #000;opacity:0;transition:opacity .45s}
 #film-say.on{opacity:1}
@@ -450,8 +450,11 @@ body.phone.film #phone-root{display:none}
 body.phone.film:not(.film-over){background:#000}
 body.phone.film:not(.film-over) #phone-scene svg{opacity:1;filter:none}
 body.phone.film:not(.film-over) #phone-scene::after{display:none}
-body.phone.film #film-say{bottom:auto;top:calc(50% + 28.2vw + 14px);font-size:1.1rem}
-@media (orientation:landscape){ body.phone.film #film-say{top:auto;bottom:9vh} }
+body.phone.film #film-say{font-size:1.1rem}
+body.phone.film-over .screen-center{padding-top:62px}
+#phone-scene .film-shot svg{margin:auto;width:min(100vw,177.78vh);height:min(100vh,56.25vw);width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)}   /* exactly the picture: nothing spills past its edges */
+/* held upright, the words go under the picture instead of on it */
+@media (orientation:portrait){ body.film #film-say{bottom:auto;top:calc(50% + 28.2vw + 14px)} }
 
 #room-complete{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);z-index:45;text-align:center;background:rgba(10,22,20,.94);border:1px solid var(--teal-hi);border-radius:14px;padding:18px 30px;box-shadow:0 14px 40px rgba(0,0,0,.7);max-width:min(680px,92vw);animation:modalin .4s ease-out}
 #room-complete p{font-style:italic;margin-bottom:12px;font-size:.95rem}

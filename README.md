@@ -22,8 +22,11 @@ monster delivered through narrative beats, and a synthesized soundscape in which
 every room has its own echo and half a dozen things that can happen in it (surf,
 gulls and a halyard on the mast; coolant in the pipes of a steel hall; thunder
 rolling round a tower; wind on a guy-wire; the joints in the rails). The monster
-has a sound of its own, and it is nearer in every room. No image or audio
-files — everything is generated in the browser.
+has a sound of its own, and it is nearer in every room. Then there is the way
+out: half a minute of film, drawn, different in every story and with a tune of
+its own, in which everybody who joined gets away as themselves — and in which
+you see, once, what it was. No image or audio files — everything is generated
+in the browser.
 
 **How the puzzles work.** Every scenario is built the way a physical escape room is: locks that look like
 locks, and whatever opens each one somewhere else in the room. A padlock with
@@ -185,8 +188,9 @@ mode is recorded on the score card so runs stay comparable.
   before you commit.
 - Wrong answers cost **+0:05**.
 - Time out → continue in overtime (rating capped) or restart.
-- Victory screen: team emoji + name + finishing time, full stats, themed
-  rating, and a downloadable PNG score card.
+- Victory: the story's own ending (SKIP, Esc or Enter if you would rather
+  not), then team emoji + name + finishing time, full stats, themed rating,
+  and a downloadable PNG score card.
 
 ## Facilitator setup
 
@@ -307,10 +311,19 @@ Line):
   not one audio file. Beds that never stop (sea, rain, the rails), things that
   happen now and then and stand somewhere (left, right, near, far), what your
   hands do to a lock, and an echo worked out for each room. No music until you
-  are out. The shared screen plays the place; a phone plays only the lock in
+  are out; then five tunes, one to a story. The shared screen plays the place; a phone plays only the lock in
   its owner's hands, and the sound button goes from locks to everything to off.
   To hear it all without playing: [`tests/listen.html`](tests/listen.html), or
   on the live site <https://chtown12-cloud.github.io/virtual-escape/tests/listen.html>.
+- **`lib/ending.js`** — the projector: plays a story's ending on the stage the
+  rooms were played on (and across the middle of a phone), shot by shot, with
+  the crew's own faces in it. It holds the drawing kit the five films share.
+  Somebody who has asked their device for less movement gets the same story in
+  still pictures. `victory()` in `index.html` runs it, and if it cannot be
+  downloaded the score card tells the story in words instead.
+- **`endings/*.js`** — one film to a story, self-registering via
+  `registerEnding({...})`. About 18 KB each, fetched with the projector when
+  the crew reaches the last room and never before.
 - **`scenarios/index.js`** — the front page: each story's name, picture, badges
   and number of locks. It is all a visitor downloads until they pick one; a
   story's rooms arrive with the click (`loadStory()`), and on a phone while the
@@ -326,4 +339,5 @@ Line):
   [PUZZLES.md](PUZZLES.md) for the shape of a clue and a lock.
 
 Adding a sixth scenario = one new file in `scenarios/` plus its entry in
-`scenarios/index.js`.
+`scenarios/index.js`, and one in `endings/` (without it the story ends with
+the score card).

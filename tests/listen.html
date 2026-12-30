@@ -28,7 +28,13 @@ const LIST=[]; const registerStories=l=>LIST.push(...l), registerScenario=s=>Obj
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sc=null, on=-1, timer=0;
 const load=id=>new Promise((ok,no)=>{ const s=LIST.find(x=>x.id===id); if(s.rooms) return ok(s); const t=document.createElement('script'); t.src='../scenarios/'+id+'.js'; t.onload=()=>ok(s); t.onerror=no; document.head.append(t); });
-function stop(){ clearTimeout(timer); on=-1; SOUND.room(null,{}); document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed','false')); }
+let tune=0;
+/** The tune under the last half minute, phrase after phrase, as it goes on behind the score card. */
+function theme(id,btn){
+  const was=tune; stop(); if(was) return;
+  btn.setAttribute('aria-pressed','true'); SOUND.start(); let n=0; const next=()=>{ const long=SOUND.phrase(id,n++,.1); tune=setTimeout(next,long*1000); }; next();
+}
+function stop(){ clearTimeout(timer); clearTimeout(tune); tune=0; document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed','false')); on=-1; SOUND.room(null,{}); document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed','false')); }
 function room(i){
   if(on===i) return stop();
   clearTimeout(timer); on=i; SOUND.start(); SOUND.room(sc.id,{ambience:sc.ambience[i],acoustics:sc.acoustics[i]});
@@ -40,10 +46,10 @@ async function pick(id){
   const near=['far off, in room 1','room 2','room 3','close, in room 4'], n=[.12,.38,.62,.86];
   $('story').innerHTML='<h2>Rooms</h2><div class="row">'+sc.rooms.map((r,i)=>`<button data-room="${i}" aria-pressed="false">${esc(r.name)}<small>${sc.events[i].map(e=>e.s).join(', ')}</small></button>`).join('')+'</div>'
     +'<h2>What is in it with you</h2><div class="row">'+near.map((t,i)=>`<button data-it="${n[i]}">${t}</button>`).join('')+'<button data-dark="1">the lights fail<small>while a room is playing</small></button></div>'
-    +'<h2>Locks opening</h2><div class="row">'+sc.rooms.flatMap(r=>r.objects.filter(o=>o.puzzle).map(o=>`<button data-open="${o.puzzle.opens}">${esc(o.name)}</button>`)).join('')+`<button data-open="${sc.finale}">Getting away</button></div>`
+    +'<h2>Locks opening</h2><div class="row">'+sc.rooms.flatMap(r=>r.objects.filter(o=>o.puzzle).map(o=>`<button data-open="${o.puzzle.opens}">${esc(o.name)}</button>`)).join('')+`<button data-open="${sc.finale}">Getting away</button><button data-theme="${sc.id}" aria-pressed="false">The tune it goes out on<small>press again to stop</small></button></div>`
     +'<h2>Under the story lines</h2><div class="row">'+sc.wrongBeats.map((b,i)=>`<button data-beat="${sc.wrongSounds[i]}"><small>${esc(b)}</small></button>`).join('')+'</div>';
 }
 $('stories').innerHTML=LIST.map(s=>`<button data-id="${s.id}" aria-pressed="false">${s.icon} ${esc(s.title)}</button>`).join('');
 document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; SOUND.start(); const d=b.dataset;
-  if(d.id) pick(d.id); else if(d.room) room(+d.room); else if(d.it) SOUND.it(+d.it,{near:true}); else if(d.dark) SOUND.blackout(2300,.8,sc.intrusions.keeps); else if(d.open) SOUND.open(d.open); else if(d.beat) SOUND.beat(d.beat); });
+  if(d.id) pick(d.id); else if(d.room) room(+d.room); else if(d.it) SOUND.it(+d.it,{near:true}); else if(d.dark) SOUND.blackout(2300,.8,sc.intrusions.keeps); else if(d.open) SOUND.open(d.open); else if(d.theme) theme(d.theme,b); else if(d.beat) SOUND.beat(d.beat); });
 </script></body></html>
