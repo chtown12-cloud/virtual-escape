@@ -629,14 +629,17 @@ async function byEye(p, src, lock, t, reopen) {
             .map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
           const fig = document.querySelector('#modal .obj-fig svg, #modal .lock-fig svg, #modal .lk-combo, #modal .lk-dir, #modal .lk-clock, #modal .lk-levers, #modal .lk-keys, #modal .lk-tiles, #modal .lk-tune, #modal .lk-levels, #modal .lk-pad, #modal .lk-hold, #modal .pair-fig svg');
           const fr = fig ? fig.getBoundingClientRect() : null;
-          return { spill: wide.some(r => r.left < -1 || r.right > vw + 1), side: document.documentElement.scrollWidth > vw + 1, w: fr ? fr.width : 0, vw };
+          const x = document.querySelector('#modal .close-x').getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(document.querySelector('#modal h3'));
+          const under = [...words.getClientRects()].some(r => r.bottom > x.top && r.top < x.bottom && r.right > x.left - 2);
+          return { under, spill: wide.some(r => r.left < -1 || r.right > vw + 1), side: document.documentElement.scrollWidth > vw + 1, w: fr ? fr.width : 0, vw };
         });
         const tag = state === 'live' ? o.id : `${o.id} (${state})`;
         hand.hit(!m.spill && !m.side, `${tag} runs off the side of a phone`);
+        hand.hit(!m.under, `${tag}: its title runs under the button that closes it`);
         if (!o.needs || state !== 'live' || true) hand.hit(m.w >= Math.min(220, m.vw * 0.55), `${tag} is only ${Math.round(m.w)}px across on a phone`);
       }
     }
-    hand.report('on a phone, every lock and drawing fits the width and is big enough to work');
+    hand.report('on a phone, every lock and drawing fits the width and is big enough to work, and every title is clear of the way out');
     await ctx.close();
   }
 
