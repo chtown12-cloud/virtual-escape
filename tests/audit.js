@@ -23,6 +23,9 @@
         in a scenario; no two scenarios with the same shape or the same ending.
     10. SOMETHING FOR TWO. Every story has a lock with two ends, and neither end
         is enough: what one of them shows, only the other can use.
+    11. EVERY DRAWING IS ALL THERE. The rooms, the things in them and the close-ups
+        are worked out in code. One sum that goes wrong leaves "NaN" in a path, and
+        the browser drops the rest of that shape without a word.
 
    Every scenario is built on this grammar; one that is not fails outright.
 
@@ -293,7 +296,37 @@ function saysIt(text, say) {
   return true;
 }
 
+/* 11 ── every drawing is all there */
+const HOLE = /NaN|undefined|Infinity|\[object|null/;
+function whole(where, what, drawing) {
+  if (!drawing) return;
+  const m = HOLE.exec(drawing);
+  if (m) fail(where, `${what} has a hole in it: …${drawing.slice(Math.max(0, m.index - 60), m.index + 24)}…`);
+}
+function auditDrawings(s) {
+  for (const [name, draw] of Object.entries(s.scenes)) {
+    const parts = draw();
+    if (typeof parts === 'string') whole(`${s.id} (${name})`, 'the room', parts);
+    else for (const [part, d] of Object.entries(parts)) whole(`${s.id} (${name})`, `the room (${part})`, d);
+  }
+  for (const room of s.rooms) for (const o of room.objects) {
+    const at = `${s.id} [${o.id}]`, p = o.puzzle || {};
+    // shut, live and open; with nothing else in the room opened, and with everything it follows opened
+    const open = (yes) => Object.fromEntries([].concat(o.needs || [], o.watches || []).map(id => [id, yes]));
+    for (const st of [[0, 0, 0], [0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 1, 1, 1]].map(([solved, live, others, alone]) => ({ solved: !!solved, live: !!live, open: open(!!others), alone: !!alone }))) {
+      if (typeof o.sprite === 'function') whole(at, `the thing in the room (${JSON.stringify(st)})`, o.sprite(st));
+      if (typeof o.deadFigure === 'function') whole(at, 'the close-up before it is live', o.deadFigure(st));
+    }
+    whole(at, 'the thing in the room', typeof o.sprite === 'string' && o.sprite);
+    whole(at, 'the close-up before it is live', typeof o.deadFigure === 'string' && o.deadFigure);
+    for (const [what, d] of [['the close-up', o.figure], ['the lock', p.figure], ['its plate', p.plate], ['what is inside', p.inside && p.inside.figure]]) whole(at, what, d);
+    const two = p.type === 'pair' && PAIR.defs[`${s.id}/${o.id}`];
+    if (two) for (const e of p.ends) whole(at, `the ${e.label} end`, two.draw(e.id, { o, me: two.fresh(e.id, o), them: two.fresh(p.ends.find(x => x !== e).id, o), first: e === p.ends[0] }));
+  }
+}
+
 function auditClassic(s) {
+  auditDrawings(s);
   const ids = new Set();
   const kinds = new Map();
   let locks = 0, clues = 0;
