@@ -61,9 +61,16 @@ function helpers(page) {
       }
     }
   };
-  const closeObj = async () => {
-    if (await page.evaluate(() => !document.getElementById('overlay').classList.contains('hidden'))) await clickThrough('.close-x');
-    await page.waitForFunction(() => document.getElementById('overlay').classList.contains('hidden'), null, { timeout: 4000 });
+  /* A card slides in, and a press aimed while it is still moving can land
+     beside the X (one in about a thousand). A player presses again; so does this. */
+  const closeObj = async (tries = 4) => {
+    const shut = () => document.getElementById('overlay').classList.contains('hidden');
+    for (let i = 0; i < tries; i++) {
+      if (await page.evaluate(shut)) return;
+      await clickThrough('.close-x');
+      if (await page.waitForFunction(shut, null, { timeout: 1500 }).then(() => true, () => false)) return;
+    }
+    throw new Error('an object would not close');
   };
   return { clearBeat, clickThrough, openObj, closeObj };
 }
