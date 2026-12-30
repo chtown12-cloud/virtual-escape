@@ -147,7 +147,7 @@
           + `<g clip-path="url(#dc-lens)"><rect x="12" y="12" width="396" height="276" fill="#020406"/><g transform="translate(210 150)"><g data-p="view"></g></g><g data-p="static"></g>`
           + `<radialGradient id="dc-fall" cx=".5" cy=".55" r=".62"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".74"/></radialGradient><rect x="12" y="12" width="396" height="276" fill="url(#dc-fall)"/></g>`
           + `<rect x="12" y="12" width="396" height="276" rx="20" fill="none" stroke="#31465c" stroke-width="6"/><circle class="slowblink" cx="36" cy="36" r="6" fill="#d2543f"/>`
-          + `<g data-do="go:w"><rect x="298" y="20" width="102" height="34" rx="9" fill="#0a1016" stroke="#4a6880" stroke-width="2.5"/>${A.words(349, 43, 'WIND IN', { size: 17, face: 'label', fill: '#cfe4f0', spacing: 1 })}</g>`
+          + `<g data-do="go:w"><rect x="286" y="12" width="122" height="56" opacity="0"/><rect x="298" y="20" width="102" height="34" rx="9" fill="#0a1016" stroke="#4a6880" stroke-width="2.5"/>${A.words(349, 43, 'WIND IN', { size: 17, face: 'label', fill: '#cfe4f0', spacing: 1 })}</g>`
           + btn(12, 90, 'l', turn(57, 1)) + btn(110, 97, 'f', arrow(158, 0)) + btn(213, 97, 'b', arrow(262, 180)) + btn(318, 90, 'r', turn(363, -1)));
       }
       let b = `<rect width="${W}" height="${H}" rx="22" fill="#141c24"/><rect x="5" y="5" width="410" height="390" rx="18" fill="none" stroke="#31465c" stroke-width="4"/><rect x="36" y="14" width="348" height="290" rx="14" fill="#04110d" stroke="#24513f" stroke-width="5"/>`;
@@ -217,6 +217,6 @@
         if (r) { const q = (performance.now() - r.t) / 1100, e = root.querySelector('[data-p="rung"]'); if (q >= 1) { root._rung = null; e.setAttribute('opacity', 0); } else { e.setAttribute('cx', CX(r.c)); e.setAttribute('cy', CY(r.c)); e.setAttribute('r', (((q * 3) % 1) * 46).toFixed(0)); e.setAttribute('opacity', (1 - q).toFixed(2)); } }
       }
     },
-    rules: { net, stir, STEP },         // for the tests
+    rules: { net, stir, STEP, STAYS },  // for the tests
   });
 })();

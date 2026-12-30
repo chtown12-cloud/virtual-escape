@@ -788,6 +788,13 @@ body:not(.phone) #modal.solo .obj-fig{margin:10px auto 0;padding:0;background:no
 #modal.solo .obj-fig svg{max-height:58vh;margin:0 auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 #modal.solo .hints{margin-top:14px;padding-top:10px;text-align:center}
 #modal.solo .hint-text{text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
+/* There is more room at the side of a lock than under it: hints that do not fit below go there, before anything is made smaller */
+body:not(.phone) #modal.solo.beside{width:min(1360px,100%)}
+#modal.beside .ex-solo{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:repeat(6,auto) 1fr;column-gap:28px}
+#modal.beside .ex-solo>*{grid-column:1}
+#modal.beside .ex-solo>h3,#modal.beside .ex-solo>.obj-desc{grid-column:1/-1}
+body:not(.phone) #modal.beside .hints{grid-column:2;grid-row:3/-1;margin-top:14px;padding:2px 0 0 24px;border-top:none;border-left:1px solid rgb(var(--rule,120 160 160) / .14);text-align:left}
+#modal.beside .hint-cost{display:block;margin:6px 0 2px}
 #modal.solo .puzzle-box{border:none;background:none;padding:6px 0 0;margin-top:6px}
 .inside{margin-top:6px}
 .inside-name{font-family:var(--font-label);letter-spacing:2.5px;font-size:.78rem;color:var(--dim);text-transform:uppercase;margin-top:8px}
@@ -1069,11 +1076,21 @@ body:not(.phone) .lk-tiles{width:min(100%,calc((100vh - 300px) * var(--whole,1.6
 .pair-btn:hover{background:rgba(0,0,0,.6)}
 .pair-wait{padding:50px 10px;color:var(--dim)}
 body.phone .lock.pair{width:calc(100% + 36px);margin-left:-18px}
+/* in the hand the picture comes first, because something in it may be moving; what it is about is underneath */
+body.phone #modal.two-ends .ex-solo{display:flex;flex-direction:column}
+body.phone #modal.two-ends .obj-desc{order:1;margin-top:10px}
+body.phone #modal.two-ends .hints{order:2}
+body.phone .pair-fig svg{max-height:86vh;max-height:86svh}
 /* one pair of hands and a small screen: both ends, one above the other, and all of it in view */
 body.phone .lock.pair.both{flex-direction:column;gap:12px;align-items:center}
 body.phone .pair.both .pair-end{flex:none;max-width:100%;width:100%}
-body.phone .pair.both .pair-fig svg{max-height:40vh}
+body.phone .pair.both .pair-fig svg{max-height:40vh;max-height:40svh}
 body.phone .pair.both .pair-name{margin-bottom:3px}
+@media (orientation:landscape){
+  body.phone .lock.pair.both{flex-direction:row}
+  body.phone .pair.both .pair-end{flex:1 1 0;width:auto}
+  body.phone .pair.both .pair-fig svg{max-height:80vh;max-height:80svh}
+}
 /* somebody is standing at one end of something, waiting for another pair of hands */
 .hotspot.wanted .tag{opacity:1;border-color:#ffd98c;color:#ffe9b8}
 .hotspot.wanted .ring{border-color:#ffd98c;animation:ringpulse 1s ease-in-out infinite}
@@ -2172,7 +2189,7 @@ function openSolo(o){
     else if(pair) h+=(pairsHere()?PAIR.render(o):'<div class="pair-wait" id="pair-wait">One moment…</div>')+renderHints(o);
   }
   const m=$('modal');
-  m.className='solo'; m.dataset.obj=o.id;
+  m.className='solo'+(pair&&!dead?' two-ends':''); m.dataset.obj=o.id;
   m.innerHTML=`<button class="close-x" onclick="closeModal()">\u2715</button><div class="ex-solo">${h}</div>`;
   $('overlay').classList.remove('hidden');
   if(!(pair && pairsHere()) && MP.openObj!==o.id){     // at a lock with two ends you sit at one of them: PAIR sees to it
@@ -2190,13 +2207,14 @@ function openSolo(o){
 }
 /**
  * Nothing in the examine view may run off the bottom of the screen. Lay it
- * out, measure it, and if it still does not fit, shrink the whole pane until
- * it does. Two columns do most of the work; this is the guarantee.
+ * out, measure it, move the hints out from under the lock if that helps, and
+ * if it still does not fit, shrink the whole pane until it does. The layout
+ * does most of the work; this is the guarantee.
  */
 function fitExamine(){
   const m=$('modal'), ov=$('overlay');
   if(!m || !ov || ov.classList.contains('hidden')) return;
-  m.style.zoom='';                                     // measure at full size
+  m.style.zoom=''; m.classList.remove('beside');       // measure at full size
   /* Where the card is meant to scroll — a phone in a hand, a narrow window —
      it scrolls. Shrinking those to fit is how you end up pinching to read a
      clue. The stylesheet decides which world this is; read it off the layer
@@ -2206,6 +2224,11 @@ function fitExamine(){
   const avail=innerHeight-pad-4;                        // 4px of daylight
   let need=m.scrollHeight;
   if(need<=avail || !need) return;
+  if(innerWidth>=1180 && m.querySelector('.hint-text')){
+    m.classList.add('beside');
+    need=m.scrollHeight;
+    if(need<=avail) return;
+  }
   /* Shrinking re-wraps the text, so the first guess can come up a few pixels
      short. Take it twice rather than trusting the arithmetic. */
   let z=Math.max(.6, avail/need);

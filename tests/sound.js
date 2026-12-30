@@ -78,7 +78,7 @@ const checks = {
     check('every sound a story asks for is one there is, and every lock has its own way of opening', !bad.length, bad.slice(0, 6).join('; '));
     // and the other way about: nothing is made that nobody ever hears
     const read = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
-    const text = ALL.map(id => read(`scenarios/${id}.js`)).concat(read('lib/locks.js'), read('index.html'), read('lib/sound.js').replace(/^    [a-z]+\((v|to).*?\) \{/gm, '')).join('\n');
+    const text = ALL.flatMap(id => [read(`scenarios/${id}.js`), read(`pairs/${id}.js`)]).concat(read('lib/locks.js'), read('index.html'), read('lib/sound.js').replace(/^    [a-z]+\((v|to).*?\) \{/gm, '')).join('\n');
     const dead = await p.evaluate(() => SOUND.names).then(N => ['things', 'opens', 'hands', 'beds'].flatMap(g => N[g].filter(n => !new RegExp(`'${n}'|[{ ]${n}:\\.\\d|(THINGS|HANDS)\\.${n}\\b`).test(text)).map(n => `${g}.${n}`)));
     check('and there is none that nothing uses', !dead.length, dead.join(', '));
     await p.close();
@@ -107,6 +107,20 @@ const checks = {
     const torn = rows.filter(r => r.peak > -2); check('none of them tears', !torn.length, torn.map(r => `${r.k} peaks at ${r.peak.toFixed(1)} dB`).join(', '));
     const lost = rows.filter(r => r.small < (r.group === 'opens' ? -44 : -58)); check('and all of them can still be heard on a laptop', !lost.length, lost.map(r => `${r.k} ${r.small.toFixed(0)}`).join(', '));
     const twins = rows.filter(r => r.group === 'things' && r.same); check('nothing that happens in a room is the same twice', !twins.length, say(twins));
+  },
+
+  /* the two that are made as they are needed: a voice on a radio set, and an engine pulling */
+  async twoEnds(browser) {
+    const p = await kit(browser);
+    const got = await p.evaluate(async () => {
+      const one = async (fn) => { const m = []; for (let i = 0; i < 4; i++) m.push(measure(await render(1.5, 'erebus', fn))); return { loud: m.reduce((a, b) => a + b.loud, 0) / 4, small: Math.max(...m.map(x => x.small)), peak: Math.max(...m.map(x => x.peak)) }; };
+      return { clear: await one(() => SOUND.talk(1)), poor: await one(() => SOUND.talk(0.15)), hard: await one(() => SOUND.chuff(1)), shut: await one(() => SOUND.chuff(0.15)) };
+    });
+    const say = Object.entries(got).map(([k, m]) => `${k} ${m.loud.toFixed(0)}`).join(', ');
+    check('the voice on the radio comes up as a set is turned toward it', got.clear.loud - got.poor.loud > 6, say);
+    check('and the engine can be heard to pull', got.hard.loud - got.shut.loud > 4, say);
+    check('they sit with everything else that is in your hands', [got.clear, got.hard].every(m => m.loud > -51 && m.loud < -24 && m.peak < -2 && m.small > -58), say + `; peaks ${got.clear.peak.toFixed(1)}, ${got.hard.peak.toFixed(1)}; on a laptop ${got.clear.small.toFixed(0)}, ${got.hard.small.toFixed(0)}`);
+    await p.close();
   },
 
   /* where a sound is, and what the room does to it */

@@ -16,6 +16,7 @@
    Needs the dev server:  node dev-server.js &  then  node tests/locks.js
 */
 const { launch, devices } = require('./browser');
+const PAIRS = require('./pairmoves');
 
 const BASE = process.env.BASE || 'http://localhost:8787';
 const ASKED = process.argv.slice(2);
@@ -290,7 +291,28 @@ const KINDS = {
     t.hit(!(await isOpen(p, o.id)), `${o.id}: opened when held past ${o.past}`);
     t.hit((await penalty(p)) === before + 10, `${o.id}: a long hold did not cost five seconds`);
   },
-  async simul() {},
+  /* Two ends and one person: both of them, side by side. (Two people at it is tests/pairs.js.) */
+  async pair(p, o, t) {
+    const lock = await p.evaluate((id) => ACTIVE.id + '/' + id, o.id), on = () => p;
+    await p.waitForFunction(() => window.PAIR && PAIR.open && PAIR.open.ready, null, { timeout: 5000 });
+    const ends = await p.evaluate(() => [...document.querySelectorAll('#modal .pair-end')].map(e => { const r = e.querySelector('svg').getBoundingClientRect(); return { id: e.dataset.end, w: r.width, top: r.top, bottom: r.bottom, right: r.right }; }));
+    t.hit(ends.length === 2 && ends[0].id !== ends[1].id, `${o.id}: somebody alone gets ${ends.length} of its ends`);
+    t.hit(ends.every(e => e.w >= 380 && e.top > 0 && e.bottom < 900 && e.right < 1440), `${o.id}: its two ends come out ${ends.map(e => Math.round(e.w)).join(' and ')} wide`);
+    const [a, b] = ends.map(e => e.id), stands = async () => JSON.stringify([await PAIRS.state(p, lock, a), await PAIRS.state(p, lock, b)]);
+    // a keyboard works whichever end it is said to
+    if (await p.evaluate((lock) => !!PAIR.defs[lock].key, lock)) {
+      const was = await stands(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+      t.hit((await stands()) !== was, `${o.id}: the arrow keys do nothing`);
+    }
+    const before = await penalty(p), wrong = await PAIRS.fumble(on, lock);
+    if (wrong) await p.waitForFunction((n) => S.penaltySec >= n, before + 5, { timeout: 4000 }).catch(() => {});
+    const cost = (await penalty(p)) - before;
+    t.hit(!(await isOpen(p, o.id)) && cost === (wrong ? 5 : 0), `${o.id}: worked wrong it ${await isOpen(p, o.id) ? 'opened' : `cost ${cost} seconds`}`);
+    if (wrong) t.hit(await failed(p), `${o.id}: worked wrong it says nothing`);
+    await p.waitForTimeout(300);
+    const left = await stands(); await reopen(p, o.id); await p.waitForTimeout(100);
+    t.hit((await stands()) === left, `${o.id}: forgets how it stood when you walk away`);
+  },
 };
 
 /** Something that turns: it turns, stays turned, comes back round after its own number of steps, and undoes. */
@@ -605,13 +627,13 @@ async function byEye(p, src, lock, t, reopen) {
           const vw = innerWidth;
           const wide = [...document.querySelectorAll('#modal .lock > *, #modal .obj-fig, #modal .obj-fig svg, #modal .lk-try')]
             .map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
-          const fig = document.querySelector('#modal .obj-fig svg, #modal .lock-fig svg, #modal .lk-combo, #modal .lk-dir, #modal .lk-clock, #modal .lk-levers, #modal .lk-keys, #modal .lk-tiles, #modal .lk-tune, #modal .lk-levels, #modal .lk-pad, #modal .lk-hold');
+          const fig = document.querySelector('#modal .obj-fig svg, #modal .lock-fig svg, #modal .lk-combo, #modal .lk-dir, #modal .lk-clock, #modal .lk-levers, #modal .lk-keys, #modal .lk-tiles, #modal .lk-tune, #modal .lk-levels, #modal .lk-pad, #modal .lk-hold, #modal .pair-fig svg');
           const fr = fig ? fig.getBoundingClientRect() : null;
           return { spill: wide.some(r => r.left < -1 || r.right > vw + 1), side: document.documentElement.scrollWidth > vw + 1, w: fr ? fr.width : 0, vw };
         });
         const tag = state === 'live' ? o.id : `${o.id} (${state})`;
         hand.hit(!m.spill && !m.side, `${tag} runs off the side of a phone`);
-        if (!o.needs || state !== 'live' || true) hand.hit(m.w >= Math.min(220, m.vw * 0.55) || o.type === 'simul', `${tag} is only ${Math.round(m.w)}px across on a phone`);
+        if (!o.needs || state !== 'live' || true) hand.hit(m.w >= Math.min(220, m.vw * 0.55), `${tag} is only ${Math.round(m.w)}px across on a phone`);
       }
     }
     hand.report('on a phone, every lock and drawing fits the width and is big enough to work');

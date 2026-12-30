@@ -7,6 +7,9 @@
    tried again: on the title screen, on a phone that is joining, and on a
    device taking over the shared screen.
 
+   The locks with two ends (pairs/) come later still, once a crew is in the
+   game; the same goes for them, from the lock that is waiting for one.
+
      node dev-server.js &            # port 8787, or BASE=http://…
      node tests/loading.js
 */
@@ -23,7 +26,8 @@ const shown = (p, id) => p.evaluate((id) => !document.getElementById(id).classLi
 async function open(browser, url, story, size = { width: 1280, height: 720 }) {
   const ctx = await browser.newContext({ viewport: size });
   await ctx.route(/gstatic\.com|firebaseio\.com|firebasedatabase\.app/, (r) => r.abort());
-  const asked = [], errors = [];
+  const asked = [], errors = [], sent = [];
+  ctx.on('request', (r) => sent.push(new URL(r.url()).pathname));
   await ctx.route(/scenarios\/[a-z]+\.js/, async (r) => {
     const id = /scenarios\/([a-z]+)\.js/.exec(r.request().url())[1];
     if (id !== 'index') { asked.push(id); if (story) return story(r, asked.length); }
@@ -31,7 +35,7 @@ async function open(browser, url, story, size = { width: 1280, height: 720 }) {
   });
   const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(BASE + url, { waitUntil: 'domcontentloaded' });      // not 'load', which would wait for the story as well
-  return { p, ctx, asked, errors };
+  return { p, ctx, asked, errors, sent };
 }
 const later = (ms) => async (r) => { await new Promise((f) => setTimeout(f, ms)); return r.continue().catch(() => {}); };
 
@@ -108,6 +112,21 @@ const checks = {
     check('taking over with no story to show says so, and leaves the screen to whoever has it',
       await until(take.p, () => /DID NOT ARRIVE/.test(document.getElementById('join-title').textContent)) && await h.p.evaluate(() => NET.state.host.id === NET.playerId));
     await take.ctx.close(); await h.ctx.close();
+  },
+  /* A lock with two ends: nobody waits for one on the way in, and one that is lost says so and can be asked for again. */
+  async pairs(b) {
+    const two = (sent) => sent.filter((f) => /pair/.test(f)), toLock = (p) => p.evaluate(() => { window.showBeat = () => {}; S.solved.clear(); enterRoom(2); document.getElementById('card-root').innerHTML = ''; openModal('forks'); });
+    const a = await open(b, '/?s=vorstag'); await until(a.p, () => !document.getElementById('start-btn').disabled); await a.p.waitForTimeout(400);
+    check('the locks with two ends are not part of the way in', !two(a.sent).length, two(a.sent).join(', '));
+    await a.p.click('#start-btn'); await until(a.p, () => !!S.code); await a.p.click('#qr-done');
+    check('they come once the crew is in, and only this story\'s', await until(a.p, () => window.PAIR && PAIR.has('vorstag')) && two(a.sent).join() === '/lib/pair.js,/pairs/vorstag.js', two(a.sent).join(', '));
+    await toLock(a.p); check('and the lock is there when it is opened', await until(a.p, () => document.querySelectorAll('#modal .pair-end').length === 2)); check('no JS errors on the way', !a.errors.length, a.errors.join(' | ')); await a.ctx.close();
+    for (const [what, file] of [['how its locks work', /\/pairs\/[a-z]+\.js/], ['the part they share', /\/lib\/pair\.js/]]) {
+      const l = await open(b, '/?s=vorstag'); let lose = true; await l.ctx.route(file, (r) => (lose ? r.abort() : r.continue()));
+      await until(l.p, () => !document.getElementById('start-btn').disabled); await l.p.click('#start-btn'); await until(l.p, () => !!S.code); await l.p.click('#qr-done'); await toLock(l.p);
+      check(`${what} never arrives: the lock says so`, await until(l.p, () => /did not arrive/.test((document.getElementById('pair-wait') || {}).textContent || '')));
+      lose = false; await l.p.click('#pair-wait button', { timeout: 4000 }).catch(() => {}); check('and TRY AGAIN opens it', await until(l.p, () => document.querySelectorAll('#modal .pair-end').length === 2)); await l.ctx.close();
+    }
   },
 };
 

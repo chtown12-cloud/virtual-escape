@@ -111,5 +111,6 @@
       q.beam.setAttribute('opacity', (0.05 * Math.max(mine, theirs)).toFixed(3));
     },
     figure, upright, BEATS,            // for the room, and for the tests
+    BEATS,                              // for the tests
   });
 })();

@@ -8,7 +8,8 @@
    each a real bug we have shipped:
 
      - the card fits inside the window and nothing scrolls;
-     - three revealed hints do not push it out of the window;
+     - three revealed hints do not push it out of the window, nor out of a
+       lock with two ends, whether one of them is showing or both;
      - a story beat raised mid-puzzle is held rather than dropped on top of
        the clue, and lands the moment the puzzle is closed.
 
@@ -110,8 +111,10 @@ const fit = (p) => p.evaluate(() => {
       })));
 
       const spill = [], scrolled = [], squashed = [];
+      const pairs = await p.evaluate(() => ACTIVE.rooms.flatMap((r, room) => r.objects.filter(o => o.puzzle && o.puzzle.type === 'pair').map(o => ({ room, id: o.id }))));
       for (const { room, id, state } of all) {
         await show(p, room, id, state);
+        if (state === 'live' && pairs.some(x => x.id === id)) await p.waitForSelector('#modal .pair.both', { timeout: 6000 });
         const f = await fit(p);
         const tag = state === 'live' ? id : `${id} (${state})`;
         if (f.over > 1) spill.push(`${tag} by ${f.over}px`);
@@ -135,8 +138,25 @@ const fit = (p) => p.evaluate(() => {
         await show(p, 0, first);
         for (let i = 0; i < 3; i++) { await p.click('.hint-btn', { force: true }); await p.waitForTimeout(160); }
         const f = await fit(p);
-        ok(`${shape.name}: ${first} with all three hints still fits`,
-          f.over <= 1 && f.ovScroll <= 1, `over ${f.over}px, scroll ${f.ovScroll}`);
+        ok(`${shape.name}: ${first} with all three hints still fits, and is not made small for them`,
+          f.over <= 1 && f.ovScroll <= 1 && f.zoom >= 0.82, `over ${f.over}px, scroll ${f.ovScroll}, shrunk to ${f.zoom}`);
+      }
+      /* …and a lock with two ends has two pictures and the longest hints there are. Somebody else is in the
+         game now, so it shows one end; then nobody has come to the other, and it is given both. */
+      await p.evaluate(() => fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: NET.code, playerId: 'a'.repeat(24), action: 'join', name: 'Sam', emoji: '⚓' }) }));
+      await p.waitForFunction(() => NET.state.players.length > 1, null, { timeout: 6000 });
+      for (const { room, id } of pairs) {
+        const out = [], look = async (what, ends, hints) => {
+          await p.waitForFunction((n) => document.querySelectorAll('#modal .pair-end').length === n, ends, { timeout: 6000 });
+          const f = await fit(p), seen = await p.locator('#modal .hint-text').count(), text = await p.evaluate(() => { const t = document.querySelector('#modal .hint-text'); return t ? parseFloat(getComputedStyle(t).fontSize) * parseFloat(document.getElementById('modal').style.zoom || 1) : 99; });
+          if (seen !== hints || f.over > 1 || f.ovScroll > 1 || f.zoom < 0.82 || text < 12.5) out.push(`${what}: ${seen} hints, over ${f.over}px, scroll ${f.ovScroll}, shrunk to ${f.zoom}, hints ${text.toFixed(1)}px high`);
+        };
+        await show(p, room, id); await look('one end', 1, 0);
+        for (let i = 0; i < 3; i++) { await p.click('.hint-btn', { force: true }); await p.waitForTimeout(160); }
+        await look('one end and three hints', 1, 3);
+        await p.evaluate(() => { PAIR.open.since -= 60000; }); await p.click('#pair-who [data-pair="both"]', { timeout: 6000 });
+        await look('both ends and three hints', 2, 3);
+        ok(`${shape.name}: ${id} fits from one end, and with all three hints, and with both ends as well`, !out.length, out.join('; '));
       }
       await p.close();
     }

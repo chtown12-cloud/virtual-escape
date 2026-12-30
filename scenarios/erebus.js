@@ -1046,7 +1046,7 @@ function runwaySprite(st) {
    roof. Where things are is the survey's own map, a mark to a place; how the
    sets work is in pairs/erebus.js. The voice is found three times over, and
    the marks are laid so that each line runs clean through three of them and
-   comes near no other (tests/pairs.js sees to that). */
+   comes near no other (tests/audit.js sees to that). */
 const RADIO_MAST = [84, 240];
 const RADIO_MARKS = [['mountain', 236, 42], ['flag', 294, 157], ['snowcat', 145, 161], ['cairn', 190, 101], ['penguin', 264, 97], ['drum', 189, 198], ['paw', 243, 177], ['hole', 199, 240], ['fan', 264, 240],
   ['gull', 44, 118], ['snowflake', 112, 56], ['star', 334, 62], ['skull', 380, 184], ['bell', 46, 186], ['hut', 336, 240]].map(([id, x, y]) => ({ id, at:[x, y] }));
