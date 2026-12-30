@@ -552,6 +552,7 @@ body.phone.film #phone-scene{width:100%;height:100%}
 /* Somebody is standing in every room. Open a lock, and they are standing somewhere else. */
 :is(#scene,#phone-scene) .lurk{opacity:0;transition:opacity 1.6s}
 :is(#scene,#phone-scene) .lurk.here{opacity:1}
+:is(#scene,#phone-scene) .lurk:not(.here),:is(#scene,#phone-scene) .lurk:not(.here) *{animation:none !important}   /* whatever moves in it begins when it is seen */
 /* ---------- shared SVG scene animation classes ---------- */
 .wave{transform-box:fill-box}
 .w1{animation:waveX 8s ease-in-out infinite alternate}
