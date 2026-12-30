@@ -151,7 +151,8 @@ button, twice. So a lock with two ends is held to this:
   gets an end as it was left. An end belongs to the first person at it, and
   anybody watching can ask for it. Coming back, everything is where you left it.
 - **A mistake costs what any mistake costs**, once, however many of you were
-  looking, and puts you back a little rather than to the beginning.
+  looking. It puts you back a little, and at the very worst to the start of
+  something that takes a minute.
 - **Whatever is in the story comes nearer while you are both busy.** One of the
   trees behind the gate is not a tree. The other thing on the tracker moves when
   you do.

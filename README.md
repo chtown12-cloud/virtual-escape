@@ -173,9 +173,10 @@ an in-memory store, so you can try phone play with no accounts or setup at all.
 
 **A note on privacy:** the only things stored are a self-chosen nickname, an
 emoji, which puzzle each person is sitting at, which puzzles are solved, and how
-the two ends of a lock stand while somebody is at it. No accounts, no cookies, no email, no analytics. The game never writes puzzle
-answers or hint text to the database, and a finished game deletes itself when
-the host closes the tab or hits Play Again.
+the two ends of a lock stand while somebody is at it. No accounts, no cookies,
+no email, no analytics. The game never writes puzzle answers or hint text to the
+database, and a finished game deletes itself when the host closes the tab or
+hits Play Again.
 
 **What it costs:** effectively nothing. A whole 45-minute game with five phones
 moves on the order of **1 MB** — the session is about 1.5 KB and gets pushed to

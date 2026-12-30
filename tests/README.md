@@ -83,12 +83,12 @@ and on the REST path. Then it does what people do. Nobody comes, and one phone
 is given both ends; somebody turns up late and gets theirs as it was left; a
 third takes over from one of two; they change places half way; one wanders off,
 comes back, and drops off the line; a game ends with one half open, and nothing
-of it is left in the database. And what networks do: a database that will
-not have the lock's own record, and rubbish arriving where the other half should
-be, which has to become an ordinary state that can be drawn, or nothing. A
-mistake must be paid for once however many devices saw it, and both people must
-be named for the lock at the end. `pairmoves.js` holds the hands; the
-playthrough and `locks.js` borrow them.
+of it is left in the database. And what networks do: a database that will not
+have the lock's own record, and rubbish arriving where the other half should be,
+which has to become an ordinary state that can be drawn, or nothing. A mistake
+must be paid for once however many devices saw it, and both people must be named
+for the lock at the end. `pairmoves.js` holds the hands; the playthrough and
+`locks.js` borrow them.
 
 **`loading.js`** holds a story up, or loses it, and checks what the game does:
 the front page downloads none of the five, picking one downloads that one, a
@@ -120,25 +120,25 @@ room, everybody who joined is in it, the phones leave the sound to the screen,
 a press skips it, somebody who has asked for less movement is given stills, and
 a film that never arrives leaves a score card that tells the story in words.
 
-**`locks.js`** is the other half of the playthrough: each kind of lock worked *wrong*.
-Wheels come back round; the face is a button too; a wrong try holds and costs
-five seconds; a wrong run on the compass clears itself; a lock you walk away
-from is as you left it; the tide clock holds one step either side of the span
-it accepts; the picture does not open while it is still wrong; the dial does
-not open for a sweep that only passes through; rods go where they are put and
-one a step out is enough to fail; a keypad's tick is not a try until every
+**`locks.js`** is the other half of the playthrough: each kind of lock worked
+*wrong*. Wheels come back round; the face is a button too; a wrong try holds and
+costs five seconds; a wrong run on the compass clears itself; a lock you walk
+away from is as you left it; the tide clock holds one step either side of the
+span it accepts; the picture does not open while it is still wrong; the dial
+does not open for a sweep that only passes through; rods go where they are put
+and one a step out is enough to fail; a keypad's tick is not a try until every
 place is filled; a handle let go too soon, or held straight through the mark,
 does not fire; a lock with two ends gives one person both, says what went wrong,
-and stands as it was left when you come back to it. Then the tools — the lantern shows nothing until you have it
-and goes where you point it, a card or a wheel turns, stays turned and comes
-back round after its own number of steps, a lamp that pulses is seen both lit
-and dark in every colour it claims, snow dragged across comes away and stays
-away, and a focus knob walked end to end brings each thing under it sharp at
-exactly one setting — and the drawings: every object is standing in the
-room under its own ring, a lock drawn open looks different once it is, and
-every close-up arrives big enough to read on the shared screen and on a phone
-without running off the side. It runs on whichever scenarios are on the reset
-grammar, from their own data.
+and stands as it was left when you come back to it. Then the tools — the lantern
+shows nothing until you have it and goes where you point it, a card or a wheel
+turns, stays turned and comes back round after its own number of steps, a lamp
+that pulses is seen both lit and dark in every colour it claims, snow dragged
+across comes away and stays away, and a focus knob walked end to end brings each
+thing under it sharp at exactly one setting — and the drawings: every object is
+standing in the room under its own ring, a lock drawn open looks different once
+it is, and every close-up arrives big enough to read on the shared screen and on
+a phone without running off the side. It runs on whichever scenarios are on the
+reset grammar, from their own data.
 
 **`camera.js`** drives every object in a scenario at three window shapes and
 checks the geometry rather than the look: that leaning in never shows more of
