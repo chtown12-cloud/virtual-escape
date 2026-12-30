@@ -428,8 +428,8 @@ pre.share{text-align:left;background:#0a1416;border:1px solid #2c4144;border-rad
 body.film #film-bars::before,body.film #film-bars::after{height:7vh}
 body.film-over #film-bars::before,body.film-over #film-bars::after{height:0}
 .film-shot,.film-shot svg{position:absolute;inset:0;width:100%;height:100%}
-#film-say{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:36;width:min(980px,86vw);text-align:center;pointer-events:none;
-  font-family:var(--font-body);font-style:italic;font-size:clamp(1.1rem,2.35vw,2rem);line-height:1.35;color:#f6ecd8;text-wrap:balance;
+#film-say{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:36;width:90vw;text-align:center;pointer-events:none;
+  font-family:var(--font-body);font-style:italic;font-size:clamp(1.05rem,2vw,1.8rem);line-height:1.35;color:#f6ecd8;text-wrap:balance;
   text-shadow:0 0 3px #000,0 2px 4px #000,0 0 26px #000;opacity:0;transition:opacity .45s}
 #film-say.on{opacity:1}
 #film-skip{position:fixed;right:18px;bottom:calc(3.5vh - 15px);z-index:76;height:30px;padding:0 14px;border-radius:15px;background:rgba(6,14,14,.6);
@@ -440,6 +440,7 @@ body.film #hotspots,body.film #players,body.film #objective,body.film #crew-bar,
 body.film #hud{background:none;pointer-events:none;z-index:75}
 body.film #hud>*{visibility:hidden}
 body.film #mute-btn{visibility:visible;pointer-events:auto}
+body.film-over #mute-btn{position:fixed;left:14px;top:14px}      /* the card has that corner now */
 @media (min-width:1080px){
   body.film-over .screen-center{justify-content:flex-end;padding-right:3.5vw;background:linear-gradient(90deg,rgba(3,8,9,0) 34%,rgba(3,8,9,.5) 74%)}
   body.film-over .end-card{max-width:560px}
@@ -2614,7 +2615,7 @@ function gameOver(){
   S.finished=true; SOUND.stopHeart(); clearBeats(); stopStuckWatch();
   $('end-root').innerHTML=`<div class="screen-center"><div class="end-card">
     <h2>⏳ TIME'S UP</h2>
-    <div class="team-line">${S.teamEmoji} ${esc(S.teamName)}</div>
+    <div class="team-line">${esc(teamIs().emoji)} ${esc(teamIs().name)}</div>
     <p style="font-style:italic;margin:10px 0">${ACTIVE.gameOverProse}</p>
     <div class="btn-row">
       <button class="big-btn" onclick="continueOvertime()">Press On (overtime)</button>
@@ -2645,6 +2646,7 @@ async function victory(){
   SOUND.stopHeart(); closeModal(); clearBeats(); stopStuckWatch();
   clearTimeout(roomEventTimer);
   $('room-complete').classList.add('hidden');
+  $('vignette').classList.remove('pulse'); $('vignette').style.setProperty('--tight',0);     // however close it was, it is over
   // the game is over: let the database drop this session when the host leaves
   if(window.NET && !S.isPhone) NET.armCleanup();
   // it was sent for a room ago; if it is still not here, nobody waits long for it
@@ -2654,8 +2656,7 @@ async function victory(){
 /** Who is getting away. Faces are what players chose, so they are text like any other. */
 function filmCrew(){
   const host=NET.state&&NET.state.host&&NET.state.host.id, all=(MP.active()&&NET.state&&NET.state.players)||[];
-  const screen=all.find(p=>p.id===host);
-  return { flag:esc((screen&&screen.emoji)||(!S.isPhone&&S.teamEmoji)||ACTIVE.icon||''), faces:all.filter(p=>p.id!==host).map(p=>esc(p.emoji)) };
+  return { flag:esc(teamIs().emoji), faces:all.filter(p=>p.id!==host).map(p=>esc(p.emoji)) };
 }
 function playEnding(){
   const id=ACTIVE.id, film=ENDING.films[id], loud=()=>!S.isPhone||SOUND.full, line=$('film-say');
@@ -2694,22 +2695,28 @@ function crewScores(){
   const hostId=(NET.state&&NET.state.host&&NET.state.host.id)||null;
   return NET.scoreboard().filter(p=>p.id!==hostId);
 }
+/** The team's name and badge. A phone knows itself by its owner's name, so it asks the session. */
+function teamIs(){
+  const host=NET.state&&NET.state.host&&NET.state.host.id, on=S.isPhone && ((NET.state&&NET.state.players)||[]).find(p=>p.id===host);
+  if(on) return {name:on.name==='Screen'?'THE CREW':String(on.name||''),emoji:String(on.emoji||'')};      // 'Screen': a phone that was promoted to one
+  return {name:S.teamName||'',emoji:S.teamEmoji||''};
+}
 /** `seen`: they watched it all, so the card need not tell it again. */
 function showVictoryCard(seen){
   const total=S.endElapsed+S.penaltySec;
   const rating=ratingFor(total,S.hintsUsed,S.overtime);
-  const crew=crewScores();
+  const crew=crewScores(), team=teamIs();
   const crewLine=crew.length
     ? '\n👥 ' + crew.map(p=>`${p.emoji} ${p.name} ${p.n}`).join('   ')
     : '';
   const share=
-`${S.teamEmoji} TEAM ${S.teamName} — ${ACTIVE.shareTitle}
+`${team.emoji} TEAM ${team.name} — ${ACTIVE.shareTitle}
 ⏱️ Finishing time: ${fmt(total)} (play ${fmt(S.endElapsed)} + penalties ${fmt(S.penaltySec)})
 💡 Hints used: ${S.hintsUsed}   ❌ Wrong answers: ${S.wrongCount}
 🏅 Rating: ${rating.replace(/^\S+\s/,'')}${crewLine}`;
   $('end-root').innerHTML=`<div class="screen-center"><div class="end-card">
     <h2>${ACTIVE.victoryTitle}</h2>
-    <div class="team-line">${S.teamEmoji} TEAM ${esc(S.teamName)} — ${fmt(total)}</div>
+    <div class="team-line">${esc(team.emoji)} TEAM ${esc(team.name)} — ${fmt(total)}</div>
     ${seen===true?'':`<p style="font-style:italic">${ACTIVE.victoryProse}</p>`}
     <div class="rating">${rating}</div>
     <div class="stat-grid">
@@ -2720,7 +2727,7 @@ function showVictoryCard(seen){
     </div>
     ${crew.length?`<div class="crew-scores">
       <div class="cs-head">Who cracked what</div>
-      ${crew.map(p=>`<div class="cs-row"><span class="cs-who">${p.emoji} ${esc(p.name)}</span>
+      ${crew.map(p=>`<div class="cs-row"><span class="cs-who">${esc(p.emoji)} ${esc(p.name)}</span>
         <span class="cs-bar"><i style="width:${Math.round(p.n/crew[0].n*100)}%"></i></span>
         <span class="cs-n">${p.n}</span></div>`).join('')}
     </div>`:''}
@@ -2728,7 +2735,7 @@ function showVictoryCard(seen){
       <summary>How it all fitted together</summary>
       ${ACTIVE.rooms.map(r=>`<div class="chain-room"><b>${esc(r.name)}</b><p>${esc(r.chain||'')}</p></div>`).join('')}
     </details>
-    <pre class="share" id="share-text">${share}</pre>
+    <pre class="share" id="share-text">${esc(share)}</pre>
     <div class="btn-row">
       <button class="big-btn" id="save-card-btn" onclick="saveScoreCard(event)">📸 Save Score Card</button>
       <button class="big-btn alt" onclick="playAgain()">Play Again</button>
@@ -2739,7 +2746,7 @@ function showVictoryCard(seen){
 /* --- the score card: a shareable PNG snapshot of the result --- */
 function drawScoreCard(){
   const total=S.endElapsed+S.penaltySec;
-  const rating=ratingFor(total,S.hintsUsed,S.overtime);
+  const rating=ratingFor(total,S.hintsUsed,S.overtime), team=teamIs();
   const c=document.createElement('canvas'); c.width=1200; c.height=630;
   const x=c.getContext('2d');
   const bg=x.createLinearGradient(0,0,0,630); bg.addColorStop(0,'#081414'); bg.addColorStop(1,'#0e2422');
@@ -2763,9 +2770,9 @@ function drawScoreCard(){
   x.fillText('🌙 ESCAPE THE NIGHT',600,88);
   x.fillStyle='#8fb8b2'; x.font=`24px ${FB}`;
   x.fillText((ACTIVE.title||'').toUpperCase(),600,126);
-  x.font='66px serif'; x.fillText(S.teamEmoji||'🌙',600,208);
+  x.font='66px serif'; x.fillText(team.emoji||'🌙',600,208);
   x.fillStyle='#f0e2c4'; x.font=`${DW} 46px ${FD}`;
-  x.fillText('TEAM '+(S.teamName||''),600,272);
+  x.fillText('TEAM '+team.name,600,272);
   x.fillStyle='#7fd4c4'; x.font=`700 108px ${FN}`;
   x.fillText(fmt(total),600,386);
   x.fillStyle='#ffd98c'; x.font=`${DW} 34px ${FD}`;
@@ -2779,10 +2786,10 @@ function drawScoreCard(){
     const line=crew.slice(0,6).map(p=>`${p.emoji} ${p.name} ${p.n}`).join('    ');
     x.fillText(line,600,544);
     x.fillStyle='#d8c39a'; x.font=`25px ${FB}`;
-    x.fillText(S.teamEmoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,584);
+    x.fillText(team.emoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,584);
   } else {
     x.fillStyle='#d8c39a'; x.font=`${DW} 27px ${FD}`;
-    x.fillText(S.teamEmoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,560);
+    x.fillText(team.emoji+' '+(ACTIVE.shareTitle||'ESCAPED!'),600,560);
   }
   return c;
 }
@@ -2792,7 +2799,7 @@ async function playAgain(){
 }
 function saveScoreCard(ev){
   const a=document.createElement('a');
-  a.download=('escape-the-night-'+(S.teamName||'team')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+  a.download=('escape-the-night-'+(teamIs().name||'team')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
   a.href=drawScoreCard().toDataURL('image/png');
   document.body.appendChild(a); a.click(); a.remove();
   const b=ev&&ev.target;

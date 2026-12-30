@@ -16,7 +16,7 @@
   const SOS = [0, 0, 0, 1, 1, 1, 0, 0, 0].map((long, i) => ({
     long, x: 268 + i * 128 + (i > 2 ? 14 : 0) + (i > 5 ? 14 : 0), y: (long ? 176 : 232) + [0, -14, 4, 8, -10, 6, -4, -16, 2][i],
   }));
-  const FROM = [560, 742];
+  const FROM = [560, 690];
   let clock = 500;
   SOS.forEach((f) => { f.at = clock; clock += f.long ? 560 : 330; });
   const star = (f, i, a) => `<g transform="translate(${f.x} ${f.y})"><g data-a="${a}">${glow(0, 0, f.long ? 118 : 70, RED, 0.62)}<circle r="${f.long ? 8 : 5}" fill="#ffe3cf"/></g></g>`;
@@ -28,7 +28,9 @@
       + `<path d="${[-168, -140, -108, -72, -40, -12, 18, 160].map((a, i) => frond(a, h * (0.3 + (i % 3) * 0.05))).join('')}" fill="${c}"/>`;
   };
 
-  /* The raft, side on: five logs under a deck, a patched sail, and whoever is on it. */
+  /** Log ends in a row, with their rings. */
+  const logs = (x, n, gap, r, y) => Array.from({ length: n }, (_, i) => `<ellipse cx="${x + i * gap}" cy="${y + (i % 3) * 2}" rx="${r}" ry="${r * 0.86}" fill="${i % 2 ? '#4a3122' : '#53382a'}"/><ellipse cx="${x + i * gap - 1}" cy="${y + (i % 3) * 2}" rx="${r * 0.55}" ry="${r * 0.46}" fill="none" stroke="#7a5337" stroke-width="2.4"/>`).join('');
+  /* The raft, side on: logs under a deck, a patched sail, and whoever is on it. */
   function raft(crew, sail) {
     const who = crew ? faces(crew, 7) : [], n = who.length, spots = who.map((_, i) => -236 + (n === 1 ? 170 : i * 452 / (n - 1)));
     const people = who.map((face, i) => {
@@ -44,8 +46,9 @@
       ${crew && crew.flag ? `<g transform="translate(46 -428)"><path class="flag" d="M0 0 Q30 -8 62 4 L60 44 Q30 34 0 42Z" fill="#d9cba6"/><text x="30" y="33" font-size="30" text-anchor="middle">${crew.flag}</text></g>` : ''}
       ${people}
       <path d="M-252 -52 L-330 8 L-372 44" stroke="#3a2619" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <g fill="#3b271a"><rect x="-300" y="-24" width="600" height="20" rx="9"/></g>
-      ${[-250, -132, -14, 104, 222].map((x) => `<ellipse cx="${x}" cy="8" rx="40" ry="19" fill="#4a3122"/><ellipse cx="${x}" cy="8" rx="25" ry="11" fill="none" stroke="#7a5337" stroke-width="3"/><path d="M${x - 8} -26 v36 M${x + 8} -26 v36" stroke="#b79a63" stroke-width="4"/>`).join('')}
+      ${logs(-276, 13, 46, 24, 4)}
+      <rect x="-304" y="-30" width="608" height="17" rx="6" fill="#3b271a"/><path d="M-298 -28 H296" stroke="#6b4a32" stroke-width="3" opacity=".7"/>
+      <path d="${[-230, -92, 46, 184].map((x) => `M${x - 9} -32 l4 34 M${x + 5} -32 l-3 34`).join('')}" stroke="#b79a63" stroke-width="5" fill="none"/>
       <g transform="translate(66 -196)"><path d="M0 -26 V-6" stroke="#1a120c" stroke-width="3"/>${glow(0, 8, 150, '#ffbf6a', 0.55, { cls: 'flick' })}<rect x="-8" y="-6" width="16" height="24" rx="3" fill="#ffd894"/></g>`;
   }
   /* The ship. Side on she is a row of lights that has not noticed; bow on, she has. */
@@ -82,9 +85,9 @@
             + swell(486, 5, 260, 900, '#1b2a3f', { a: 'w1', op: 0.7 }) + SOS.map((f, i) => `<g data-a="rf${i}" opacity="0">${glow(f.x, 566, f.long ? 34 : 20, RED, 0.6, { ry: f.long ? 120 : 80 })}</g>`).join('')
             + swell(560, 9, 340, 900, '#0f1c2d', { a: 'w2', op: 0.72 }) + swell(650, 12, 420, 900, '#0a1421', { a: 'w3', op: 0.8 })
             + `<path d="M0 60 Q150 96 206 176 Q214 320 184 420 Q168 560 60 700 L0 740Z M1600 0 L1430 70 Q1352 140 1364 330 Q1376 520 1530 700 L1600 720Z" fill="#04050a"/>`
-            + `<path d="M0 742 Q420 690 860 728 T1600 736 V900 H0Z" fill="#1c130f"/>` + band('M0 742 Q420 690 860 728 T1600 736 V900 H0Z', '#8a3520', 0.9, { a: 'lit' })
-            + `<g transform="translate(1046 800) rotate(-3) scale(.74)">${raft(null, false)}</g>`
-            + who.map((face, i) => person(620 - (who.length - 1) * 39 + i * 78, 812 + (i % 2) * 16, 126 + (i % 3) * 8, { face, rim: '#ff7a56', fill: '#070608', arm: i === Math.floor(who.length / 2) ? 'wave' : 'down', flip: i % 2 === 1 })).join('');
+            + `<path d="M0 690 Q420 640 860 676 T1600 684 V900 H0Z" fill="#1c130f"/>` + band('M0 690 Q420 640 860 676 T1600 684 V900 H0Z', '#8a3520', 0.9, { a: 'lit' })
+            + `<g transform="translate(1070 742) rotate(-3) scale(.74)">${raft(null, false)}</g>`
+            + who.map((face, i) => person(600 - (who.length - 1) * 41 + i * 82, 744 + (i % 2) * 14, 132 + (i % 3) * 8, { face, rim: '#ff7a56', fill: '#070608', arm: i === Math.floor(who.length / 2) ? 'wave' : 'down', flip: i % 2 === 1 })).join('');
         },
         moves: [
           ...SOS.flatMap((f, i) => [
@@ -116,7 +119,7 @@
           + `<g transform="translate(1428 486) scale(1.05)"><g data-a="ship">${glow(0, -40, 170, '#fff1d0', 0.6)}${shipBow}<path d="M0 -62 L-900 170 L-700 300Z" fill="#fff1d0" opacity=".1"/></g></g>`
           + swell(540, 9, 360, 900, '#122237', { a: 'w2', op: 0.78 }) + swell(620, 13, 460, 900, '#0c192a', { a: 'w3', op: 0.85 })
           + `<g transform="translate(930 712)"><g data-a="go"><g data-a="bob">${raft(crew, true)}</g><path data-a="wake" d="M-330 26 Q-420 18 -520 30 M-350 40 Q-470 36 -620 52 M-300 34 Q-60 46 260 32" stroke="#9fb6c4" stroke-width="4" stroke-linecap="round" fill="none" opacity=".4"/></g></g>`
-          + swell(733, 13, 540, 900, '#081321', { a: 'w4', op: 0.94 }) + glow(960, 790, 230, '#ffb45c', 0.2, { ry: 46 }),
+          + swell(722, 12, 540, 900, '#081321', { a: 'w4', op: 0.95 }) + glow(960, 776, 250, '#ffb45c', 0.22, { ry: 40 }),
         moves: [
           ['isle', { x: [0, -150], s: [1.12, 0.74] }, 0, 7600, { ease: 'ease-in-out' }],
           ['sos', { x: [40, -150], y: [0, 40], s: [1.1, 0.9], o: [1, 0.72] }, 0, 7600],
@@ -146,7 +149,9 @@
           + shade(0, 604, 1600, 300, [[0, '#2a1218', 0.55], [0.14, '#0d1420', 1], [1, '#03070c', 1]])
           + `<g data-a="red">${glow(500, 660, 200, '#ff4a2a', 0.42, { ry: 60 })}</g>`
           + swell(622, 6, 300, 900, '#160f1a', { a: 'w1', op: 0.7 }) + swell(676, 10, 400, 900, '#0b121d', { a: 'w2', op: 0.85 }) + swell(752, 15, 540, 900, '#070d16', { a: 'w3', op: 0.95 })
-          + `<g transform="translate(860 872)"><g data-a="bob"><path d="M-330 30 L-300 -26 H420 L450 30Z" fill="#1d130d"/>${[-250, -120, 10, 140, 270, 390].map((x) => `<ellipse cx="${x}" cy="-14" rx="52" ry="22" fill="#33211a"/><ellipse cx="${x}" cy="-14" rx="32" ry="12" fill="none" stroke="#6a4630" stroke-width="3"/>`).join('')}<path d="M-300 -22 Q-420 0 -560 -60" stroke="#8a7048" stroke-width="5" fill="none"/></g></g>`,
+          + `<g transform="translate(860 872)"><g data-a="bob">${Array.from({ length: 9 }, (_, i) => { const x = -330 + i * 84, b = -376 + i * 95, y = -44 + (i % 3) * 7; return `<path d="M${b} 60 L${x} ${y + 14} Q${x + 2} ${y} ${x + 38} ${y} Q${x + 74} ${y} ${x + 76} ${y + 14} L${b + 88} 60Z" fill="${i % 2 ? '#22160f' : '#1b110c'}"/><path d="M${b + 6} 56 L${x + 5} ${y + 16} Q${x + 8} ${y + 4} ${x + 30} ${y + 3}" fill="none" stroke="#7a3a22" stroke-width="3" opacity=".55"/>`; }).join('')}
+              <path d="M-372 4 Q40 -16 470 6" stroke="#7d6640" stroke-width="9" fill="none"/><path d="M-372 4 Q40 -16 470 6" stroke="#2a2014" stroke-width="9" stroke-dasharray="3 9" fill="none"/>
+              <path d="M-300 6 Q-380 -20 -470 -92 L-486 -104" stroke="#1a100b" stroke-width="13" fill="none" stroke-linecap="round"/></g></g>`,
         moves: [
           ['land', { s: [1.62, 0.98], y: [18, -4] }, 0, 9800, { ease: 'cubic-bezier(.2,.5,.3,1)' }],
           ['red', { o: [1, 0.86, 1, 0.8, 0.92, 0.66, 0.6] }, 0, 9800],
