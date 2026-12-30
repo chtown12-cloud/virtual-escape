@@ -1427,17 +1427,6 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
   id:'prospero', classic:true,
-  title:'Derelict: The Prospero',
-  sub:'deep space · forty years off course · something in the vents',
-  tagline:'Wake from cryo on a dead ship, find out what emptied it, and reach the last escape pod.',
-  icon:'🚀',
-  card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
-    <rect width="300" height="130" fill="#05070d"/>
-    ${Array.from({length:26},(_,i)=>`<circle class="tw" cx="${(i*37+10)%300}" cy="${(i*17)%120+5}" r="${.6+(i%3)*.5}" fill="#dfe8ff" style="animation-delay:${(i*.5)%4}s"/>`).join('')}
-    <g class="drift"><path d="M60 70 q20 -26 90 -28 l80 4 q26 10 22 22 q-4 12 -30 14 l-110 4 q-44 -2 -52 -16z" fill="#131c28" stroke="#26313e" stroke-width="2"/>
-    <circle class="slowblink" cx="220" cy="64" r="3.5" fill="#c94a3d"/>
-    <circle class="slowblink" cx="96" cy="60" r="3" fill="#7fd4ff" style="animation-delay:1s"/></g>
-  </svg>`,
   titleFx:'stars', titleLightning:false,
   titleArt:`<svg viewBox="0 0 560 200">
     ${Array.from({length:40},(_,i)=>`<circle class="tw" cx="${(i*53+12)%560}" cy="${(i*23)%190+5}" r="${.6+(i%3)*.6}" fill="#dfe8ff" style="animation-delay:${(i*.4)%4}s"/>`).join('')}
@@ -1454,7 +1443,6 @@ registerScenario({
     "One escape pod remains, aft, past the decks the crew welded shut. Wake the ship, learn what it's been listening to, and get off the Prospero. And when the vents knock — do not knock back."
   ],
   begin:'🚀 BEGIN — 45:00', finalButton:'LAUNCH THE POD 🚀',
-  emojis:['🚀','🛰️','👾','🪐','☄️','🤖','🔧','🧊','⭐','🛸','📡','💀'],
   ratings:['🏆 Flight Commander','🚀 Able Astronaut','🔧 Deck Tech','🛟 Barely Made Orbit','🌌 Rescued From the Dark'],
   shareTitle:'ESCAPED THE PROSPERO!',
   victoryTitle:'🚀 THE POD IS AWAY',

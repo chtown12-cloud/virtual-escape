@@ -1,6 +1,6 @@
 # Tests
 
-Six checks, all run straight from the repo with no build step.
+Seven checks, all run straight from the repo with no build step.
 
 ```sh
 node tests/audit.js                 # static: the puzzle standard, enforced
@@ -11,6 +11,14 @@ node tests/sync.js                  # live: phones wait for START, then a screen
 node tests/locks.js                 # live: every lock worked wrong on purpose, every drawing measured
 node tests/camera.js eldermoor      # live: the examine camera, at three window shapes
 node tests/onescreen.js             # live: nothing scrolls, at three window shapes
+node tests/loading.js               # live: a story is downloaded when it is opened, and not before
+```
+
+They can run side by side: give each its own server and say where it is.
+
+```sh
+node dev-server.js 8790 &
+BASE=http://localhost:8790 node tests/locks.js midnight
 ```
 
 None of them leaves the machine. Every suite launches its browser through
@@ -59,6 +67,12 @@ matters and that REST does not have: a page's own write is raised back at it
 from *inside* the call that made it. (Checked against the real SDK.) That is
 the difference that let the screen skip a room on the live site while every
 suite here was green.
+
+**`loading.js`** holds a story up, or loses it, and checks what the game does:
+the front page downloads none of the five, picking one downloads that one, a
+slow one is waited for, and one that never arrives says so and can be tried
+again — on the title screen, on a phone that is joining, and on a device taking
+over the shared screen.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked *wrong*.
 Wheels come back round; the face is a button too; a wrong try holds and costs

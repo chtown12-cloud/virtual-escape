@@ -11,7 +11,7 @@
 */
 const { launch } = require('./browser');
 
-const BASE = 'http://localhost:8787';
+const BASE = process.env.BASE || 'http://localhost:8787';
 const ALL = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
 
 const only = process.argv.slice(2).filter(a => ALL.includes(a));
@@ -304,8 +304,6 @@ async function runClassic(page, id) {
   page.on('pageerror', e => errs.push(e.message));
   for (const id of RUN) {
     await page.goto(BASE + '/?s=' + id);
-    const classic = await page.evaluate((id) => !!SCENARIOS.find(s => s.id === id).classic, id);
-    if (!classic) throw new Error(`[${id}] is not on the reset grammar, and there is no answer key for it here`);
     await runClassic(page, id);
   }
   if (errs.length) { console.error('JS errors:', errs.slice(0, 5)); process.exit(1); }

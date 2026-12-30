@@ -550,12 +550,12 @@ const musicFig = ART.svg(700, 330, (() => {
   const lane = (i) => 92 + i * 42;
   // the comb: one steel tooth to a lane, five lengths
   b += `<rect x="40" y="70" width="26" height="206" rx="4" fill="#9aa3a7" stroke="${V.dark}" stroke-width="3"/>`;
-  TEETH.forEach((len, i) => b += `<rect x="64" y="${lane(i) - 7}" width="${24 + len * 22}" height="14" rx="4" fill="#c9d0d4" stroke="${V.dark}" stroke-width="2.5"/>`);
+  TEETH.forEach((len, i) => b += `<rect class="tooth" data-note="${PITCH[len]}" x="64" y="${lane(i) - 7}" width="${24 + len * 22}" height="14" rx="4" fill="#c9d0d4" stroke="${V.dark}" stroke-width="2.5"/>`);
   // the paper strip, feeding in towards the comb
   b += `<rect x="200" y="66" width="486" height="210" fill="#e9dfc4" stroke="#b9a57c" stroke-width="2"/>`;
   for (let c = 0; c < STRIP.length; c++) b += `<path d="M${238 + c * 62} 68V274" stroke="#b9a57c" stroke-width="1.5" stroke-dasharray="3 6" opacity=".7"/>`;
   for (let i = 0; i < 5; i++) b += `<path d="M202 ${lane(i)}H684" stroke="#cbbd98" stroke-width="1.5"/>`;
-  STRIP.forEach((ln, c) => b += `<rect x="${226 + c * 62}" y="${lane(ln) - 9}" width="24" height="18" rx="5" fill="#2a1d10"/>`);
+  STRIP.forEach((ln, c) => b += `<rect class="punched" data-mark="${c}" x="${226 + c * 62}" y="${lane(ln) - 9}" width="24" height="18" rx="5" fill="#2a1d10"/>`);
   b += `<path d="M640 300H560" stroke="${V.ink}" stroke-width="5" stroke-linecap="round"/><path d="M556 300l16 -10v20Z" fill="${V.ink}"/>`;
   return b;
 })());
@@ -566,7 +566,7 @@ const organBody = (() => {
   let b = `<path d="M8 120L160 64L312 120V420H8Z" fill="#241626" stroke="#3a2d4a" stroke-width="6" stroke-linejoin="round"/>`;
   ORGAN_PIPES.forEach((len, i) => {
     const x = 34 + i * 56, h = 110 + (len - 1) * 52, top = 316 - h;
-    b += `<g data-key="${i + 1}"><rect x="${x}" y="${top}" width="40" height="${h}" rx="9" fill="#8a7a9c" stroke="${V.dark}" stroke-width="3"/>`
+    b += `<g data-key="${i + 1}" data-note="${PITCH[len]}"><rect x="${x}" y="${top}" width="40" height="${h}" rx="9" fill="#8a7a9c" stroke="${V.dark}" stroke-width="3"/>`
       + `<rect x="${x + 6}" y="${top + 6}" width="7" height="${h - 20}" rx="3" fill="#c9bde0" opacity=".45"/>`
       + `<path d="M${x + 8} ${top + h - 46}h24l-4 12h-16Z" fill="${V.dark}"/>`
       + `<path d="M${x + 6} 316h28l-8 30h-12Z" fill="#6a5a7c" stroke="${V.dark}" stroke-width="3"/></g>`;
@@ -1167,23 +1167,6 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
   id:'vorstag', classic:true,
-  title:'Castle Vorstag',
-  sub:'the Baron’s castle · the slab is empty · the storm is coming',
-  tagline:'Sheltering travelers, a locked portcullis, and a laboratory missing its great work.',
-  icon:'⚡',
-  card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="cgV" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0c0a1a"/><stop offset="1" stop-color="#231a33"/></linearGradient></defs>
-    <rect width="300" height="130" fill="url(#cgV)"/>
-    <path class="flick" d="M196 12 l-14 34 12 -3 -18 44" stroke="#cfd6ff" stroke-width="3" fill="none" opacity=".6"/>
-    <g fill="#120d1e">
-      <rect x="60" y="52" width="44" height="78"/><path d="M60 52 h44 v-12 -0 l-8 0 0 7 -9 0 0 -7 -10 0 0 7 -9 0 0 -7 -8 0z"/>
-      <rect x="130" y="30" width="56" height="100"/><path d="M130 30 h56 l0 -14 -10 0 0 8 -12 0 0 -8 -12 0 0 8 -12 0 0 -8 -10 0z"/>
-      <rect x="212" y="62" width="40" height="68"/>
-    </g>
-    <rect class="flick" x="150" y="52" width="12" height="18" fill="#5a4a1a"/>
-    <g class="eyes"><circle cx="30" cy="112" r="2.5" fill="#e0d0a0"/><circle cx="42" cy="112" r="2.5" fill="#e0d0a0"/></g>
-  </svg>`,
   titleFx:'rain', titleLightning:true,
   titleArt:`<svg viewBox="0 0 560 200">
     <path class="flick" d="M350 10 l-20 52 18 -5 -28 66" stroke="#cfd6ff" stroke-width="4" fill="none" opacity=".65"/>
@@ -1201,7 +1184,6 @@ registerScenario({
     "The portcullis runs on the storm: charge the tower, catch the lightning, signal the village. And if you hear something dragging its feet in the halls — it isn't dragging them toward the exit. It doesn't need one."
   ],
   begin:'⚡ BEGIN — 45:00', finalButton:'RIDE THE LIGHTNING ⚡',
-  emojis:['⚡','🧟','🦇','🕯️','🏰','⚗️','🔩','🌩️','🐺','📖','🧠','💀'],
   ratings:['🏆 Master Galvanist','⚡ Able Alchemist','🕯️ Candle Apprentice','🛟 Barely Made the Gate','🌩️ Kept By the Castle'],
   shareTitle:'ESCAPED CASTLE VORSTAG!',
   victoryTitle:'⚡ THE GATE IS OPEN',

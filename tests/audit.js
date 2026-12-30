@@ -17,7 +17,9 @@
      6. HINTS LAND. Three of them, and the third says the answer.
      7. THE CHAIN IS TRUE. room.chain is the only place the whole solution is
         written down, and players are shown it on the end card.
-     8. FIVE GAMES, NOT ONE IN FIVE COSTUMES. No kind of lock more than twice
+     8. NOTHING IS FOR THE EARS ALONE. A tune that opens a lock is drawn as
+        well as played, note by note, on the clue and on the lock.
+     9. FIVE GAMES, NOT ONE IN FIVE COSTUMES. No kind of lock more than twice
         in a scenario; no two scenarios with the same shape or the same ending.
 
    Every scenario is built on this grammar; one that is not fails outright.
@@ -31,13 +33,16 @@ const path = require('path');
 const SCENARIOS = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
 const root = path.join(__dirname, '..');
 
-const loaded = [];
-globalThis.registerScenario = (s) => loaded.push(s);
+// the front page's list, and the stories it promises
+const front = [], loaded = [];
+globalThis.registerStories = (list) => front.push(...list);
+globalThis.registerScenario = (s) => loaded.push(Object.assign({}, front.find(f => f.id === s.id), s));
 // the scenarios build their drawings at load, so the kits come first
 for (const lib of ['art']) {
   const f = path.join(root, 'lib', lib + '.js');
   if (fs.existsSync(f)) vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: lib });
 }
+vm.runInThisContext(fs.readFileSync(path.join(root, 'scenarios', 'index.js'), 'utf8'), { filename: 'index' });
 const SOURCE = {};
 for (const id of SCENARIOS) {
   SOURCE[id] = fs.readFileSync(path.join(root, 'scenarios', id + '.js'), 'utf8');
@@ -56,6 +61,17 @@ for (const id of SCENARIOS) {
   twice.forEach(name => fail(id, `two functions are both called ${name}: the second silently replaces the first`));
 }
 const squash = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+/* The front page shows a story before the story has been downloaded, so what
+   it says has to be true of a file it has not seen. */
+if (front.map(f => f.id).join() !== SCENARIOS.join()) fail('scenarios/index.js', `lists ${front.map(f => f.id).join(', ')} — expected ${SCENARIOS.join(', ')}`);
+for (const f of front) {
+  for (const key of ['title', 'sub', 'tagline', 'icon', 'card']) if (!f[key]) fail(`index [${f.id}]`, `has no ${key} for the front page`);
+  if (!(f.emojis && f.emojis.length >= 6)) fail(`index [${f.id}]`, 'has fewer than six badges for a crew to choose from');
+  const s = loaded.find(x => x.id === f.id);
+  const n = s ? s.rooms.reduce((a, r) => a + r.objects.filter(o => o.puzzle).length, 0) : 0;
+  if (n !== f.puzzles) fail(`index [${f.id}]`, `promises ${f.puzzles} puzzles; the story has ${n}`);
+}
 const list = (a) => Array.isArray(a) ? a.map(String) : String(a == null ? '' : a).split('');
 
 /* ======================================================================
@@ -245,6 +261,15 @@ function auditClassic(s) {
         if (!src.puzzle && !src.figure) fail(at, `takes its answer from '${f}', which has nothing to look at`);
       });
 
+      /* 8 ── nothing is for the ears alone */
+      const carries = (fig, f) => new RegExp(`data-note="${f}"`).test(fig || '');
+      const heard = p.inside && p.inside.tool && p.inside.tool.notes;
+      if (heard) {
+        if (!heard.every(f => carries(p.inside.figure, f))) fail(at, 'plays notes that its drawing does not show (data-note)');
+        if (!heard.every((_, i) => new RegExp(`data-mark="${i}"`).test(p.inside.figure || ''))) fail(at, 'plays a tune that leaves nothing behind to read (data-mark)');
+      }
+      if (p.tones && !Object.values(p.tones).every(f => carries(p.figure, f))) fail(at, 'answers with notes that its drawing does not show (data-note)');
+
       /* the answer is not lying in the free text */
       const say = spoken(o);
       for (const [label, text] of [['description', o.desc], ['name', o.name], ['objective', room.objective], ['intro', room.intro]]) {
@@ -291,7 +316,7 @@ function auditClassic(s) {
     room._waves = waves;
   });
 
-  /* 8 ── variety inside the scenario */
+  /* 9 ── variety inside the scenario */
   for (const [kind, where] of kinds) {
     if (where.length > 2) fail(s.id, `uses the ${kind} lock ${where.length} times (${where.join(', ')}): twice is the limit`);
   }

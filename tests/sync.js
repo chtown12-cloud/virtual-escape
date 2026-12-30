@@ -27,7 +27,7 @@
 const { launch } = require('./browser');
 const path = require('path');
 
-const BASE = 'http://localhost:8787';
+const BASE = process.env.BASE || 'http://localhost:8787';
 const ALL = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
 const TRANSPORTS = ['firebase', 'api'];
 const FAKE = path.join(__dirname, 'fake-firebase.js');

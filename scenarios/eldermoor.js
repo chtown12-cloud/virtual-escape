@@ -1529,20 +1529,6 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
   id:'eldermoor', classic:true,
-  title:'The Wreck of the Eldermoor',
-  sub:'shipwrecked · an island that appears on no chart',
-  tagline:'Survive the wreck, raise the dead radio station, and launch the raft before dark.',
-  icon:'🏝️',
-  card:`<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="cgE" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0b232e"/><stop offset=".7" stop-color="#b96f36"/><stop offset="1" stop-color="#e09c55"/></linearGradient></defs>
-    <rect width="300" height="130" fill="url(#cgE)"/>
-    <circle cx="216" cy="82" r="18" fill="#ffd894"/>
-    <rect y="88" width="300" height="42" fill="#12333a"/>
-    <path d="M186 92 q14 -40 40 -48 l50 -12 q8 18 4 34 l-8 22 q-46 10 -86 4z" fill="#221710"/>
-    <path d="M0 96 q80 -10 160 2 t140 -2 v34 h-300z" fill="#8a6c44"/>
-    <g fill="#0f2416"><path d="M40 96 q-8 -50 10 -78 q6 24 30 30 q-22 4 -24 22 q16 -4 26 8 q-20 0 -26 18z"/></g>
-  </svg>`,
   titleFx:'rain', titleLightning:true,
   titleArt:`<svg viewBox="0 0 560 200">
       <defs><linearGradient id="stSea" x1="0" y1="0" x2="0" y2="1">
@@ -1565,7 +1551,6 @@ registerScenario({
     "Work fast. Solve what the island puts in front of you. And if you hear something moving in the treeline… don't stop to look."
   ],
   begin:'⚓ BEGIN — 45:00', finalButton:'LAUNCH ⛵',
-  emojis:['⚓','🏴‍☠️','🦜','🌊','🦈','🐙','🧭','🔥','🥥','🦀','⛵','💀'],
   ratings:['🏆 Master Navigator','⚓ Able Seafarer','🪢 Deck Hand','🛟 Barely Made It','🌙 Rescued After Dark'],
   shareTitle:'ESCAPED THE ELDERMOOR!',
   victoryTitle:'🚀 THE RAFT IS AWAY',

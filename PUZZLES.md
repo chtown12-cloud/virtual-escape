@@ -65,13 +65,19 @@ thing it is supposed to need, that thing is dead weight. (The first tide card
 had one sea on it, and "high water" opened the winch without anybody looking
 up. Now it has three, one for each moon.)
 
-**9. Hands on.** Wheels are turned, arrows pressed, scraps swapped, hands set,
+**9. Nothing is for the ears alone.** A tune that opens a lock is drawn as well
+as played: whatever sounds lights up on the clue and on the lock, and the tune
+leaves its notes behind to be read. A phone on silent, a call that is not
+sharing its sound and a player who cannot hear it all get the same puzzle. (The
+call bells on the train were matched by ear and by nothing else.)
+
+**10. Hands on.** Wheels are turned, arrows pressed, scraps swapped, hands set,
 switches thrown, a dial swept, a lantern moved. Nothing is typed.
 
-**10. Nothing is dead.** Every clue opens something. There are no red
+**11. Nothing is dead.** Every clue opens something. There are no red
 herrings and no hotspots that are only scenery.
 
-**11. Hints narrow, they do not leap.** The first says where to look, the
+**12. Hints narrow, they do not leap.** The first says where to look, the
 second says what connects to what, the third says the answer.
 
 `tests/audit.js` enforces what it can of this: 2, 4, 10 and 11 outright, that
@@ -233,7 +239,7 @@ here, and a new puzzle is checked against the table before it is built.
 | | gangway — a blank ticket, ten stations to punch (dead until you have a punch) | the line on the wall, with the special's crescent at its stops | punch every stop and nothing else |
 | R2 | berth 13 — a "wake me" clock card | her coat, with her ticket in the pocket + the timetable | read a timetable by its row and its column |
 | | gramophone — a speed dial | (itself) | bring it up until the song comes clear |
-| | call bells — six pushes, 5 rings, each its own note | her record | match each note to its bell by ear |
+| | call bells — six pushes, 5 rings, each its own note | her record | match each note to its bell, by ear or by the groove it lights |
 | R3 | till — keypad, 3 digits | the last order on the spike + the chef's board | count, price and add |
 | | spirits cabinet — 5 letter wheels | the house cocktail card from the till + the bottles on the bar | match each outline to its bottle, and read its letter |
 | | vestibule — a clock (dead until the cabinet gives up its key) | the station that keeps sliding past the window | catch the time on a clock going by |

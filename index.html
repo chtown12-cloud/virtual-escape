@@ -9,6 +9,11 @@
      the whole game would sit there unable to start. The media swap lets the
      page render and run immediately; the typefaces arrive when they arrive,
      and the font stacks below name real fallbacks. -->
+<script>
+/* A story named in the address (?s=midnight) starts on its way now, not once the page has been read. */
+(function(){ var m=/[?&]s=([a-z-]{1,32})(&|$)/.exec(location.search); if(!m) return;
+  var l=document.createElement('link'); l.rel='preload'; l.as='script'; l.href='scenarios/'+m[1]+'.js'; document.head.appendChild(l); })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'"
@@ -893,6 +898,13 @@ svg.glyph{display:block}
 .lock-fig svg{display:block;width:100%;height:auto;max-height:54vh;margin:0 auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 .lock-fig [data-key]{cursor:pointer}
 .lock-fig [data-key].flash{filter:brightness(1.55) drop-shadow(0 0 6px rgba(255,230,170,.6))}
+/* a note you can see: the groove, the tooth or the pipe that is sounding, and the marks a tune leaves */
+.groove{transition:stroke .12s}
+.groove.sounding{stroke:#ffd894;stroke-width:6}
+.tooth.sounding{fill:#ffd894}
+.note-left{opacity:0;transition:opacity .15s}
+.note-left.on{opacity:1}
+.punched.on{fill:#b9761c}
 .lock-fig [data-key] .sw-on{display:none}
 .lock-fig [data-key].on .sw-on{display:inline}
 .lock-fig [data-key].on .sw-off{display:none}
@@ -1103,7 +1115,7 @@ body.phone #modal{max-height:86vh;
     <div class="hub-or">— or start a new game —</div>
     <div id="hub-cards"></div>
 
-    <p class="hub-note">Pick your nightmare. Each scenario is a full 4-room, ~17-puzzle escape built for a crew of about five —
+    <p class="hub-note">Pick your nightmare. Each scenario is a full four-room escape built for a crew of about five —
     solve out loud together. Hints cost +0:30, then +1:00, then +2:00. Wrong answers cost +0:05.<br>
     Facilitators: the 🔑 Game Master answer key lives on each scenario's title screen.</p>
   </div>
@@ -1235,7 +1247,13 @@ body.phone #modal{max-height:86vh;
    full data contract.
    ============================================================ */
 const SCENARIOS=[];
-function registerScenario(s){ SCENARIOS.push(s); }
+/** The front page's list (scenarios/index.js): a name and a picture for each story. */
+function registerStories(list){ SCENARIOS.push(...list); }
+/** A story's own file, once it has arrived, fills in the rest of its entry. */
+function registerScenario(s){
+  const on=SCENARIOS.find(x=>x.id===s.id);
+  if(on) Object.assign(on,s); else SCENARIOS.push(s);
+}
 let ACTIVE=null;
 /* Each place has its own light and its own materials. This is the only hook
    that varies styling by scenario; everything below it is CSS. */
@@ -2517,25 +2535,58 @@ function buildHub(){
     card.innerHTML=`<span class="art">${sc.card}</span>
       <h3><span class="hub-ico">${sc.icon}</span>${sc.title}</h3>
       <div class="tag">${sc.tagline}</div>
-      <div class="meta">4 ROOMS · ${sc.rooms.reduce((n,r)=>n+r.objects.filter(o=>o.puzzle).length,0)} PUZZLES · 45:00</div>`;
+      <div class="meta">4 ROOMS · ${sc.puzzles} PUZZLES · 45:00</div>`;
     card.onclick=()=>openTitle(sc.id);
+    // on its way from the moment somebody reaches for it, so the click has nothing to wait for
+    card.onpointerenter=card.onfocus=()=>{ loadStory(sc.id).catch(()=>{}); };
     grid.appendChild(card);
   });
 }
-function openTitle(id){
-  ACTIVE=SCENARIOS.find(s=>s.id===id); if(!ACTIVE) return;
+/* ---------- a story arrives when somebody opens it ---------- */
+const ARRIVING={};
+/** Fetch a story's rooms, once. Resolves with the story; a failure can be tried again. */
+function loadStory(id){
+  const sc=SCENARIOS.find(s=>s.id===id);
+  if(!sc) return Promise.reject(new Error('there is no such story'));
+  if(sc.rooms) return Promise.resolve(sc);
+  if(!ARRIVING[id]) ARRIVING[id]=new Promise((ok,no)=>{
+    const t=document.createElement('script');      // a script tag, not fetch(): it also works opened straight off disk
+    t.src='scenarios/'+id+'.js';
+    t.onload=()=>sc.rooms?ok(sc):no(new Error('the story did not open'));
+    t.onerror=()=>{ t.remove(); no(new Error('the story did not arrive')); };
+    document.head.appendChild(t);
+  }).catch(e=>{ delete ARRIVING[id]; throw e; });
+  return ARRIVING[id];
+}
+async function openTitle(id){
+  const sc=SCENARIOS.find(s=>s.id===id); if(!sc) return;
+  ACTIVE=sc;
   wearScenario();
   $('hub-screen').classList.add('hidden');
   $('start-screen').classList.remove('hidden');
-  $('title-h1').textContent=ACTIVE.title;
-  $('title-sub').textContent=ACTIVE.sub;
-  $('title-art').innerHTML=ACTIVE.titleArt||'';
-  $('title-story').innerHTML=ACTIVE.story.map(p=>`<p>${p}</p>`).join('');
-  $('start-btn').textContent=ACTIVE.begin||'BEGIN — 45:00';
+  $('title-h1').textContent=sc.title;
+  $('title-sub').textContent=sc.sub;
   $('gm-panel').classList.add('hidden'); $('gm-panel').dataset.built='';
-  setTitleMode(ACTIVE.titleFx||'rain');
   buildEmojiRow();
   try{ history.replaceState(null,'','?s='+id); }catch(e){}
+  const begin=$('start-btn'), gm=$('gm-btn');
+  if(!sc.rooms){
+    begin.disabled=gm.disabled=true; begin.textContent='OPENING…';
+    $('title-art').innerHTML=''; $('title-story').innerHTML='';
+    try{ await loadStory(id); }
+    catch(e){
+      if(ACTIVE===sc) $('title-story').innerHTML=`<p>This story did not arrive. Check your connection, then try again.</p>
+        <button class="big-btn" onclick="openTitle('${id}')">TRY AGAIN</button>`;
+      return;
+    }
+    // gone back to the front page, or on to another story, while it was on its way
+    if(ACTIVE!==sc || $('start-screen').classList.contains('hidden')) return;
+  }
+  begin.disabled=gm.disabled=false;
+  $('title-art').innerHTML=sc.titleArt||'';
+  $('title-story').innerHTML=sc.story.map(p=>`<p>${p}</p>`).join('');
+  begin.textContent=sc.begin||'BEGIN — 45:00';
+  setTitleMode(sc.titleFx||'rain');
 }
 $('back-btn').onclick=()=>{
   $('start-screen').classList.add('hidden');
@@ -3342,6 +3393,7 @@ async function bootPhone(code){
     return;
   }
   ACTIVE = SCENARIOS.find(x=>x.id===room.scenario) || SCENARIOS[0];
+  loadStory(ACTIVE.id).catch(()=>{});        // on its way while they type a name; JOIN waits for it
   wearScenario();
   setDifficulty(room.difficulty);
   sub.textContent = ACTIVE.title;
@@ -3357,11 +3409,21 @@ async function bootPhone(code){
   });
   $('join-screen').classList.remove('hidden');
   $('join-btn').onclick = async ()=>{
-    const name=$('join-name').value.trim()||'Crew';
+    // first, while this is still the tap: an iPhone will not start sound any later
+    initAudio(); if(AC&&AC.state==='suspended') AC.resume();
+    const btn=$('join-btn'), name=$('join-name').value.trim()||'Crew';
+    btn.disabled=true;
+    try{ await loadStory(ACTIVE.id); }
+    catch(e){
+      btn.disabled=false;
+      note.innerHTML='<b style="color:#ffb9a6">The story did not arrive.</b><br>Check your connection, then press JOIN again.';
+      return;
+    }
     // Not listening yet: the join's own echo can land before this send returns,
     // and a device that does not yet know it is a phone would act on it as a
     // screen. Whatever arrives meanwhile is still kept, in NET.state.
     const joined = await NET.send('join',{name,emoji:chosen});
+    btn.disabled=false;
     if(!joined){
       note.innerHTML = '<b style="color:#ffb9a6">Couldn\u2019t join that game.</b><br>'
         + (NET.denied
@@ -3378,7 +3440,6 @@ async function bootPhone(code){
     $('team-badge').textContent=chosen+' '+name.toUpperCase();
     $('hud-room').textContent='';
     $('timer').textContent=fmt(START_SECONDS);
-    initAudio(); if(AC&&AC.state==='suspended') AC.resume();
     NET.startPolling();
     // The takeover offer used to be checked only when a message arrived — but a
     // screen that has gone quiet sends nothing, so the one case that needed
@@ -3401,6 +3462,15 @@ async function bootHost(code){
   const room = await NET.attach(code, 'host');
   if(!room){ $('hub-screen').classList.remove('hidden'); return; }
   ACTIVE = SCENARIOS.find(x=>x.id===room.scenario) || SCENARIOS[0];
+  try{ await loadStory(ACTIVE.id); }
+  catch(e){                                   // before taking the screen, not after: the crew keep the notice that asks for one
+    $('join-screen').classList.remove('hidden');
+    $('join-title').textContent='THE STORY DID NOT ARRIVE';
+    $('join-sub').textContent='Check your connection, then try again.';
+    $('join-name').classList.add('hidden');
+    $('join-btn').textContent='TRY AGAIN'; $('join-btn').onclick=()=>location.reload();
+    return;
+  }
   wearScenario();
   setDifficulty(room.difficulty);
   const begun=begunSession(room);
@@ -3455,10 +3525,6 @@ addEventListener('DOMContentLoaded',()=>{
   if(want && SCENARIOS.some(s=>s.id===want)) openTitle(want);
 });
 </script>
-<script src="scenarios/eldermoor.js"></script>
-<script src="scenarios/prospero.js"></script>
-<script src="scenarios/vorstag.js"></script>
-<script src="scenarios/erebus.js"></script>
-<script src="scenarios/midnight.js"></script>
+<script src="scenarios/index.js"></script>
 </body>
 </html>
