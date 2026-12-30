@@ -337,7 +337,7 @@ body.phone .obj-fig svg{max-height:40vh}
 
 @keyframes crt{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.7}94%{opacity:1}97%{opacity:.85}98%{opacity:1}}
 
-/* ---------- the buttons on a simultaneity lock ---------- */
+/* ---------- small buttons ---------- */
 
 .signal-btn{margin:4px 6px;min-width:138px}
 
@@ -1050,16 +1050,36 @@ body:not(.phone) .lk-tiles{width:min(100%,calc((100vh - 300px) * var(--whole,1.6
    without this the browser claims the gesture as a scroll and cancels the drag
    before it starts, which is exactly what it was doing on phones. */
 
-/* ---------- simultaneity lock ---------- */
-.simul-grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0}
-.simul-station{flex:1;min-width:170px;padding:13px 11px;border:1px solid #3a565c;border-radius:10px;
-  background:rgba(8,20,22,.7);text-align:center}
-.simul-station.ready{border-color:#6fd39a;box-shadow:0 0 14px rgba(111,211,154,.25)}
-.simul-label{font-family:var(--font-display);color:var(--sand);font-size:1rem}
-.simul-count{font-size:.8rem;color:var(--dim);margin:5px 0}
-.simul-station.ready .simul-count{color:#8fe3a8}
-.simul-who{font-size:.85rem;color:var(--teal-hi);min-height:1.2em;margin-bottom:8px}
-#simul-pull[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+/* ---------- a lock with two ends ---------- */
+.lock.pair{flex-direction:row;gap:20px;justify-content:center;align-items:flex-start}
+.pair-end{flex:0 1 600px;min-width:0}
+.pair.both .pair-end{flex:1 1 0;max-width:470px}
+.pair-name{font-family:var(--font-label);font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.pair-fig svg{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;margin:0 auto;border-radius:12px;   /* the box is the picture: what is drawn past its edge stays out of sight */
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pair-fig [data-do],.pair-fig [data-hold]{cursor:pointer}
+.pair-fig [data-drag]{cursor:grab}
+.pair-fig [data-hold],.pair-fig [data-drag]{touch-action:none}
+.pair-fig [data-do]{touch-action:manipulation}
+@media (hover:hover){ .pair-fig [data-do]:hover,.pair-fig [data-hold]:hover{filter:brightness(1.18)} }
+.pair-who{margin-top:12px;min-height:1.7em;font-size:.92rem;color:var(--sand)}
+.pair-who.nag{animation:shakeI .4s}
+.pair-btn{margin-left:8px;padding:5px 13px;border-radius:8px;border:1px solid rgb(var(--rule,120 160 160) / .5);
+  background:rgba(0,0,0,.4);color:var(--sand);font-size:.86rem}
+.pair-btn:hover{background:rgba(0,0,0,.6)}
+.pair-wait{padding:50px 10px;color:var(--dim)}
+body.phone .lock.pair{width:calc(100% + 36px);margin-left:-18px}
+/* one pair of hands and a small screen: both ends, one above the other, and all of it in view */
+body.phone .lock.pair.both{flex-direction:column;gap:12px;align-items:center}
+body.phone .pair.both .pair-end{flex:none;max-width:100%;width:100%}
+body.phone .pair.both .pair-fig svg{max-height:40vh}
+body.phone .pair.both .pair-name{margin-bottom:3px}
+/* somebody is standing at one end of something, waiting for another pair of hands */
+.hotspot.wanted .tag{opacity:1;border-color:#ffd98c;color:#ffe9b8}
+.hotspot.wanted .ring{border-color:#ffd98c;animation:ringpulse 1s ease-in-out infinite}
+.ph-card.wanted{border-color:#ffd98c}
+.ph-need{color:#ffd98c}
+@media (prefers-reduced-motion: reduce){ .hotspot.wanted .ring,.pair-who.nag{animation:none} }
 
 /* ---------- host went away ---------- */
 #host-gone{position:fixed;inset:0;z-index:140;background:rgba(3,8,9,.95);
@@ -1129,7 +1149,7 @@ body.phone #timer{order:2;font-size:1.5rem;min-width:0;padding:1px 14px}
 body.phone #hud .stats{order:3;gap:8px}
 body.phone #hud-room{order:4;flex:0 0 100%;text-align:center;font-family:var(--font-display);color:var(--sand);font-size:.95rem;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px #000}
-body.phone #modal{max-height:86vh;
+body.phone #modal{
   background:linear-gradient(165deg, rgb(var(--card,30 50 55) / 1), rgba(0,0,0,.45));
   border-color:rgb(var(--rule,61 90 96) / .45)}
 @media (max-width:640px){
@@ -2035,6 +2055,7 @@ function enterSound(){
 function renderScene(){
   const room=currentRoom();
   if(S.roomIndex===ACTIVE.rooms.length-1) fetchEnding().catch(()=>{});      // tried again when it is wanted
+  fetchPairs().catch(()=>{});                                             // so is this
   $('scene').innerHTML = sceneSvg(room);
   // 'rocking' was the only motion there was; anything truthy still means it
   $('stage').className=$('stage').className.replace(/\bmotion-\S+/g,'').trim();
@@ -2061,6 +2082,7 @@ function renderScene(){
 function enterRoomPhone(){
   const room=currentRoom();
   if(S.roomIndex===ACTIVE.rooms.length-1) fetchEnding().catch(()=>{});
+  fetchPairs().catch(()=>{});
   const back=$('phone-scene');
   if(back) back.innerHTML = ACTIVE.scenes[room.scene] ? sceneSvg(room) : '';
   enterSound();
@@ -2079,6 +2101,8 @@ function phoneSolveEcho(){
   justSolved=[];
 }
 
+/** One end of it is manned and the other is not. */
+const wantsHands=o=>!!(window.PAIR && PAIR.wants(o));
 function renderHotspots(){
   const layer=$('hotspots'); layer.innerHTML='';
   const room=currentRoom();
@@ -2093,13 +2117,13 @@ function renderHotspots(){
     if(!objVisible(o)) return;
     const b=document.createElement('button');
     b.className='hotspot'+(S.solved.has(o.id)?' done':'')+(o.hiddenUntil&&!S.solved.has(o.id)?' new':'')
-      +(S.urged===o.id?' urged':'');
+      +(S.urged===o.id?' urged':'')+(wantsHands(o)?' wanted':'');
     b.dataset.obj=o.id;
     b.style.cssText=`left:${o.pos.x}%;top:${o.pos.y}%;width:${o.pos.w}%;height:${o.pos.h}%`;
     // The ring sits in the middle of a thing unless the middle is the very part
     // you are meant to read (a star field): then the object says where it goes.
     if(o.ringAt){ b.style.setProperty('--rx',o.ringAt[0]+'%'); b.style.setProperty('--ry',o.ringAt[1]+'%'); }
-    b.innerHTML=`<span class="ring"></span><span class="tag">${o.icon} ${o.name}${S.solved.has(o.id)?' ✓':''}</span>`;
+    b.innerHTML=`<span class="ring"></span><span class="tag">${o.icon} ${o.name}${S.solved.has(o.id)?' ✓':''}${wantsHands(o)?' — one more needed':''}</span>`;
     b.onclick=()=>openModal(o.id);
     layer.appendChild(b);
   });
@@ -2130,6 +2154,8 @@ function openModal(objId){
  */
 function openSolo(o){
   const p=o.puzzle, solved=S.solved.has(o.id);
+  const pair=!!p && p.type==='pair' && !solved && objLive(o);     // a lock with two ends, still to be opened
+  if(window.PAIR && !pair) PAIR.leave();
   cameraOn(o);
   const reopen=()=>openSolo(o);
   let h=`<h3>${o.icon} ${esc(o.name)}${p&&solved?' <span class="opened">\u2713</span>':''}</h3>`;
@@ -2143,17 +2169,19 @@ function openSolo(o){
     h+=`<div class="obj-desc">${objDesc(o)}</div>`;
     if(!p) h+=LOCKS.clue(o);
     else if(LOCKS.has(p.type)) h+=LOCKS.render(o)+renderHints(o);
-    else if(p.type==='simul') h+=renderSimul(o)+renderHints(o);
+    else if(pair) h+=(pairsHere()?PAIR.render(o):'<div class="pair-wait" id="pair-wait">One moment…</div>')+renderHints(o);
   }
   const m=$('modal');
-  m.className='solo';
+  m.className='solo'; m.dataset.obj=o.id;
   m.innerHTML=`<button class="close-x" onclick="closeModal()">\u2715</button><div class="ex-solo">${h}</div>`;
   $('overlay').classList.remove('hidden');
-  if((!p || p.type!=='simul') && MP.openObj!==o.id){
+  if(!(pair && pairsHere()) && MP.openObj!==o.id){     // at a lock with two ends you sit at one of them: PAIR sees to it
     MP.openObj=o.id; mpSend('sit',{objId:o.id});
   }
   if(p&&!solved&&!dead){
     if(LOCKS.has(p.type)) LOCKS.init(o);
+    else if(pair && pairsHere()) PAIR.init(o,m);
+    else if(pair) awaitPairs(o);
   }
   if(!p&&!dead) LOCKS.wireClue(o,m,reopen);
   if(p&&solved) LOCKS.wireInside(o,m,reopen);
@@ -2191,6 +2219,7 @@ function fitExamine(){
 
 function closeModal(){
   $('overlay').classList.add('hidden');
+  if(window.PAIR) PAIR.leave();
   SOUND.hush(false);
   cameraWide();
   if(MP.openObj){ mpSend('stand',{objId:MP.openObj}); MP.openObj=null; }
@@ -2281,10 +2310,11 @@ function wrongAnswer(){
   }
   tick();
 }
-function solvePuzzle(o){
+/** `partner` had the other end of it, where it has one. */
+function solvePuzzle(o, partner){
   S.solved.add(o.id);
   noteProgress();
-  if(!MP.suppress) mpSend('solve',{objId:o.id});
+  if(!MP.suppress) mpSend('solve',partner?{objId:o.id,with:partner}:{objId:o.id});
   SOUND.open(o.puzzle.opens);
   const hue=(ACTIVE.flare&&ACTIVE.flare.hue)||[255,200,120];
   spawnBurst((o.pos.x+o.pos.w/2)/100*1600,(o.pos.y+o.pos.h/2)/100*900,hue,20,4.2);
@@ -2306,65 +2336,28 @@ function solvePuzzle(o){
   refreshRelays();
 }
 
-/* ---------- simultaneity lock: several stations manned at once ---------- */
-/**
- * How many people each station needs. Scales down to the crew you actually
- * have so a small team is never locked out, and drops to zero when there are
- * fewer players than stations (or nobody has joined on a phone at all).
- */
-function simulReq(p){
-  if(!MP.active()) return 0;
-  const players=((NET.state&&NET.state.players)||[]).length;
-  const stations=(p.stations||[]).length||1;
-  if(players<stations) return 0;
-  return Math.max(1, Math.min(p.need||2, Math.floor(players/stations)));
+/* ---------- locks with two ends ----------
+   How they are shared between devices is lib/pair.js; how each one works comes
+   with its story, in pairs/. Both are sent for once a crew is in the game, so
+   nobody waits for them on the way in — and if they are late, or lost, the
+   lock says so and asks again. */
+const pairsComing={};
+function pairsHere(){ return !!(window.PAIR && PAIR.has(ACTIVE.id)); }
+function fetchPairs(){
+  const id=ACTIVE.id;
+  if(pairsHere()) return Promise.resolve();
+  if(!pairsComing[id]) pairsComing[id]=(window.PAIR?Promise.resolve():fetchScript('lib/pair.js'))
+    .then(()=>PAIR.has(id)||fetchScript('pairs/'+id+'.js'))
+    .then(()=>{ if(!PAIR.has(id)) throw new Error('the locks did not open'); })
+    .catch(e=>{ delete pairsComing[id]; throw e; });
+  return pairsComing[id];
 }
-function simulReady(p){
-  const req=simulReq(p);
-  if(req<=0) return true;
-  return (p.stations||[]).every(st=>NET.seatedAt(st.id).length>=req);
-}
-function renderSimul(o){
-  const p=o.puzzle, req=simulReq(p);
-  const rows=(p.stations||[]).map(st=>{
-    const at=MP.active()?NET.seatedAt(st.id):[];
-    const names=at.map(id=>`${NET.playerEmoji(id)} ${esc(NET.playerName(id))}`).join(', ');
-    const done=req<=0||at.length>=req;
-    return `<div class="simul-station${done?' ready':''}">
-      <div class="simul-label">${st.icon||'⚙️'} ${st.label}</div>
-      <div class="simul-count">${req>0?`${at.length} of ${req} in place`:'ready'}</div>
-      <div class="simul-who">${names||'&nbsp;'}</div>
-      <button class="signal-btn" onclick="simulSit('${o.id}','${st.id}')">TAKE THIS STATION</button>
-    </div>`;
-  }).join('');
-  const ready=simulReady(p);
-  const how = req>0
-    ? 'Every station must be manned <b>at the same time</b>. Take one on your phone — the release arms the moment the last station fills.'
-    : (MP.active()
-        ? 'Not enough of you to man every station, so the release is already armed — haul together.'
-        : 'On a single screen, one pair of hands will do. Scan the join code to split this across phones.');
-  return `<div class="puzzle-box">
-    ${p.prompt?`<div class="prompt">${p.prompt}</div>`:''}
-    <div class="simul-grid">${rows}</div>
-    <div class="how">${how}</div>
-    <button class="big-btn" style="margin-top:14px" id="simul-pull" ${ready?'':'disabled'}
-      onclick="simulPull('${o.id}')">${ready?(p.pullLabel||'HAUL TOGETHER'):'WAITING FOR THE CREW…'}</button>
-    <div class="feedback" id="feedback"></div>
-  </div>`;
-}
-function simulSit(objId, stationId){
-  MP.openObj=stationId;
-  mpSend('sit',{objId:stationId});
-  openModal(objId);
-}
-function simulPull(objId){
-  const o=currentRoom().objects.find(x=>x.id===objId);
-  if(!simulReady(o.puzzle)){
-    const fb=$('feedback'); if(fb){ fb.className='feedback bad'; fb.textContent='✗ Not everyone is in place yet.'; }
-    return;
-  }
-  MP.openObj=null;
-  solvePuzzle(o);
+/** Somebody has a lock open that has not arrived yet. */
+function awaitPairs(o){
+  const still=()=>!$('overlay').classList.contains('hidden') && $('modal').dataset.obj===o.id && !!$('pair-wait');
+  fetchPairs().then(()=>{ if(still()) openModal(o.id); }).catch(()=>{
+    if(still()) $('pair-wait').innerHTML=`This did not arrive. Check your connection, then try again.<br><button class="tool-btn" style="margin-top:12px" onclick="openModal('${o.id}')">TRY AGAIN</button>`;
+  });
 }
 
 /* ---------- putting things in order ----------
@@ -2844,9 +2837,7 @@ function buildGmPanel(){
   ACTIVE.rooms.forEach(room=>{
     html+=`<h3>${room.name}</h3><div class="chain">CHAIN: ${room.chain}</div>`;
     room.objects.filter(o=>o.puzzle).forEach(o=>{
-      const disp=LOCKS.has(o.puzzle.type)?gmLock(o.puzzle):
-                 o.puzzle.type==='simul'?`man all ${(o.puzzle.stations||[]).length} stations at once (${(o.puzzle.stations||[]).map(x=>x.label).join(' + ')}), then haul`:
-                 String(o.puzzle.answer!=null?o.puzzle.answer:'—');
+      const disp=gmLock(o.puzzle);
       html+=`<div class="gm-puzzle"><b>${o.icon} ${o.name}</b> — answer: <span class="gm-answer">${disp}</span>
         <ul>${o.puzzle.hints.map((h,i)=>`<li>Hint ${i+1} (+${fmt(HINT_COSTS[i])}): ${h}</li>`).join('')}</ul></div>`;
     });
@@ -2900,8 +2891,8 @@ function applyRemote(room){
       noteProgress();
       const o = currentRoom().objects.find(x=>x.id===id);
       // if a team-mate solved the puzzle you have open, show them beating you to it
-      const mine=MP.openObj===id;
-      if(o && MP.openObj===id){ MP.openObj=null; openModal(id); }
+      const mine=MP.openObj===id || !!(window.PAIR && PAIR.at(id));
+      if(o && mine){ MP.openObj=null; openModal(id); }
       // a phone plays what is in its owner's hands: the lock they were on, but not everybody else's
       if(o && S.isPhone){ if(mine || SOUND.full) SOUND.open(o.puzzle.opens,{far:mine?.2:.6}); justSolved.push(id); }
       if(o && !S.isPhone){
@@ -2916,12 +2907,7 @@ function applyRemote(room){
 
   if(S.isPhone){ renderPhone(); phoneSolveEcho(); refreshHostBanner(); }
   else { renderHotspots(); renderPlayerTokens(); }
-  // a simultaneity lock has to show crew arriving in real time
-  if(!$('overlay').classList.contains('hidden')){
-    const open=currentRoom().objects.find(x=>x.puzzle&&x.puzzle.type==='simul'
-      && $('modal').innerHTML.includes('simul-grid') && $('modal').textContent.includes(x.name));
-    if(open && !S.solved.has(open.id)) openModal(open.id);
-  }
+  if(window.PAIR) PAIR.sync();           // who is at which end of the lock in front of us
   refreshQrPlayers();
   refreshLinkStatus();
   refreshCrewCount();
@@ -2978,20 +2964,18 @@ function maybeVictory(){
 /* ---------- where each player is standing ---------- */
 const TOKEN_W = 8.5;   // approximate token width, in % of stage width
 
-/** Simultaneity stations have no hotspot of their own; find their parent. */
-function stationOwner(seatId){
-  const room=currentRoom();
-  for(const o of room.objects){
-    if(!o.puzzle || o.puzzle.type!=='simul') continue;
-    const idx=(o.puzzle.stations||[]).findIndex(st=>st.id===seatId);
-    if(idx>=0) return {obj:o, stationIndex:idx, stationCount:(o.puzzle.stations||[]).length};
+/** An end of a two-ended lock is a place to stand, but not a hotspot: find what it is an end of. */
+function endOwner(seatId){
+  for(const o of currentRoom().objects){
+    const i=o.puzzle && o.puzzle.type==='pair' ? o.puzzle.ends.findIndex(e=>e.id===seatId) : -1;
+    if(i>=0) return {obj:o, side:i?0.5:-0.5};
   }
   return null;
 }
 
 /**
  * Work out a stage position (in %) for every player: at the clue they have
- * open, split across the stations of a simultaneity lock, or parked in a
+ * open, at one end or the other of a lock that has two, or parked in a
  * lobby row along the bottom when they are between things.
  */
 function playerPositions(){
@@ -3008,12 +2992,8 @@ function playerPositions(){
       // never reveal a clue the shared screen has not uncovered yet
       if(objVisible(direct)) target={obj:direct, bias:0};
     } else {
-      const owner=stationOwner(seatId);
-      if(owner && objVisible(owner.obj)){
-        // push each station's crew to its own side of the object
-        const spread=owner.stationCount>1 ? (owner.stationIndex/(owner.stationCount-1)-0.5) : 0;
-        target={obj:owner.obj, bias:spread*Math.max(owner.obj.pos.w,14)};
-      }
+      const owner=endOwner(seatId);
+      if(owner && objVisible(owner.obj)) target={obj:owner.obj, bias:owner.side*Math.max(owner.obj.pos.w,14)};
     }
     if(!target) return;
     (seats[seatId]||[]).forEach(pid=>{ if(pid in whereOf) whereOf[pid]=target; });
@@ -3090,13 +3070,13 @@ function renderPlayerTokens(){
    Named, briefly, as it happens; tallied properly at the end. */
 function creditSolve(objId, o){
   if(!MP.active()) return;
-  const who=NET.solvedBy(objId);
   const hostId=(NET.state&&NET.state.host&&NET.state.host.id)||null;
-  if(!who || who===hostId || who===NET.playerId) return;   // the screen itself needs no credit
-  const name=NET.playerName(who); if(!name) return;
+  const who=[NET.solvedBy(objId),NET.solvedWith(objId)]
+    .filter(id=>id && id!==hostId && id!==NET.playerId && NET.playerName(id));   // the screen itself needs no credit
+  if(!who.length) return;
   const el=document.createElement('div');
   el.className='credit-pop';
-  el.innerHTML=`<span class="ce">${NET.playerEmoji(who)}</span> <b>${esc(name)}</b> cracked ${esc(o.name)}`;
+  el.innerHTML=who.map(id=>`<span class="ce">${esc(NET.playerEmoji(id))}</span> <b>${esc(NET.playerName(id))}</b>`).join(' and ')+` cracked ${esc(o.name)}`;
   $('credits').appendChild(el);
   requestAnimationFrame(()=>el.classList.add('in'));
   setTimeout(()=>{ el.classList.remove('in'); setTimeout(()=>el.remove(),600); }, 4200);
@@ -3238,16 +3218,14 @@ function renderPhone(){
     if(!objVisible(o)) return;
     const solved=S.solved.has(o.id);
     let seated=MP.active()?NET.seatedAt(o.id).filter(id=>id!==NET.playerId):[];
-    if(MP.active() && o.puzzle && o.puzzle.type==='simul'){
-      (o.puzzle.stations||[]).forEach(st=>{
-        seated=seated.concat(NET.seatedAt(st.id).filter(id=>id!==NET.playerId));
-      });
-    }
+    if(MP.active() && o.puzzle && o.puzzle.type==='pair')
+      o.puzzle.ends.forEach(e=>{ seated=seated.concat(NET.seatedAt(e.id).filter(id=>id!==NET.playerId)); });
+    const wanted=!solved && seated.length>0 && wantsHands(o);
     const who=seated.map(id=>`${NET.playerEmoji(id)} ${esc(NET.playerName(id))}`).join(', ');
-    html+=`<button class="ph-card${solved?' done':''}${o.puzzle?'':' lore'}" data-obj="${o.id}" onclick="phoneOpen('${o.id}')">
+    html+=`<button class="ph-card${solved?' done':''}${o.puzzle?'':' lore'}${wanted?' wanted':''}" data-obj="${o.id}" onclick="phoneOpen('${o.id}')">
       <span class="ph-icon">${o.icon}</span>
       <span class="ph-name">${esc(o.name)}${solved?' ✓':''}
-        ${who?`<br><span class="ph-who">${who} here</span>`:''}</span>
+        ${who?`<br><span class="ph-who">${who} here${wanted?' <b class="ph-need">— one more needed</b>':''}</span>`:''}</span>
       <span class="ph-tag">${solved?'DONE':(o.puzzle?'':'CLUE')}</span>
     </button>`;
   });
@@ -3280,11 +3258,7 @@ function renderMuster(){
     <div class="ph-crew">${crew.map(p=>`<span class="chip${p.id===NET.playerId?' me':''}">${p.emoji} ${esc(p.name)}</span>`).join('')}</div>
   </div>`;
 }
-function phoneOpen(id){
-  MP.openObj=id;
-  mpSend('sit',{objId:id});
-  openModal(id);
-}
+function phoneOpen(id){ openModal(id); }        // which also takes a seat there
 
 /* ---------- boot ---------- */
 async function bootPhone(code){
