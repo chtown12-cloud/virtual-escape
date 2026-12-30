@@ -960,7 +960,7 @@ const gearsArt = { w: 520, h: 400, body: (() => {
   b += `<path d="M386 168L452 192" stroke="#b8b4f4" stroke-width="27" stroke-linecap="round"/><path d="M386 168L452 192" stroke="#12102c" stroke-width="22" stroke-linecap="round"/>`;
   GEARS.forEach(([id, x, y, r, em]) => b += `<g data-gear="${em || id}" data-at="${x} ${y} ${r}">${gear(x, y, r, em)}</g>`);
   // the crank, and which way it is wound
-  b += inkline('M90 250V176', '#3a3778', 14, 'stroke-linecap="round"') + inkline('M87 248V178', '#d6d4ff', 4, 'stroke-linecap="round"') + `<circle cx="90" cy="172" r="13" fill="#7a4538"/><path d="M79 168a12 12 0 0 1 17 -7" stroke="#ffcf98" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  b += `<g data-crank="90 250">${inkline('M90 250V176', '#3a3778', 14, 'stroke-linecap="round"') + inkline('M87 248V178', '#d6d4ff', 4, 'stroke-linecap="round"')}<circle cx="90" cy="172" r="13" fill="#7a4538"/><path d="M79 168a12 12 0 0 1 17 -7" stroke="#ffcf98" stroke-width="4" stroke-linecap="round" fill="none"/></g>`;
   b += `<g data-turns="crank"><path d="M26 196A84 84 0 0 1 108 160" fill="none" stroke="#efe9da" stroke-width="6" stroke-linecap="round"/><path d="M109 147L128 166L103 173Z" fill="#efe9da"/></g>`;
   return b;
 })() };
