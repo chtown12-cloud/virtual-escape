@@ -43,12 +43,12 @@
   const puffing = (ms, far, up, n = 9) => Array.from({ length: n }, (_, i) => ['puff' + i, { x: [0, -far * 0.4, -far], y: [0, -up * 0.72, -up], s: [0.24, 1, 2.3], o: [0, 0.8, 0] }, -i * ms / n, ms, { loop: 1 }]);
 
   registerEnding({
-    id: 'midnight', theme: 6400, bed: { rails: 0.16, wind: 0.05 },
+    id: 'midnight', theme: 7900, bed: { rails: 0.16, wind: 0.05 },
     shots: [
       {
-        ms: 6000, key: 0.5, fx: 'soot',
-        say: [[250, 'The whistle screams into the dark, and the points clatter under the wheels.'], [3300, 'The Special leans off the dead line, on to a living one.']],
-        cues: [[0, 'open', 'whistle'], [2300, 'open', 'points'], [2700, 'play', 'brakes', { at: 0, far: 0.2 }], [4400, 'play', 'steam', { at: 0.4, far: 0.1 }]], vfx: [[2500, 'shake']],
+        ms: 7500, key: 0.62, fx: 'soot',
+        say: [[250, 'The whistle screams into the dark, and the points clatter under the wheels.'], [4220, 'The Special leans off the dead line, on to a living one.']],
+        cues: [[0, 'open', 'whistle'], [3300, 'open', 'points'], [3800, 'play', 'brakes', { at: 0, far: 0.2 }], [5900, 'play', 'steam', { at: 0.4, far: 0.1 }]], vfx: [[3650, 'shake']],
         art: (crew) => shade(0, 0, 1600, 720, NIGHT) + stars(80, 27, 0, 0, 1600, 360)
           + `<g data-a="hills"><path d="M-200 560 Q100 470 420 530 T1100 500 T1800 540 T2500 500 V760 H-200Z" fill="#0b0f1a"/><path d="M-200 620 Q200 560 620 600 T1500 580 T2500 600 V760 H-200Z" fill="#090c14"/></g>`
           + `<g data-a="poles">${[0, 1, 2, 3].map((i) => `<g transform="translate(${i * 900} 0)"><path d="M-6 690 V220 h12 V690Z M-70 250 H70 v10 H-70Z M-58 292 H58 v9 H-58Z" fill="#07090f"/><path d="M-66 250 Q-516 330 -966 250 M66 250 Q-384 330 -834 250" stroke="#07090f" stroke-width="3" fill="none"/></g>`).join('')}</g>`
@@ -61,11 +61,11 @@
           + `<g data-a="sparks" opacity="0">${(() => { const r = seeded(6); return Array.from({ length: 46 }, () => { const x = 380 + r() * 830, y = 684 - r() * 26, l = 26 + r() * 90; return `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(-l).toFixed(0)} ${(-l * (0.1 + r() * 0.5)).toFixed(0)}" stroke="${r() < 0.5 ? '#ffd38a' : '#ff9a3c'}" stroke-width="${(1.5 + r() * 2.5).toFixed(1)}" stroke-linecap="round"/>`; }).join(''); })()}${glow(800, 688, 520, '#ff9a3c', 0.55, { ry: 60 })}</g>`,
         moves: [
           ...turning(620), ...puffing(1900, 1050, 170),
-          ['hills', { x: [0, -190] }, 0, 6800], ['poles', { x: [0, -900] }, 0, 1500, { loop: 1 }], ['ties', { x: [0, -80] }, 0, 130, { loop: 1 }],
-          ['signal', { x: [1500, 1500, -300], y: 0, when: [0, 0.2, 1] }, 400, 2100], ['arm', { r: [0, 0, -46, -40, -42], when: [0, 0.3, 0.7, 0.85, 1] }, 200, 1300],
-          ['lean', { r: [0, 0, -3.4, -2.7, 1.1, -0.4, 0], y: [0, 0, 6, 4, 0, 0, 0], when: [0, 0.38, 0.48, 0.62, 0.74, 0.86, 1] }, 0, 6000], ['jog', { y: [0, -3.2] }, 0, 155, { loop: 1, alt: 1 }],
-          ['dead', { y: [0, 0, 60, 190], s: [1, 1, 1.08, 1.3], o: [0, 1, 1, 0], when: [0, 0.3, 0.55, 1] }, 0, 6000], ['shriek', { o: [0, 1, 0.8, 0.95, 0], sx: [0.6, 1, 0.8, 1.1, 1.3], sy: [0.3, 1, 0.9, 1.06, 1.2] }, 100, 1900],
-          ['sparks', { o: [0, 1, 0.5, 1, 0.3, 0.8, 0], x: [30, -20, 24, -30, 10, -26, -50] }, 2450, 1700],
+          ['hills', { x: [0, -230] }, 0, 8300], ['poles', { x: [0, -900] }, 0, 1500, { loop: 1 }], ['ties', { x: [0, -80] }, 0, 130, { loop: 1 }],
+          ['signal', { x: [1500, 1500, -300], y: 0, when: [0, 0.2, 1] }, 1300, 2300], ['arm', { r: [0, 0, -46, -40, -42], when: [0, 0.3, 0.7, 0.85, 1] }, 1600, 1300],
+          ['lean', { r: [0, 0, -3.4, -2.7, 1.1, -0.4, 0], y: [0, 0, 6, 4, 0, 0, 0], when: [0, 0.38, 0.48, 0.62, 0.74, 0.86, 1] }, 1150, 6200], ['jog', { y: [0, -3.2] }, 0, 155, { loop: 1, alt: 1 }],
+          ['dead', { y: [0, 0, 60, 190], s: [1, 1, 1.08, 1.3], o: [0, 1, 1, 0], when: [0, 0.45, 0.63, 1] }, 0, 7500], ['shriek', { o: [0, 1, 0.8, 0.95, 0], sx: [0.6, 1, 0.8, 1.1, 1.3], sy: [0.3, 1, 0.9, 1.06, 1.2] }, 100, 1900],
+          ['sparks', { o: [0, 1, 0.5, 1, 0.3, 0.8, 0], x: [30, -20, 24, -30, 10, -26, -50] }, 3550, 1800],
         ],
       },
       {
@@ -86,7 +86,7 @@
       },
       {
         ms: 11400, key: 0.42, fx: 'none',
-        say: [[400, 'Far behind you, on the dead line, a station that is not on any map stands lit for a moment.'], [5000, 'A lantern swings side to side. A gloved hand raises a ticket punch in salute.'], [8900, 'Accounts settled. Passage paid.']],
+        say: [[400, 'Far behind you, on the dead line, a station that is not on any map stands lit for a moment.'], [5000, 'A lantern swings side to side. A gloved hand raises a ticket punch in salute.'], [9080, 'Accounts settled. Passage paid.']],
         cues: [[900, 'play', 'bell', { at: -0.4, far: 0.8 }], [3000, 'it', 0.3, { at: -0.4 }], [5900, 'play', 'punch', { at: -0.3, far: 0.5 }]],
         art: (crew) => shade(0, 0, 1600, 560, [[0, '#141c33'], [0.6, '#3a3a5c'], [1, '#8d6a78']]) + stars(50, 88, 0, 0, 1600, 260) + `<g data-a="light" opacity="0">${shade(0, 0, 1600, 560, [[0, '#4a6a96'], [0.55, '#b79aa6'], [1, '#ffd2a0']])}</g>`
           + `<path d="M0 520 Q300 460 640 500 Q980 450 1600 510 V640 H0Z" fill="#2c2a40"/>` + shade(0, 540, 1600, 360, [[0, '#3c3442'], [0.4, '#241f2a'], [1, '#100d12']])

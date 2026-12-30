@@ -19,7 +19,7 @@
   const FROM = [560, 690];
   let clock = 500;
   SOS.forEach((f) => { f.at = clock; clock += f.long ? 560 : 330; });
-  const star = (f, i, a) => `<g transform="translate(${f.x} ${f.y})"><g data-a="${a}">${glow(0, 0, f.long ? 118 : 70, RED, 0.62)}<circle r="${f.long ? 8 : 5}" fill="#ffe3cf"/></g></g>`;
+  const star = (f, i, a) => `<g transform="translate(${f.x} ${f.y})"><g${a ? ` data-a="${a}"` : ''}>${glow(0, 0, f.long ? 118 : 70, RED, 0.62)}<circle r="${f.long ? 8 : 5}" fill="#ffe3cf"/></g></g>`;
 
   const palm = (x, y, h, lean, c = '#05070a') => {
     const tx = x + lean, ty = y - h;
@@ -69,11 +69,11 @@
   const trees = [[-560, 300, -30], [-500, 380, 24], [-430, 290, -18], [-352, 410, 30], [-268, 330, -26], [-186, 366, 16], [120, 352, -20], [196, 420, 34], [282, 318, -16], [356, 384, 26], [440, 300, -28], [520, 396, 20], [610, 320, -14], [700, 380, 28]];
 
   registerEnding({
-    id: 'eldermoor', theme: 7400, bed: { surf: 0.26, wind: 0.08 },
+    id: 'eldermoor', theme: 7700, bed: { surf: 0.26, wind: 0.08 },
     shots: [
       {
-        ms: 7600, key: 0.8, fx: 'mist',
-        say: [[300, 'Three short. Three long. Three short.'], [4500, 'Out on the black water, the ship’s lights swing toward you.']],
+        ms: 7900, key: 0.78, fx: 'mist',
+        say: [[300, 'Three short. Three long. Three short.'], [4450, 'Out on the black water, the ship’s lights swing toward you.']],
         cues: SOS.map((f, i) => [f.at, i ? 'flare' : 'open', 'flare']).concat([[5300, 'play', 'shiphorn', { at: 0.5, far: 0.55 }]]),
         art: (crew) => {
           const who = faces(crew, 7);
@@ -108,7 +108,7 @@
         say: [[500, 'The winch lets go, and the tide takes the raft.'], [4100, 'The island falls away behind you.']],
         cues: [[80, 'open', 'winch'], [1500, 'play', 'splash', { at: -0.2, far: 0.1 }], [2700, 'play', 'wave', { at: -0.3, far: 0.2 }], [4300, 'play', 'rope', { at: 0.1, far: 0.1 }]],
         art: (crew) => shade(0, 0, 1600, 470, NIGHT) + stars(80, 9, 0, 0, 1600, 290)
-          + `<g transform="translate(330 150) scale(.62)"><g data-a="sos">${glow(560, 210, 860, '#ff4526', 0.3, { ry: 320 })}${SOS.map((f, i) => star(f, i, 'hang')).join('')}</g></g>`
+          + `<g transform="translate(330 150) scale(.62)"><g data-a="sos">${glow(560, 210, 860, '#ff4526', 0.3, { ry: 320 })}${SOS.map((f, i) => star(f, i)).join('')}</g></g>`
           + `<g transform="translate(470 470)"><g data-a="isle"><g transform="translate(-60 0)">
               <path d="M-560 14 Q-470 -70 -380 -92 Q-300 -170 -190 -178 Q-90 -262 20 -236 Q120 -222 170 -150 Q290 -118 360 -60 Q470 -30 540 14Z" fill="#06070d"/>
               ${[[-420, 88, -10], [-344, 104, 12], [-250, 92, -8], [-120, 84, 10], [214, 90, 14], [286, 100, -10], [390, 84, 12], [-486, 74, -8], [452, 70, 10]].map(([x, h, l], i) => palm(x, [-70, -96, -150, -196, -130, -96, -46, -30, -18][i], h, l, '#06070d')).join('')}

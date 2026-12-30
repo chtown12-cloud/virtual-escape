@@ -75,9 +75,9 @@
         ],
       },
       {
-        ms: 6800, key: 0.62, fx: 'none',
-        say: [[300, 'The portcullis climbs its chains for the first time in forty years.'], [3500, 'You run the causeway in the rain, the village lights swinging up ahead.']],
-        cues: [[0, 'open', 'gate'], [1700, 'play', 'chain', { at: -0.6, far: 0.2 }], [2900, 'play', 'thunder', { at: -0.5, far: 0.3 }], [5200, 'play', 'churchbell', { at: 0.7, far: 0.8 }]],
+        ms: 8000, key: 0.62, fx: 'none',
+        say: [[250, 'The portcullis climbs its chains for the first time in forty years.'], [4000, 'You run the causeway in the rain, the village lights swinging up ahead.']],
+        cues: [[0, 'open', 'gate'], [1700, 'play', 'chain', { at: -0.6, far: 0.2 }], [3400, 'play', 'thunder', { at: -0.5, far: 0.3 }], [6200, 'play', 'churchbell', { at: 0.7, far: 0.8 }]],
         art: (crew) => shade(0, 0, 1600, 900, SKY) + clouds(21, 70, 9, '#120d22', 'c1') + `<g data-a="sky" opacity="0">${glow(300, 160, 900, '#a9a3ff', 0.7, { ry: 420 })}<g transform="translate(120 0)">${bolt(8, 70, -20, 20, 330, 4)}</g></g>`
           + `<g data-a="hills"><path d="M-400 700 Q100 640 500 620 Q760 530 980 580 Q1240 500 1500 560 Q1700 520 2000 600 V900 H-400Z" fill="#130e20"/><path d="M-400 740 Q500 690 860 640 Q1160 590 1420 624 Q1700 590 2000 640 V900 H-400Z" fill="#0f0a19"/>
               ${[[1290, 612], [1330, 600], [1352, 616], [1388, 598], [1420, 612], [1446, 592], [1482, 608], [1510, 598], [1548, 612], [1400, 626], [1466, 626], [1580, 600]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="${7 + (i % 3) * 2}" height="9" fill="${C.warm}"${i % 4 ? '' : ' class="flick"'}/>`).join('')}${glow(1440, 610, 240, C.warm, 0.34, { ry: 80 })}<path d="M1424 596 v-46 l9 -26 l9 26 v46Z" fill="#0f0a19"/></g>`
@@ -86,15 +86,15 @@
               ${[[64, 360], [92, 470], [190, 300], [262, 372], [330, 400], [40, 540]].map(([x, y], i) => `<path d="M${x} ${y} v-18 q8 -12 16 0 v18Z" fill="${i % 2 ? '#3d2f56' : C.warm}" opacity="${i % 2 ? 0.8 : 0.75}"/>`).join('')}
               <path d="M380 660 V360 H620 V660Z" fill="#171126"/>${crenels(372, 332, 256, 5, 28, '#171126')}<path d="M380 400 H620" stroke="#2d2540" stroke-width="6"/>
               <path d="M412 660 V516 Q500 424 588 516 V660Z" fill="#5d3a3a"/>${glow(500, 600, 150, C.warm, 0.75)}
-              <g data-a="crew">${out(crew)}</g>
+              ${out(crew)}
               <svg x="412" y="456" width="176" height="204" viewBox="412 456 176 204"><g data-a="port"><path d="${BARS.map((x) => `M${x} 430 V662`).join('')}${[492, 534, 576, 618].map((y) => `M412 ${y} H588`).join('')}" stroke="#05040a" stroke-width="7"/><path d="${BARS.map((x) => `M${x - 6} 658 l6 15 l6 -15Z`).join('')}" fill="#05040a"/></g></svg>
               <path d="M412 516 Q500 424 588 516" fill="none" stroke="#2d2540" stroke-width="12"/></g>`
           + rain(170, 33, '#b9b4e6', -80, 60, { op: 0.42 }),
         moves: [
           ['port', { y: [0, 0, -50, -58, -190, -186], when: [0, 0.12, 0.3, 0.42, 0.86, 1] }, 0, 2000],
-          ['keep', { x: [150, 150, -360], when: [0, 0.28, 1] }, 0, 7000, { ease: 'ease-in-out' }], ['hills', { x: [60, 60, -110], when: [0, 0.28, 1] }, 0, 7000, { ease: 'ease-in-out' }],
-          ...[0, 1, 2, 3, 4, 5, 6].map((i) => ['out' + i, { x: [0, 0, 0, 150, 1020], y: [0, 0, 0, 26, 26], s: [0.7, 0.7, 0.7, 1, 1], when: [0, 0.02, 0.05, 0.22, 1] }, 1700 + i * 260, 5400]), ...running,
-          ['sky', { o: [0, 0, 1, 0.3, 0.8, 0, 0], when: [0, 0.4, 0.42, 0.45, 0.47, 0.6, 1] }, 0, 6800], fall(640), ['c1', { x: [0, 120] }, 0, 9000],
+          ['keep', { x: [150, 150, -360], when: [0, 0.28, 1] }, 0, 8200, { ease: 'ease-in-out' }], ['hills', { x: [60, 60, -110], when: [0, 0.28, 1] }, 0, 8200, { ease: 'ease-in-out' }],
+          ...[0, 1, 2, 3, 4, 5, 6].map((i) => ['out' + i, { x: [0, 0, 0, 150, 1020], y: [0, 0, 0, 26, 26], s: [0.7, 0.7, 0.7, 1, 1], when: [0, 0.02, 0.05, 0.22, 1] }, 2200 + i * 270, 6000]), ...running,
+          ['sky', { o: [0, 0, 1, 0.3, 0.8, 0, 0], when: [0, 0.4, 0.42, 0.45, 0.47, 0.6, 1] }, 0, 8000], fall(640), ['c1', { x: [0, 120] }, 0, 9000],
         ],
       },
       {

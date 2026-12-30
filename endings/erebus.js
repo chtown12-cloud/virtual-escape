@@ -55,15 +55,29 @@
   const MELT = (() => { const r = seeded(12); return Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2, q = 121 + (r() - 0.5) * 13; return `${i ? 'L' : 'M'}${(Math.cos(a) * q).toFixed(0)} ${(Math.sin(a) * q).toFixed(0)}`; }).join(' ') + 'Z'; })();
   const SPILL = 'M-1010 26 Q-520 -520 0 -534 Q520 -520 1010 26 Q520 578 0 586 Q-520 578 -1010 26Z';
 
+  /* Down out of the grey, on to its skis at DOWN of the way through, and along
+     the snow until it has nearly stopped. Written out as places on the way,
+     because the spray and the jolt have to come when the skis touch. */
+  const DOWN = 4500 / 7300;
+  const landing = (() => {
+    const way = Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [Math.min(1, t / DOWN), Math.max(0, (t - DOWN) / (1 - DOWN))]; });
+    return {
+      x: way.map(([a, b]) => -720 + 550 * a + 230 * (1 - (1 - b) ** 1.6)),
+      y: way.map(([a]) => -390 * (1 - a) ** 1.25),
+      s: way.map(([a]) => 0.24 + 0.76 * a ** 1.2),
+      r: way.map(([a, b]) => 8 - 11 * a * a + 3 * b),
+    };
+  })();
+
   registerEnding({
-    id: 'erebus', theme: 6600, bed: { wind: 0.2, drone: 0.06 },
+    id: 'erebus', theme: 7100, bed: { wind: 0.2, drone: 0.06 },
     shots: [
       {
-        ms: 6800, key: 0.62, fx: 'none',
-        say: [[300, 'The T burns on the snow with its crossbar into the wind.'], [3300, 'The plane drops out of the grey along its stem like a promise kept.']],
-        cues: [[0, 'open', 'fire'], [900, 'play', 'plane', { at: 0.6, far: 0.5 }], [4300, 'play', 'snowhiss', { at: 0, far: 0 }], [4500, 'play', 'brakes', { at: -0.1, far: 0.3 }]], vfx: [[4250, 'shake']],
+        ms: 7300, key: 0.62, fx: 'none',
+        say: [[250, 'The T burns on the snow with its crossbar into the wind.'], [3550, 'The plane drops out of the grey along its stem like a promise kept.']],
+        cues: [[0, 'open', 'fire'], [900, 'play', 'plane', { at: 0.6, far: 0.5 }], [4600, 'play', 'snowhiss', { at: 0, far: 0 }], [4800, 'play', 'brakes', { at: -0.1, far: 0.3 }]], vfx: [[4550, 'shake']],
         art: (crew) => shade(0, 0, 1600, 620, NIGHT) + stars(70, 14, 0, 0, 1600, 260) + aurora
-          + `<path d="M0 560 Q200 500 380 540 Q620 470 860 536 Q1120 480 1320 530 Q1480 500 1600 528 V640 H0Z" fill="#16324a"/>` + `<g data-a="murk">${shade(0, 260, 1600, 360, [[0, '#8fb0c8', 0], [0.7, '#8fb0c8', 0.28], [1, '#8fb0c8', 0.1]])}</g>`
+          + `<path d="M0 560 Q200 500 380 540 Q620 470 860 536 Q1120 480 1320 530 Q1480 500 1600 528 V640 H0Z" fill="#16324a"/>` + `${shade(0, 260, 1600, 360, [[0, '#8fb0c8', 0], [0.7, '#8fb0c8', 0.28], [1, '#8fb0c8', 0.1]])}`
           + shade(0, 590, 1600, 310, [[0, '#8fabc2'], [0.35, '#6a88a4'], [1, '#2a4560']])
           + `<g transform="translate(150 610)"><path d="M-110 0 V-84 H96 V0Z" fill="#22384c"/><path d="M-128 -82 L-6 -140 L114 -82Z" fill="#dfeaf3"/><rect x="-74" y="-60" width="42" height="32" fill="#ffd894"/><rect x="26" y="-62" width="34" height="62" fill="#16283a"/>${glow(-53, -44, 80, '#ffd894', 0.5)}</g><path d="M470 596 L486 300 L502 596 M476 500 h20 M479 440 h14 M481 380 h10" stroke="#22384c" stroke-width="6" fill="none"/><circle class="slowblink" cx="486" cy="296" r="7" fill="#ff5a4a"/>`
           + `<g data-a="glare">${glow(860, 700, 760, C.fire, 0.42, { ry: 110 })}</g>`
@@ -73,9 +87,9 @@
           + faces(crew, 7).map((face, i, all) => person(196 + i * Math.min(88, 420 / all.length), 776 + (i % 2) * 12, 134 + (i % 3) * 8, { face, rim: '#ffb066', fill: '#0b131c', arm: i % 2 ? 'wave' : 'down' })).join('')
           + rain(120, 23, '#eaf3fa', 190, 44, { op: 0.4, w: 2.4 }),
         moves: [
-          ['plane', { x: [-980, -520, -170, 60], y: [-400, -170, -14, 0], s: [0.26, 0.6, 0.94, 1], r: [9, 6, -3, 0], when: [0, 0.42, 0.62, 1] }, 0, 6800, { ease: 'cubic-bezier(.25,.4,.45,1)' }],
-          ['buck', { y: [0, -9, 5, -5, 2, 0] }, 4200, 1100], ['spray', { o: [0, 1, 0.9, 0.35], sx: [0.3, 1, 1.3, 1.5], sy: [0.4, 1, 1, 0.7] }, 4200, 2600],
-          ['prop', { sy: [1, 0.86], sx: 1, o: [0.6, 0.34] }, 0, 70, { loop: 1, alt: 1 }], fall(1300), ['aurora', { x: [-40, 60], o: [0.4, 0.75] }, 0, 7000],
+          ['plane', landing, 0, 7300],
+          ['buck', { y: [0, -9, 5, -5, 2, 0] }, 4500, 1100], ['spray', { o: [0, 1, 0.9, 0.35], sx: [0.3, 1, 1.3, 1.5], sy: [0.4, 1, 1, 0.7] }, 4500, 2700],
+          ['prop', { sy: [1, 0.86], sx: 1, o: [0.6, 0.34] }, 0, 70, { loop: 1, alt: 1 }], fall(1300), ['aurora', { x: [-40, 60], o: [0.4, 0.75] }, 0, 7300], ['glare', { o: [0.78, 1, 0.86, 1, 0.8] }, 0, 1700, { loop: 1, alt: 1, ease: 'ease-in-out' }],
         ],
       },
       {
@@ -92,18 +106,18 @@
         moves: [
           ['plane', { x: [-260, 40], y: [120, -30], s: [0.86, 1] }, 0, 5900, { ease: 'ease-out' }], ['buck', { y: [5, -7], r: [-0.8, 0.8] }, 0, 1500, { loop: 1, alt: 1, ease: 'ease-in-out' }],
           ['land', { y: [-150, 190], x: [60, -200], s: [1.1, 0.9] }, 0, 5900], ['cloud1', { x: [500, -900] }, 0, 6400], ['cloud2', { x: [900, -1500] }, 0, 6400],
-          ['prop', { sy: [1, 0.86], sx: 1, o: [0.6, 0.34] }, 0, 70, { loop: 1, alt: 1 }], fall(900),
+          ['prop', { sy: [1, 0.86], sx: 1, o: [0.6, 0.34] }, 0, 70, { loop: 1, alt: 1 }], fall(900), ['aurora', { x: [60, -30], y: 30, o: [0.7, 0.4] }, 0, 6400],
         ],
       },
       {
-        ms: 11600, key: 0.92, fx: 'none',
+        ms: 12100, key: 0.92, fx: 'none',
         say: [[500, 'Between the burning drums, dead centre in your T, something stands looking up.'], [4700, 'It waited three hundred thousand years. It can wait out a little heat.'], [8500, 'You watch the ice the whole way home, and the ice watches back.']],
         cues: [[300, 'play', 'drip', { at: 0, far: 1 }], [1500, 'it', 0.4, { at: 0 }], [7600, 'play', 'icegroan', { at: -0.1, far: 0.6 }]],
         art: (crew) => `<rect width="1600" height="900" fill="#0a121b"/><svg x="40" y="40" width="880" height="820" viewBox="-440 -410 880 820">
               ${shade(-440, -410, 880, 820, [[0, '#7e9ab3'], [1, '#5d7b96']])}
               <g data-a="down">${glow(0, 20, 1000, '#c3d8e6', 0.75, { ry: 620 })}<path d="${SPILL}" fill="#e3eef5" opacity=".34"/><g data-a="cracks" opacity="0"><circle r="372" fill="#2f6388" opacity=".34"/><circle r="230" fill="#1d4a6c" opacity=".3"/>${EYE}</g>
                 <g data-a="lid" opacity="0"><path d="${SPILL}" fill="#5f7d98"/><path d="M-1010 26 Q-520 330 0 344 Q520 330 1010 26" fill="none" stroke="#12304a" stroke-width="22" stroke-linecap="round"/></g>
-                <g data-a="pupil">${SHADOW}<g data-a="dark" opacity="0"><path d="${MELT}" fill="#081522"/></g>${glow(0, 0, 190, '#ff8a3a', 0.42)}<g>${TEE}</g>${UP}</g>
+                <g data-a="pupil">${SHADOW}<g data-a="dark" opacity="0"><path d="${MELT}" fill="#081522"/></g><g data-a="burn">${glow(0, 0, 190, '#ff8a3a', 0.5)}</g><g>${TEE}</g>${UP}</g>
                 ${[[430, -96], [452, -84], [470, -104], [494, -90], [448, -62], [512, -112], [482, -70]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="${9 + (i % 3) * 4}" height="8" fill="#ffd894"/>`).join('')}${glow(470, -86, 90, '#ffd894', 0.5)}
               </g>
               <g data-a="haze">${glow(-200, 120, 420, '#dfeaf3', 0.3, { ry: 90 })}${glow(320, -200, 380, '#dfeaf3', 0.26, { ry: 70 })}</g></svg>`
@@ -116,7 +130,7 @@
           + faces(crew, 5).map((f, i, all) => { const x = 1010 + (i + 0.5) * 560 / all.length, y = 676 + (i % 2) * 26; return `<g transform="translate(${x.toFixed(0)} ${y})"><path d="M-74 260 Q-70 70 -26 54 H26 Q70 70 74 260Z" fill="#0a121b"/>${f ? `<text y="42" font-size="100" text-anchor="middle">${f}</text>` : '<circle cy="8" r="40" fill="#0a121b"/>'}</g>`; }).join(''),
         moves: [
           ['down', { s: [2.9, 2.6, 1.45, 0.74, 0.46], r: [-5, -3, 2, 5, 7], when: [0, 0.2, 0.47, 0.77, 1] }, 0, 13500, { ease: 'ease-out' }],
-          ['cracks', { o: [0, 0, 1, 1], when: [0, 0.2, 0.42, 1] }, 0, 13500], ['dark', { o: [0, 0, 0.9, 1], when: [0, 0.18, 0.5, 1] }, 0, 13500], ['haze', { x: [160, -260] }, 0, 16000],
+          ['cracks', { o: [0, 0, 1, 1], when: [0, 0.2, 0.42, 1] }, 0, 13500], ['dark', { o: [0, 0, 0.9, 1], when: [0, 0.18, 0.5, 1] }, 0, 13500], ['haze', { x: [160, -260] }, 0, 16000, { loop: 1, alt: 1, ease: 'ease-in-out' }], ['burn', { o: [0.7, 1, 0.8, 1, 0.74] }, 0, 1900, { loop: 1, alt: 1, ease: 'ease-in-out' }],
         ],
         late: [10500, [['lid', { sy: [0.02, 1, 1, 0.02], sx: 1, o: [1, 1, 1, 0], when: [0, 0.42, 0.55, 1] }, 0, 760], ['pupil', { o: [1, 0, 0, 1], when: [0, 0.36, 0.6, 1] }, 0, 760]]],
       },
