@@ -171,6 +171,22 @@ const look = (p, o) => p.evaluate((o) => {
   ok('and neither runs past the cap', small <= 2.8001 && big >= 1.1499, `${small}, ${big}`);
   await p.close();
 
+  /* ------------------------------------------------ twice on the X, in a hurry */
+  const sm = await browser.newPage({ viewport: { width: 1024, height: 768 } });      // where the X lies over the toolbar
+  sm.on('pageerror', e => errs.push('twice: ' + e.message));
+  await start(sm, 'eldermoor');
+  await sm.waitForFunction(() => !document.getElementById('qr-btn').classList.contains('hidden'), null, { timeout: 8000 });
+  await sm.evaluate(() => openModal(ACTIVE.rooms[0].objects[0].id));
+  await settle(sm);
+  const shutX = await sm.evaluate(() => { const r = document.querySelector('.close-x').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const joining = () => sm.evaluate(() => !document.getElementById('qr-panel').classList.contains('hidden'));
+  await sm.mouse.dblclick(shutX.x, shutX.y);
+  ok('a second press on the X does nothing to what was under it', await sm.evaluate(() => !examining()) && !(await joining()));
+  await sm.waitForTimeout(600);
+  await sm.click('#qr-btn');
+  ok('and the button under it still works when it is meant', await joining());
+  await sm.close();
+
   /* ---------------------------------------------------------- reduced motion */
   const calm = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   const cp = await calm.newPage();

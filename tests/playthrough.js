@@ -53,6 +53,8 @@ function helpers(page) {
       try {
         await clearBeat();
         await page.waitForSelector(`[data-obj="${oid}"]`, { timeout: 8000 });
+        // The room is still on its way back from the last close-up, and a thing pressed as it passes under the toolbar presses the toolbar.
+        await page.waitForFunction(() => !document.getElementById('stage').getAnimations().some(a => a.transitionProperty === 'transform'), null, { timeout: 4000 });
         await page.click(`[data-obj="${oid}"]`, { force: true, timeout: 4000 });
         await page.waitForSelector('#modal h3', { timeout: 4000 });
         return;

@@ -2232,6 +2232,14 @@ function closeModal(){
   if(!beatShowing) nextBeat();      // anything held back while they were reading
 }
 $('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeModal(); });
+/* Pressing the X twice in a hurry: the close-up has gone by the second press, which
+   would land on whatever it was covering. On a small window that is the button that
+   shows the code for phones, over the whole game. */
+let shutAt=null;
+addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('.close-x')) shutAt={x:e.clientX,y:e.clientY,t:e.timeStamp};
+  else if(shutAt && e.timeStamp-shutAt.t<450 && Math.hypot(e.clientX-shutAt.x,e.clientY-shutAt.y)<16){ e.stopPropagation(); e.preventDefault(); }
+},true);
 
 /** Three to a lock, each dearer than the last. What has been paid for stays up, and the next one is offered under it. */
 function renderHints(o){
