@@ -526,6 +526,7 @@ body.film :is(#hotspots,#players,#objective,#credits,#passing){display:none}
 body.film #hud{background:none;pointer-events:none;z-index:75}
 body.film #hud>*{visibility:hidden}
 body.film #mute-btn{visibility:visible;pointer-events:auto}
+body.phone.film:not(.film-over) #mute-btn{position:fixed;right:18px;top:max(12px,env(safe-area-inset-top))}      /* a phone on its side: beside the picture, not on it */
 body.film-over #mute-btn{position:fixed;left:14px;top:14px}      /* the card has that corner now */
 body.film-over .screen-center{background:none}
 body.film-over .screen-center::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(270deg,rgba(0,0,0,.9) min(520px,100%),transparent calc(520px + 30vw));animation:cardin 1.2s ease-out}
@@ -750,7 +751,7 @@ body.phone.film #phone-scene{width:100%;height:100%}
 @keyframes finflick{0%,70%{transform:translate(0,0);opacity:0}78%{opacity:.8}86%{transform:translate(26px,-26px)}100%{transform:translate(52px,10px);opacity:0}}
 @media (prefers-reduced-motion: reduce){
   .ptoken{transition:opacity .2s ease}
-  .atmo *{animation:none !important}
+  .atmo *,.film-shot *{animation:none !important}
   /* the whole stage holds still too — this is the motion most likely to
      actually make somebody feel unwell over a 45-minute game */
   [class*="motion-"] #scene,[class*="motion-"] #hotspots,[class*="motion-"] #fx{animation:none !important}
