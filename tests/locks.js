@@ -631,12 +631,15 @@ async function byEye(p, src, lock, t, reopen) {
           const fr = fig ? fig.getBoundingClientRect() : null;
           const x = document.querySelector('#modal .close-x').getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(document.querySelector('#modal h3'));
           const under = [...words.getClientRects()].some(r => r.bottom > x.top && r.top < x.bottom && r.right > x.left - 2);
-          return { under, spill: wide.some(r => r.left < -1 || r.right > vw + 1), side: document.documentElement.scrollWidth > vw + 1, w: fr ? fr.width : 0, vw };
+          // big enough: across the screen, or down it if it is a tall thing (a mast of flags); a row of two keys only has to have keys a thumb can find
+          const keys = fig && fig.matches('.lk-keys') ? [...fig.querySelectorAll('button')].map(e => e.getBoundingClientRect()) : [];
+          const big = !!fr && (fr.width >= Math.min(220, vw * 0.55) || (fr.height >= 260 && fr.width >= 120) || (keys.length > 0 && keys.every(r => r.width >= 56 && r.height >= 56)));
+          return { big, under, spill: wide.some(r => r.left < -1 || r.right > vw + 1), side: document.documentElement.scrollWidth > vw + 1, w: fr ? fr.width : 0 };
         });
         const tag = state === 'live' ? o.id : `${o.id} (${state})`;
         hand.hit(!m.spill && !m.side, `${tag} runs off the side of a phone`);
         hand.hit(!m.under, `${tag}: its title runs under the button that closes it`);
-        if (!o.needs || state !== 'live' || true) hand.hit(m.w >= Math.min(220, m.vw * 0.55), `${tag} is only ${Math.round(m.w)}px across on a phone`);
+        hand.hit(m.big, `${tag} is only ${Math.round(m.w)}px across on a phone`);
       }
     }
     hand.report('on a phone, every lock and drawing fits the width and is big enough to work, and every title is clear of the way out');

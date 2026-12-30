@@ -690,7 +690,7 @@ const POS1 = {
 };
 
 const ROOM1 = {
-  id:'beach', name:'Room 1 — The Beach', scene:'beach', fx:'mist',
+  id:'beach', name:'Room 1 — The Beach', floor:'#4a3521', scene:'beach', fx:'mist',
   stageFx:'swell',
   relays:[{el:'rl-beach',mode:'pulse',period:3.4}],
   intro:"Dawn. A graveyard of cargo and canvas. Find a way off this beach.",
@@ -944,7 +944,7 @@ const POS2 = {
 };
 
 const ROOM2 = {
-  id:'radio', name:'Room 2 — The Radio Station', scene:'radio', fx:'motes',
+  id:'radio', name:'Room 2 — The Radio Station', floor:'#231a11', scene:'radio', fx:'motes',
   relays:[{el:'rl-radio',mode:'pulse',period:2.6}],
   wrongVfx:'sparks',
   intro:"Dust hangs in the green glow of instruments that should not still have power.",
@@ -962,7 +962,7 @@ const ROOM2 = {
       desc:"Seven breakers, all thrown down. The generator outside is small, and somebody screwed a card on to remember it.",
       sprite:st=>ART.sprite(POS2.breakers, 160, 180, breakerBody(st.solved)),
       puzzle:{ type:'toggle', opens:'power', from:['cables'], plate:loadCard,
-        keys:'1234567', answer:['2','5','6'], tryLabel:'THROW THE MAIN',
+        keys:'1234567', answer:['2','5','6'], tryLabel:'Throw the main',
         hints:[
           "The card shows seven things. Three are ticked: those are what the generator can carry, and all you need.",
           "The numbers on the board are the far ends of the cables on the wall. Follow the three ticked ones — antenna, receiver, lamp — from left to right.",
@@ -1018,7 +1018,7 @@ const ROOM2 = {
       sprite:st=>ART.sprite(POS2.transmitter, 188, 126, transmitterBody(st.solved)),
       puzzle:{ type:'combo', opens:'power', from:['drawer'], skin:'plate',
         wheels:4, faces:{colors:['red','yellow','green','blue','white']}, answer:['blue','yellow','red','green'],
-        tryLabel:'KEY THE SET',
+        tryLabel:'Key the set',
         hints:[
           "Four sockets, each wanting a colour. Somebody photographed this set when it was working.",
           "Look at the sign in that photograph, and then at the same sign over the back door. The photograph is a reflection.",
@@ -1192,7 +1192,7 @@ const POS3 = {
 };
 
 const ROOM3 = {
-  id:'jungle', name:'Room 3 — The Jungle Path', scene:'jungle', fx:'fireflies',
+  id:'jungle', name:'Room 3 — The Jungle Path', floor:'#16261a', scene:'jungle', fx:'fireflies',
   relays:[{el:'rl-jungle',mode:'pulse',period:4.2}],
   wrongVfx:'shadow',
   intro:"The canopy closes overhead. Something large keeps pace with you, always just out of sight.",
@@ -1210,7 +1210,7 @@ const ROOM3 = {
       desc:"Left against a root, buckled, with a row of six brass tabs for a catch.",
       sprite:st=>ART.sprite(POS3.pack, 150, 130, packBody(st.solved)),
       puzzle:{ type:'toggle', opens:'catch', feel:'leather', from:['trailcam'], skin:'tabs',
-        keys:{glyphs:TRAIL_THINGS}, start:TRAIL_THINGS, answer:STILL_THERE, tryLabel:'TRY THE CATCH',
+        keys:{glyphs:TRAIL_THINGS}, start:TRAIL_THINGS, answer:STILL_THERE, tryLabel:'Try the catch',
         hints:[
           "Six tabs, six little pictures — and every one of those six things is in the trail camera's photographs.",
           "The two frames are not the same. The tabs all start up, which is the first frame. Make them match the second.",
@@ -1451,7 +1451,7 @@ const POS4 = {
 };
 
 const ROOM4 = {
-  id:'raft', name:'Room 4 — The Escape Raft', scene:'cove', fx:'mist',
+  id:'raft', name:'Room 4 — The Escape Raft', floor:'#3c2c1f', scene:'cove', fx:'mist',
   stageFx:'swell',
   relays:[{el:'rl-cove',mode:'pulse',period:3.0}],
   intro:"Dusk. One chance to build, signal, and launch.",
@@ -1499,7 +1499,7 @@ const ROOM4 = {
       desc:"The winch that pays the raft out over the reef. Its brake is a tide clock: it lets go at the time it is set to, and not before.",
       deadDesc:"A winch with a clock for a brake, and a line that runs down the sand to nothing. There is no raft to launch yet.",
       sprite:st=>ART.sprite(POS4.tideclock, 108, 204, launchWinchBody(st.solved)),
-      puzzle:{ type:'clock', opens:'winch', from:['locker','moon'], start:{h:12,m:0}, answer:TIDE_AT, window:TIDE_OPEN, tryLabel:'RELEASE THE BRAKE',
+      puzzle:{ type:'clock', opens:'winch', from:['locker','moon'], start:{h:12,m:0}, answer:TIDE_AT, window:TIDE_OPEN, tryLabel:'Release the brake',
         miss:"The brake lets go and the raft slides out — and grounds hard on the reef. You haul her back up the sand.",
         hints:[
           "A clock on a winch wants a time, and the card in the flare locker is all times: the hours along the bottom, and the sea rising and falling across them. Three seas, though, not one.",
@@ -1529,30 +1529,15 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 registerScenario({
   id:'eldermoor', classic:true,
   titleFx:'rain', titleLightning:true,
-  titleArt:`<svg viewBox="0 0 560 200">
-      <defs><linearGradient id="stSea" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#12333c"/><stop offset="1" stop-color="#050d10"/></linearGradient></defs>
-      <rect y="130" width="560" height="70" fill="url(#stSea)"/>
-      <path class="wave w2" d="M-40 140 Q 40 132 120 140 T 280 140 T 440 140 T 620 140 V 160 H -40 Z" fill="#27504f" opacity=".6"/>
-      <g class="lampswing">
-        <path d="M120 150 q 60 -34 160 -30 l 170 8 q 20 14 6 26 l -300 8 q -30 -4 -36 -12 z" fill="#0d0a07"/>
-        <rect x="252" y="18" width="7" height="106" fill="#0d0a07" transform="rotate(7 255 70)"/>
-        <rect x="352" y="42" width="6" height="84" fill="#0d0a07" transform="rotate(10 355 84)"/>
-        <path class="flag" d="M259 20 l 44 10 -44 12 z" fill="#1c1410"/>
-        <path d="M231 40 L 262 118 L 214 122 Z" fill="#151009"/>
-        <path d="M337 62 L 360 120 L 320 124 Z" fill="#151009"/>
-      </g>
-      <path class="wave w1" d="M-40 156 Q 60 148 160 156 T 360 156 T 560 156 T 760 156 V 200 H -40 Z" fill="#0e2429" opacity=".9"/>
-    </svg>`,
   story:[
     "The storm took the <em>Eldermoor</em> apart in the dark. You remember cold water, splintered wood, and then sand.",
     "Dawn finds your crew alive on the beach of an island that appears on no chart. Up the ridge, half-swallowed by vines, stands an abandoned radio station — your one hope of calling for rescue and getting off this island.",
     "Work fast. Solve what the island puts in front of you. And if you hear something moving in the treeline… don't stop to look."
   ],
-  begin:'⚓ BEGIN — 45:00', finalButton:'LAUNCH ⛵',
-  ratings:['🏆 Master Navigator','⚓ Able Seafarer','🪢 Deck Hand','🛟 Barely Made It','🌙 Rescued After Dark'],
-  shareTitle:'ESCAPED THE ELDERMOOR!',
-  victoryTitle:'🚀 THE RAFT IS AWAY',
+  begin:'Wash ashore', finalButton:'Launch the raft',
+  ratings:['Master Navigator','Able Seafarer','Deck Hand','Barely Made It','Rescued After Dark'],
+  shareTitle:'escaped the Eldermoor',
+  victoryTitle:'The raft is away',
   victoryProse:`Three short. Three long. Three short. The flares hang burning over the cove — and out on the black water, the ship's lights swing toward you. The winch releases, the tide takes the raft, and the island falls away behind you.<br><br>
     On the beach where you started, at the very edge of the flare-light, something tall stands motionless at the waterline, watching you go. It does not follow. It has never needed to follow anyone before.<br><br>
     You don't look away until the island is gone.`,

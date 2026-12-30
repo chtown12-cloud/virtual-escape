@@ -232,13 +232,13 @@ const checks = {
     const spy = () => { window.__did = []; for (const k of ['play', 'it', 'open', 'lock', 'held', 'hush', 'blackout']) { const was = SOUND[k]; SOUND[k] = function (...a) { window.__did.push([k, a[0]]); return was.apply(SOUND, a); }; } };
     await h.evaluate(spy); await ph.evaluate(spy);
     await h.click('#qr-done'); await until(ph, () => S.started); await h.click('#enter-room-btn'); await h.evaluate(() => clearBeats());
-    check('the screen plays everything, and a phone only what is in your hands', await h.evaluate(() => SOUND.full) && await ph.evaluate(() => SOUND.mode === 'locks' && !SOUND.full && document.getElementById('mute-btn').textContent === '🔈'));
+    check('the screen plays everything, and a phone only what is in your hands', await h.evaluate(() => SOUND.full) && await ph.evaluate(() => SOUND.mode === 'locks' && !SOUND.full && document.getElementById('mute-btn').title === 'Sound: locks only'));
     await ph.evaluate(() => solvePuzzle(currentRoom().objects.find(o => o.id === 'mailcage'))); await until(h, () => S.solved.has('mailcage'));
     check('a lock opened on a phone opens on the screen as well', await h.evaluate(() => window.__did.some(d => d[0] === 'open' && d[1] === 'hinge')));
     await h.waitForTimeout(6200);
     check('and a phone leaves the room to the screen', await h.evaluate(() => window.__did.some(d => d[0] === 'play')) && !(await ph.evaluate(() => window.__did.some(d => d[0] === 'play' || d[0] === 'it'))));
     await ph.evaluate(() => closeModal());
-    const turn = async () => { await ph.click('#mute-btn'); return ph.evaluate(() => [SOUND.mode, document.getElementById('mute-btn').textContent, document.getElementById('sound-note').textContent]); };
+    const turn = async () => { await ph.click('#mute-btn'); return ph.evaluate(() => [SOUND.mode, document.getElementById('mute-btn').innerHTML, document.getElementById('sound-note').textContent]); };
     const turns = [await turn(), await turn(), await turn()];
     check('its button goes from locks, to everything, to off, and says which', JSON.stringify(turns.map(t => t[0])) === '["all","off","locks"]' && turns.every(t => /^Sound: /.test(t[2])) && new Set(turns.map(t => t[1])).size === 3, JSON.stringify(turns));
     await h.evaluate(() => { window.__did.length = 0; enterRoom(1); const c = document.getElementById('room-card'); if (c) c.remove(); S.solved.add('berth13').add('gramophone'); openModal('bellpanel'); });

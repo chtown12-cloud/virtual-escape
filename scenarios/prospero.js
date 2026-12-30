@@ -509,7 +509,7 @@ const POS1 = {
 };
 
 const ROOM1 = {
-  id:'cryobay', name:'Room 1 — The Cryo Bay', scene:'cryobay',
+  id:'cryobay', name:'Room 1 — The Cryo Bay', floor:'#121a25', scene:'cryobay',
   stageFx:'drift',
   relays:[{el:'rl-cryobay',mode:'pulse',period:3.8}],
   intro:"You wake choking on cryo-fluid, forty years past your wake date. The other pods are dark.",
@@ -792,7 +792,7 @@ const POS2 = {
 };
 
 const ROOM2 = {
-  id:'bridge', name:'Room 2 — The Bridge', scene:'bridge',
+  id:'bridge', name:'Room 2 — The Bridge', floor:'#121c2d', scene:'bridge',
   stageFx:'drift',
   relays:[{el:'rl-bridge',mode:'pulse',period:2.4}],
   wrongVfx:'sparks',
@@ -811,7 +811,7 @@ const ROOM2 = {
       desc:"His station, and the drawer under it. The log wants a word of five letters before it will show anybody anything.",
       sprite:st=>ART.sprite(POS2.log, 120, 90, logBody(st.solved)),
       puzzle:{ type:'combo', opens:'catch', from:['chair'], skin:'plate',
-        wheels:5, faces:ARM_KEYS.join('').split('').sort().join(''), answer:LOG_WORD, tryLabel:'OPEN THE LOG',
+        wheels:5, faces:ARM_KEYS.join('').split('').sort().join(''), answer:LOG_WORD, tryLabel:'Open the log',
         hints:[
           "Five letters, typed every watch for forty years by the same hand. A hand like that leaves a mark on what it touches.",
           "On the armrest of the captain's chair, five keys are worn to bare metal. Those are the five letters; they make one word, and you know what kind of ship this is.",
@@ -831,7 +831,7 @@ const ROOM2 = {
       desc:"The dish follows the helm. Four windows, a picture in each, numbered one to four.",
       sprite:st=>ART.sprite(POS2.nav, 180, 94, navBody(st.solved)),
       puzzle:{ type:'combo', opens:'motor', from:['viewport','starchart'], skin:'plate',
-        wheels:[1,2,3,4].map(n=>({ mark:{ text:String(n) } })), faces:{ glyphs:Object.keys(STARS).sort() }, answer:RINGED, tryLabel:'SET THE HEADING',
+        wheels:[1,2,3,4].map(n=>({ mark:{ text:String(n) } })), faces:{ glyphs:Object.keys(STARS).sort() }, answer:RINGED, tryLabel:'Set the heading',
         hints:[
           "Four windows numbered one to four — and four rings on the glass of the viewport, numbered the same way in grease pencil.",
           "The rings are round groups of stars with no lines between them. The star chart draws the lines in, and gives every figure a picture for a name. The group nobody ringed is not wanted.",
@@ -861,7 +861,7 @@ const ROOM2 = {
     { id:'chrono', icon:'🕰️', name:"Ship's Chronometer", pos:POS2.chrono,
       desc:"Stopped at the moment the bridge was abandoned. Nothing aft of here will take an order until the ship knows what time it is.",
       sprite:st=>ART.sprite(POS2.chrono, 80, 108, chronoBody(st.solved)),
-      puzzle:{ type:'clock', opens:'ticks', from:['log','viewport'], start:{h:12,m:0}, answer:`${AT_HOUR}:00`, tryLabel:'START IT',
+      puzzle:{ type:'clock', opens:'ticks', from:['log','viewport'], start:{h:12,m:0}, answer:`${AT_HOUR}:00`, tryLabel:'Start it',
         hints:[
           "A clock that has lost the time, on a ship that still has the stars. The captain kept something in his drawer for exactly this.",
           "Turn the star wheel until its slot shows the sky as the viewport shows it — the same figures, the same way up, in the same order. Then read where the pointer on its rim has come to.",
@@ -877,7 +877,7 @@ const ROOM2 = {
       desc:"Five control rods under five coloured caps, all of them driven home. Each can be drawn out as far as the fifth mark.",
       deadDesc:"Five control rods, all driven home. The board is lit but takes no orders: its clock reads forty years of nothing.",
       sprite:st=>ART.sprite(POS2.reactor, 120, 360, reactorBody(st)),
-      puzzle:{ type:'levels', opens:'core', from:['scope'], cols:RODS.map(r=>({ mark:{ color:r[0] } })), max:5, answer:ROD_SET, tryLabel:'ENGAGE',
+      puzzle:{ type:'levels', opens:'core', from:['scope'], cols:RODS.map(r=>({ mark:{ color:r[0] } })), max:5, answer:ROD_SET, tryLabel:'Engage',
         hints:[
           "Five rods, five colours, and five marks up each one. Engineering's scope has the same five colours on it, once the beacon has been answered.",
           "On the scope each coloured line carries one bright mark, and the rings are numbered out from the middle. The ring a mark sits on is how far that colour's rod is drawn.",
@@ -1078,7 +1078,7 @@ const POS3 = {
 };
 
 const ROOM3 = {
-  id:'hydro', name:'Room 3 — Hydroponics', scene:'hydro',
+  id:'hydro', name:'Room 3 — Hydroponics', floor:'#0e1a14', scene:'hydro',
   stageFx:'drift',
   relays:[{el:'rl-hydro',mode:'pulse',period:4.4}],
   intro:"The grow lights still burn. The plants have not stopped growing in forty years. Neither has anything else down here.",
@@ -1096,7 +1096,7 @@ const ROOM3 = {
       desc:"The botanist's own. Five wheels of leaves, and over each wheel a little row of rising bars with one picked out.",
       sprite:st=>ART.sprite(POS3.case, 120, 142, caseBody(st.solved)),
       puzzle:{ type:'combo', opens:'catch', from:['plants'], skin:'plate',
-        wheels:CASE_MARKS.map(n=>({ mark:{ bar:n, of:5 } })), faces:{ glyphs:['branch','cairn','flower','leaf','mushroom','nest','vine'] }, answer:CASE_SET, tryLabel:'TRY THE CATCH',
+        wheels:CASE_MARKS.map(n=>({ mark:{ bar:n, of:5 } })), faces:{ glyphs:['branch','cairn','flower','leaf','mushroom','nest','vine'] }, answer:CASE_SET, tryLabel:'Try the catch',
         hints:[
           "Five wheels, and over each one a row of rising bars with a single bar picked out. Something in this room comes in five heights.",
           "The specimen plants, shortest to tallest, each with a different leaf. The picked-out bar is a place in that order: the first wheel wants the third shortest.",
@@ -1124,7 +1124,7 @@ const ROOM3 = {
       desc:"Three dyes down, three beds across, and a valve wherever they cross. The cartridges are in, and every valve is shut.",
       deadDesc:"Three feed lines out to the beds and nine valves to work them — and three empty bays where the dye cartridges go.",
       sprite:st=>ART.sprite(POS3.manifold, 160, 150, manifoldBody(st)),
-      puzzle:{ type:'toggle', opens:'flow', from:['case'], figure:manifoldFig, answer:VALVES_OPEN, onChange:showMix, tryLabel:'RUN THE PUMPS',
+      puzzle:{ type:'toggle', opens:'flow', from:['case'], figure:manifoldFig, answer:VALVES_OPEN, onChange:showMix, tryLabel:'Run the pumps',
         miss:"The pumps run, and stop. Whatever is in the beds did not care for that.",
         hints:[
           "Nine valves: three dyes down, three beds across. The card from the specimen case says what colour each bed is to be fed.",
@@ -1367,7 +1367,7 @@ const POS4 = {
 };
 
 const ROOM4 = {
-  id:'podbay', name:'Room 4 — The Escape Pod Bay', scene:'podbay',
+  id:'podbay', name:'Room 4 — The Escape Pod Bay', floor:'#101823', scene:'podbay',
   stageFx:'drift',
   relays:[{el:'rl-podbay',mode:'pulse',period:2.2}],
   wrongVfx:'shake',
@@ -1400,7 +1400,7 @@ const ROOM4 = {
     { id:'tanks', icon:'⛽', name:'Fuel Panel', pos:POS4.tanks,
       desc:"Three tanks under three coloured caps, all of them dry. Each fills in five steps.",
       sprite:st=>ART.sprite(POS4.tanks, 190, 150, tanksBody(st.solved)),
-      puzzle:{ type:'levels', opens:'flow', feel:'pour', from:['pod','fueltable'], cols:TANK_ORDER.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:TANK_SET, tryLabel:'OPEN THE FEED',
+      puzzle:{ type:'levels', opens:'flow', feel:'pour', from:['pod','fueltable'], cols:TANK_ORDER.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:TANK_SET, tryLabel:'Open the feed',
         miss:"The feed opens, the pod's own gauges disagree, and the feed shuts itself again.",
         hints:[
           "Three tanks to fill, and a table beside them that says how full — for three different kinds of pod.",
@@ -1433,7 +1433,7 @@ const ROOM4 = {
     { id:'doors', icon:'🚪', name:'Door Timer', pos:POS4.doors, behind:true,
       desc:"The bay doors open on a clock, once, at whatever time it is given, and stay open for as long as it takes one pod to leave.",
       sprite:st=>ART.sprite(POS4.doors, 140, 120, doorsBody(st)) + (st.solved ? DOORS_OPEN : ''),
-      puzzle:{ type:'clock', opens:'grind', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'SET THE DOORS',
+      puzzle:{ type:'clock', opens:'grind', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'Set the doors',
         miss:"The timer takes it. The doors open on empty sky, wait, and close again. Nothing was there to meet you.",
         hints:[
           "The bay doors are on a timer, and the timer is a clock. There is another clock in this bay, and a screen with something on its way round a planet.",
@@ -1449,7 +1449,7 @@ const ROOM4 = {
       deadDesc:"The ignition handle, locked out, under four lamps. It will not move until she is fuelled, unclamped, off the ship's air, and has open doors in front of her.",
       deadFigure:st=>ART.svg(240, 176, launchBody(st)),
       sprite:st=>ART.sprite(POS4.launch, 240, 176, launchBody(st)),
-      puzzle:{ type:'hold', opens:'core', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'HOLD THE BURN',
+      puzzle:{ type:'hold', opens:'core', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'Hold the burn',
         short:"Not enough burn to clear the bay. She settles back onto the rails.", over:"Too much. The pod's own safeties cut the burn before she tears herself off the rails.",
         hints:[
           "One handle: hold it and the gauge climbs, let go and that is your burn. The card that came out of the door timer says where to let go.",
@@ -1465,24 +1465,15 @@ const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 registerScenario({
   id:'prospero', classic:true,
   titleFx:'stars', titleLightning:false,
-  titleArt:`<svg viewBox="0 0 560 200">
-    ${Array.from({length:40},(_,i)=>`<circle class="tw" cx="${(i*53+12)%560}" cy="${(i*23)%190+5}" r="${.6+(i%3)*.6}" fill="#dfe8ff" style="animation-delay:${(i*.4)%4}s"/>`).join('')}
-    <g class="drift">
-      <path d="M110 110 q30 -44 160 -48 l150 8 q46 16 38 38 q-8 20 -54 24 l-200 6 q-78 -4 -94 -28z" fill="#111a26" stroke="#26313e" stroke-width="3"/>
-      <rect x="196" y="52" width="90" height="26" rx="12" fill="#0c141e"/>
-      ${[0,1,2,3,4].map(i=>`<circle class="slowblink" cx="${160+i*64}" cy="112" r="4" fill="${i%2?'#7fd4ff':'#c94a3d'}" style="animation-delay:${i*.6}s"/>`).join('')}
-      <path d="M418 116 l70 6 -70 10z" fill="#0c141e"/>
-    </g>
-  </svg>`,
   story:[
     "The cryo pod spits you out forty years late. The <em>Prospero</em> should be in orbit around a bright new colony; instead she hangs dead in nowhere, holding station against a beacon that stopped broadcasting decades ago.",
     "The crew is gone. Not dead — gone. Their pods are empty, their tools are missing, and every vent cover on the lower decks has been removed. From the inside.",
     "One escape pod remains, aft, past the decks the crew welded shut. Wake the ship, learn what it's been listening to, and get off the Prospero. And when the vents knock — do not knock back."
   ],
-  begin:'🚀 BEGIN — 45:00', finalButton:'LAUNCH THE POD 🚀',
-  ratings:['🏆 Flight Commander','🚀 Able Astronaut','🔧 Deck Tech','🛟 Barely Made Orbit','🌌 Rescued From the Dark'],
-  shareTitle:'ESCAPED THE PROSPERO!',
-  victoryTitle:'🚀 THE POD IS AWAY',
+  begin:'Wake up', finalButton:'Launch the pod',
+  ratings:['Flight Commander','Able Astronaut','Deck Tech','Barely Made Orbit','Rescued From the Dark'],
+  shareTitle:'escaped the Prospero',
+  victoryTitle:'The pod is away',
   victoryProse:`You hold the burn to the mark and let go. The pod rips free of the cradle, through the bay doors, out into clean starlight.<br><br>
     In the last camera frame of the Prospero, the bay you launched from stands open to space — and in its mouth, silhouetted against the working lights, something long and patient watches you go. It does not reach after you. It has the ship. It has time.<br><br>
     The beacon's star swells ahead. You don't look at the aft camera again.`,

@@ -52,7 +52,7 @@ const checks = {
   async front(b) {
     const { p, ctx, asked, errors } = await open(b, '/');
     const cards = await p.$$eval('.hub-card', (cs) => cs.map((c) => ({ id: c.dataset.scenario, h3: c.querySelector('h3').textContent, meta: c.querySelector('.meta').textContent, art: !!c.querySelector('svg') })));
-    check('the front page shows all five stories', cards.length === 5 && cards.every((c) => c.art && c.h3.length > 6 && /\d+ PUZZLES/.test(c.meta)), JSON.stringify(cards));
+    check('the front page shows all five stories', cards.length === 5 && cards.every((c) => c.art && c.h3.length > 6 && /^\d+ locks$/.test(c.meta.trim())), JSON.stringify(cards));
     check('and has downloaded none of them', asked.length === 0, asked.join(', '));
     await p.click('.hub-card[data-scenario="vorstag"]');
     check('picking one opens it', await until(p, () => !document.getElementById('start-btn').disabled && document.querySelectorAll('#title-story p').length > 0));
@@ -74,7 +74,7 @@ const checks = {
   },
   async slow(b) {
     const { p, ctx } = await open(b, '/?s=prospero', later(900));
-    check('a slow story: its name is up at once, and BEGIN waits', await until(p, () => document.getElementById('title-h1').textContent === 'Derelict: The Prospero') && await p.evaluate(() => document.getElementById('start-btn').disabled && !ACTIVE.rooms));
+    check('a slow story: its name is up at once, and BEGIN waits', await until(p, () => document.getElementById('title-h1').textContent === 'Derelict: The Prospero' && document.getElementById('start-btn').disabled && !ACTIVE.rooms));
     check('then it opens', await until(p, () => !document.getElementById('start-btn').disabled && ACTIVE.rooms));
     await ctx.close();
     const b2 = await open(b, '/', later(700));
@@ -110,7 +110,7 @@ const checks = {
     await lost.ctx.close();
     const take = await open(b, '/?host=' + h.code, (r) => r.abort());
     check('taking over with no story to show says so, and leaves the screen to whoever has it',
-      await until(take.p, () => /DID NOT ARRIVE/.test(document.getElementById('join-title').textContent)) && await h.p.evaluate(() => NET.state.host.id === NET.playerId));
+      await until(take.p, () => /did not arrive/i.test(document.getElementById('join-title').textContent)) && await h.p.evaluate(() => NET.state.host.id === NET.playerId));
     await take.ctx.close(); await h.ctx.close();
   },
   /* A lock with two ends: nobody waits for one on the way in, and one that is lost says so and can be asked for again. */
