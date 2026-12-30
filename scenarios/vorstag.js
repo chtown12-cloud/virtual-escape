@@ -958,16 +958,17 @@ const gearsArt = { w: 520, h: 400, body: (() => {
   // the star gear's bracket is slotted, and it has been slid along to the far end of its slot —
   // far enough that its teeth stand well clear of the bell's: "is it touching?" has to have a plain answer
   b += `<path d="M386 168L452 192" stroke="#b8b4f4" stroke-width="27" stroke-linecap="round"/><path d="M386 168L452 192" stroke="#12102c" stroke-width="22" stroke-linecap="round"/>`;
-  GEARS.forEach(([id, x, y, r, em]) => b += gear(x, y, r, em));
+  GEARS.forEach(([id, x, y, r, em]) => b += `<g data-gear="${em || id}" data-at="${x} ${y} ${r}">${gear(x, y, r, em)}</g>`);
   // the crank, and which way it is wound
   b += inkline('M90 250V176', '#3a3778', 14, 'stroke-linecap="round"') + inkline('M87 248V178', '#d6d4ff', 4, 'stroke-linecap="round"') + `<circle cx="90" cy="172" r="13" fill="#7a4538"/><path d="M79 168a12 12 0 0 1 17 -7" stroke="#ffcf98" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-  b += `<path d="M26 196A84 84 0 0 1 112 160" fill="none" stroke="#efe9da" stroke-width="5" stroke-linecap="round"/><path d="M112 160l-4 -16l16 10Z" fill="#efe9da" transform="rotate(20 112 160)"/>`;
+  b += `<g data-turns="crank"><path d="M26 196A84 84 0 0 1 108 160" fill="none" stroke="#efe9da" stroke-width="6" stroke-linecap="round"/><path d="M109 147L128 166L103 173Z" fill="#efe9da"/></g>`;
   return b;
 })() };
+// Which way it turns is where the head is: on the end the line is going to. (tests/audit.js follows the line and looks.)
+const TURN = { clockwise: ['M17.5 16.6A7.2 7.2 0 1 1 17.4 7.2', 'M14.1 10.1L20.6 4.2L20 12.4Z'], anticlockwise: ['M6.5 16.6A7.2 7.2 0 1 0 6.6 7.2', 'M9.9 10.1L3.4 4.2L4 12.4Z'] };
 const spinArt = (id) => `<svg viewBox="0 0 24 24" width="100%" height="100%">${id === 'still'
   ? `<path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/>`
-  : `<path d="${id === 'clockwise' ? 'M6.2 7.4A7.4 7.4 0 1 1 5 15' : 'M17.8 7.4A7.4 7.4 0 1 0 19 15'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`
-    + `<path d="${id === 'clockwise' ? 'M2.8 4.6l4.4 3.2-4.6 2.4z' : 'M21.2 4.6l-4.4 3.2 4.6 2.4z'}" fill="currentColor"/>`}</svg>`;
+  : `<path d="${TURN[id][0]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="${TURN[id][1]}" fill="currentColor"/>`}</svg>`;
 const SPIN_FACES = ['clockwise', 'anticlockwise', 'still'].map(id => ({ id, art: spinArt(id) }));
 function winchBody(st) {
   let b = `<defs>${across('wi-d', [0, '#ffd9a0'], [0.2, '#b8683e'], [0.6, '#8a4a38'], [1, '#4a2430'])}${fade('wi-p', [0, '#6a68b4'], [1, '#38357a'])}</defs>`;
