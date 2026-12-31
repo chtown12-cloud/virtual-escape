@@ -175,6 +175,35 @@ const checks = {
     await p.close();
   },
 
+  /* the front page's: a waltz that begins with a word, and five instruments to hand it round */
+  async overture(browser) {
+    const p = await kit(browser);
+    const got = await p.evaluate(async () => {
+      await fetchScript('lib/overture.js');
+      const O = OVERTURE, notes = O.BEATS.flatMap((b, i) => b.tune.map((n) => ({ f: n.f, at: i + n.w, to: i + n.w + n.d, by: O.turn(i) }))), out = { crossed: notes.filter((n, i) => i && notes[i - 1].to > n.at + 1e-6).length, bars: O.BEATS.length / 3, says: {} };
+      // the word, as it was hidden: the alphabet written out under the names of the seven notes
+      const name = (f) => 'A,A#,B,C,C#,D,D#,E,F,F#,G,G#'.split(',')[((Math.round(12 * Math.log2(f / 440)) % 12) + 12) % 12];
+      out.word = [notes.slice(0, 5).map((n) => name(n.f)).join(' '), [...'NIGHT'].map((l) => 'ABCDEFG'[(l.charCodeAt(0) - 65) % 7]).join(' ')];
+      out.by = [notes.slice(0, 5).map((n) => n.by).join(), SCENARIOS.slice().sort((a, b) => a.letter.x - b.letter.x).map((s) => s.id).join()];
+      const score = (from, n) => () => { SOUND.room(null, { acoustics: O.HALL }); const d = SOUND.kit.door(O.WET); d.gain.value = 1; for (let i = 0, w = 0.1; i < n; i++) { O.beat(from + i, w, d); w += O.long(from + i); } };
+      const kept = O.BEATS.map((b) => ({ ...b })), only = (what) => O.BEATS.forEach((b, i) => { const k = kept[i]; b.tune = what === 'rest' ? [] : k.tune; b.bass = what === 'tune' ? 0 : k.bass; b.chord = what === 'tune' ? null : k.chord; b.more = what ? [] : k.more; });
+      for (const id of O.WORD) { O.who = id; const m = {}; for (const what of ['', 'tune', 'rest']) { only(what); m[what || 'all'] = measure(await render(9, null, score(12, 16))); } out.says[id] = m; }
+      only(''); O.who = null;
+      // round the corner: the last page and the first
+      const n = O.BEATS.length, run = await render(18, null, score(n - 9, 34)), quiet = []; for (let t = 0.6; t < 16; t += 0.4) quiet.push(energy(run, t, t + 0.4)); out.hole = Math.max(...quiet) - Math.min(...quiet);
+      return out;
+    });
+    const all = Object.entries(got.says), say = (f) => all.map(([id, m]) => `${id} ${f(m).toFixed(1)}`).join(', '), spread = (f) => Math.max(...all.map(([, m]) => f(m))) - Math.min(...all.map(([, m]) => f(m)));
+    check('the front page\'s tune begins with the word NIGHT, and each letter is played by its own story', got.word[0] === got.word[1] && got.by[0] === got.by[1], [...got.word, ...got.by].join(' | '));
+    check('it is whole bars, and no note of it treads on the next', got.bars === Math.round(got.bars) && got.bars >= 32 && !got.crossed, `${got.bars} bars, ${got.crossed} crossed`);
+    check('whoever has it, it is as loud as the tunes at the end', all.every(([, m]) => m.all.loud > -29 && m.all.loud < -21) && spread((m) => m.all.loud) < 3, say((m) => m.all.loud));
+    check('on a laptop too', all.every(([, m]) => m.all.small > -32), say((m) => m.all.small));
+    check('and stands clear of what goes on under it', all.every(([, m]) => m.tune.small - m.rest.small > 2.5), say((m) => m.tune.small - m.rest.small));
+    check('it does not tear', all.every(([, m]) => m.all.peak < -6), say((m) => m.all.peak));
+    check('and it goes round without a hole in it', got.hole < 26, got.hole.toFixed(0) + ' dB');
+    await p.close();
+  },
+
   /* it has to be cheap: this is the busiest room there is, all of it at once */
   async cost(browser) {
     const p = await kit(browser);
@@ -188,6 +217,14 @@ const checks = {
       }
       return out;
     });
+    // and the front page's music, laid down half a second ahead of itself as it is on the page
+    const tune = await p.evaluate(async () => {
+      await fetchScript('lib/overture.js'); const secs = 12, c = new OfflineAudioContext(2, 44100 * secs, 44100), O = OVERTURE; SOUND.into(c, null); SOUND.room(null, { acoustics: O.HALL });
+      const d = SOUND.kit.door(O.WET); d.gain.value = 1; let n = 12, next = 0.1; const lay = () => { while (next < c.currentTime + 0.6 && next < secs - 0.6) { O.beat(n, next - c.currentTime, d); next += O.long(n++); } };
+      lay(); for (let t = 0.128; t < secs - 0.3; t += 0.128) c.suspend(t).then(() => { lay(); c.resume(); });
+      const t = performance.now(); await c.startRendering(); return (performance.now() - t) / (secs * 1000) * 100;
+    });
+    check(`the front page's music takes under a fifth of one (${tune.toFixed(1)}%)`, tune < 20, tune.toFixed(1) + '%');
     const line = Object.entries(got).map(([k, v]) => `${k} ${v[0].toFixed(1)}%`).join(', ');
     check(`the busiest rooms take a few hundredths of one processor (${line})`, Object.values(got).every(v => v[0] < 12), line);
     check('and are ready in the time it takes to press a button', Object.values(got).every(v => v[1] < 400), Object.values(got).map(v => Math.round(v[1]) + 'ms').join(', '));
