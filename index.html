@@ -603,21 +603,25 @@ body.looking #room-complete{visibility:hidden;animation:none}      /* the last l
    tiny: the hotspots ride along with the scene, so anything bigger would
    make them harder to hit and turn a long game queasy. The frame stays where
    it is: the picture is that much larger than it (the scale), so that its own
-   edges never come into view. */
-#stage.motion-rocking #scene,#stage.motion-rocking #hotspots,#stage.motion-rocking #fx{animation:trainrock 3.8s ease-in-out infinite}
+   edges never come into view. The dust in the air (#fx) does not go with it:
+   it is not fastened to anything, and tilting one more sheet is dear where
+   there is no graphics card to do it. */
+#stage.motion-rocking #scene,#stage.motion-rocking #hotspots{animation:trainrock 3.8s ease-in-out infinite}
 @keyframes trainrock{0%,100%{transform:rotate(-.28deg) translateY(-2px) scale(1.016)}50%{transform:rotate(.3deg) translateY(2px) scale(1.016)}}
 /* a raft on a long ocean swell: slow, and mostly vertical */
-#stage.motion-swell #scene,#stage.motion-swell #hotspots,#stage.motion-swell #fx{animation:seaswell 9s ease-in-out infinite}
+#stage.motion-swell #scene,#stage.motion-swell #hotspots{animation:seaswell 9s ease-in-out infinite}
 @keyframes seaswell{0%,100%{transform:rotate(-.16deg) translateY(-4px) scale(1.016)}50%{transform:rotate(.18deg) translateY(4px) scale(1.016)}}
 /* old stone taking a storm: still for a long while, then a shove */
-#stage.motion-shudder #scene,#stage.motion-shudder #hotspots,#stage.motion-shudder #fx{animation:stoneshudder 13s ease-in-out infinite}
+#stage.motion-shudder #scene,#stage.motion-shudder #hotspots{animation:stoneshudder 13s ease-in-out infinite}
 @keyframes stoneshudder{0%,86%{transform:translate(0,0) scale(1.004)}88%{transform:translate(-2px,1px) scale(1.004)}90%{transform:translate(2px,-1px) scale(1.004)}92%{transform:translate(-1px,0) scale(1.004)}94%,100%{transform:translate(0,0) scale(1.004)}}
 /* a station in a katabatic wind: buffeted, never rhythmic */
-#stage.motion-gust #scene,#stage.motion-gust #hotspots,#stage.motion-gust #fx{animation:windgust 7.5s ease-in-out infinite}
+#stage.motion-gust #scene,#stage.motion-gust #hotspots{animation:windgust 7.5s ease-in-out infinite}
 @keyframes windgust{0%,100%{transform:translateX(0) scale(1.005)}20%{transform:translateX(-2px) scale(1.005)}34%{transform:translateX(1px) scale(1.005)}52%{transform:translateX(-3px) scale(1.005)}68%{transform:translateX(1px) scale(1.005)}84%{transform:translateX(-1px) scale(1.005)}}
 /* a derelict with nothing to hold its attitude: a slow, endless yaw */
-#stage.motion-drift #scene,#stage.motion-drift #hotspots,#stage.motion-drift #fx{animation:hullyaw 22s ease-in-out infinite}
+#stage.motion-drift #scene,#stage.motion-drift #hotspots{animation:hullyaw 22s ease-in-out infinite}
 @keyframes hullyaw{0%,100%{transform:rotate(-.22deg) translateX(-3px) scale(1.01)}50%{transform:rotate(.22deg) translateX(3px) scale(1.01)}}
+/* and on a computer that cannot keep up with it, it has come to rest: see keepUp() */
+body.at-rest #stage #scene,body.at-rest #stage #hotspots{animation:none}
 .gullfly{animation:gullpath 26s linear infinite}
 @keyframes gullpath{0%{transform:translate(-120px,270px)}45%{transform:translate(820px,130px)}100%{transform:translate(1760px,250px)}}
 .crabby{animation:crabwalk 12s ease-in-out infinite alternate}
@@ -658,14 +662,15 @@ body.looking #room-complete{visibility:hidden;animation:none}      /* the last l
 .ptoken.shown{opacity:1}
 .ptoken .pe{font-size:20px}
 .ptoken.idle{opacity:.5;filter:saturate(.5)}
-/* Something crossing between you and the room. Sits above the scene and the
-   particles but below the hotspots, and never takes a click. */
+/* Somebody crossing between you and the room, too near to be seen sharp: a
+   head, and shoulders under it. Sits above the scene and the particles but
+   below the hotspots, and never takes a click. */
 #passing{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0}
-#passing.go{animation:passby 2.6s ease-in-out}
-#passing::before{content:"";position:absolute;top:-6%;left:0;width:16%;height:112%;
-  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.62),rgba(0,0,0,0));
-  filter:blur(9px)}
-@keyframes passby{0%{opacity:0;transform:translateX(-22%)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(118%)}}
+#passing.go{animation:crossing 2.6s ease-in-out}
+#passing::before{content:"";position:absolute;top:0;left:0;width:30%;height:112%;transform:skewX(-3deg);
+  background:radial-gradient(closest-side,rgba(10,7,22,.9) 40%,rgba(10,7,22,0)) 50% 12%/36% 27% no-repeat,
+    radial-gradient(closest-side,rgba(10,7,22,.9) 52%,rgba(10,7,22,0)) 50% 0/100% 190% no-repeat}
+@keyframes crossing{0%{opacity:0;transform:translateX(-22%)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(118%)}}
 /* A single knock, distinct from the wrong-answer shake. Offsets rather than
    transforms, because #stage's transform is holding the scale that fits the
    1600x900 board to the window — animating it would snap the board to full
@@ -725,8 +730,10 @@ body.looking #room-complete{visibility:hidden;animation:none}      /* the last l
   .atmo *,.film-shot *{animation:none !important}
   /* the whole stage holds still too — this is the motion most likely to
      actually make somebody feel unwell over a 45-minute game */
-  [class*="motion-"] #scene,[class*="motion-"] #hotspots,[class*="motion-"] #fx{animation:none !important}
+  [class*="motion-"] #scene,[class*="motion-"] #hotspots{animation:none !important}
+  #passing.go{animation-name:inplace}       /* and nobody walks across it: they are there, and then they are not */
 }
+@keyframes inplace{0%,100%{opacity:0;transform:translateX(34%)}30%,60%{opacity:.8;transform:translateX(34%)}}
 
 /* ---------- gathering ----------
    The room is already built behind this, so it shows: watching the crew come
@@ -1590,7 +1597,27 @@ function fxLoop(){
       if(p.life>=p.maxlife) particles.splice(i,1);
     }
   }
+  keepUp(performance.now());
   requestAnimationFrame(fxLoop);
+}
+/* A room that sways has every sheet of it put together again for every picture.
+   A graphics card does that without noticing. A processor on its own is at it
+   without a pause, and everything else has to wait for it. So it is timed, four
+   seconds at a time, and if fewer than twenty-two pictures a second came of
+   it, the room comes to rest and stays there. */
+const PACE={from:0,last:0,n:0};
+function keepUp(now){
+  if(document.hidden||now-PACE.last>300){ PACE.from=now; PACE.n=0; }      // it was out of sight, or something was arriving: neither counts
+  PACE.last=now; PACE.n++;
+  if(now-PACE.from<4000) return;
+  const each=(now-PACE.from)/PACE.n; PACE.from=now; PACE.n=0;
+  if(each>45 && /\bmotion-/.test($('stage').className)) comeToRest();
+}
+function comeToRest(){
+  if(document.body.classList.contains('at-rest')) return;
+  const was=[$('scene'),$('hotspots')].map(el=>[el,getComputedStyle(el).transform]);
+  document.body.classList.add('at-rest');
+  was.forEach(([el,t])=>el.animate([{transform:t},{transform:'none'}],{duration:1400,easing:'ease-out'}));
 }
 requestAnimationFrame(fxLoop);
 
@@ -2047,7 +2074,8 @@ function objDesc(o){
    It goes into the scene as <g id="el-ID">, which is the id renderHotspots
    already hides and shows — so a thing that is not there yet is not drawn
    yet, and its picture and its ring cannot drift apart. A sprite can be a
-   function of state, for a crate that is shut and then is not. */
+   function of state, for a crate that is shut and then is not. Whatever of it
+   moves is drawn apart (`stir`), with the air: the sprite is painted once. */
 /** There, but dead until everything it needs is open. `needs` names one lock, or several. */
 function objLive(o){ return [].concat(o.needs||[]).every(id=>S.solved.has(id)); }
 /** What a drawing may depend on: its own lock, whether it is live, and which
@@ -2067,20 +2095,31 @@ function spriteState(o){
 function spriteOf(o,alone){
   return typeof o.sprite==='function' ? o.sprite(Object.assign(objState(o),{alone:!!alone})) : (o.sprite||'');
 }
+const stirOf=o=>typeof o.stir==='function' ? o.stir(objState(o)) : (o.stir||'');
+/** Hide, show or redraw a thing that has been opened, uncovered or woken since it was drawn. */
+function touchUp(o){
+  const el=document.getElementById('el-'+o.id), it=document.getElementById('st-'+o.id), now=spriteState(o);
+  [el,it].forEach(e=>{ if(e) e.style.display=objVisible(o)?'':'none'; });
+  if(!el||el.dataset.s===now) return;
+  el.dataset.s=now;
+  if(typeof o.sprite==='function') el.innerHTML=spriteOf(o);
+  if(it) it.innerHTML=stirOf(o);
+}
 function sceneSvg(room){
   const svg=ACTIVE.scenes[room.scene]();
   // `behind` puts a prop's drawing under all the others: for the one whose
   // open state repaints something large at the back of the room.
   const sp=room.objects.filter(o=>o.sprite).sort((a,b)=>(a.behind?0:1)-(b.behind?0:1))
     .map(o=>`<g id="el-${o.id}" class="sprite" data-s="${spriteState(o)}">${spriteOf(o)}</g>`).join('');
+  const air=(svg.air||'')+room.objects.filter(o=>o.stir).map(o=>`<g id="st-${o.id}">${stirOf(o)}</g>`).join('');
   if(typeof svg==='string') return svg.includes('<!--SPRITES-->') ? svg.replace('<!--SPRITES-->',sp) : svg.replace(/<\/svg>\s*$/, sp+'</svg>');
   /* Two sheets on the big screen: what stands still, and over it the air. A
      thing that moves has the browser paint its sheet again, so it is on one
      with nothing else to paint. A phone looks at a small picture, now and
      then: one sheet, which it can lean in on. */
   const sheet=(body,cls)=>`<svg class="${cls}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
-  return S.isPhone||document.body.classList.contains('joining') ? sheet(`${svg.back}${sp}${svg.front||''}<g class="atmo">${svg.air||''}</g>`,'still')
-    : sheet(svg.back+sp+(svg.front||''),'still')+sheet(svg.air||'','atmo air');
+  return S.isPhone||document.body.classList.contains('joining') ? sheet(`${svg.back}${sp}${svg.front||''}<g class="atmo">${air}</g>`,'still')
+    : sheet(svg.back+sp+(svg.front||''),'still')+sheet(air,'atmo air');
 }
 /** Whoever is standing in the room moves when a lock opens: each drawing of them says after how many. */
 function lurk(root,room){
@@ -2146,13 +2185,7 @@ function renderHotspots(){
   const room=currentRoom();
   lurk($('scene'),room);
   room.objects.forEach(o=>{
-    const el=document.getElementById('el-'+o.id);
-    if(el) el.style.display = objVisible(o)?'':'none';
-    // a prop that changes when it is opened is redrawn the moment it is
-    if(el && typeof o.sprite==='function'){
-      const now=spriteState(o);
-      if(el.dataset.s!==now){ el.dataset.s=now; el.innerHTML=spriteOf(o); }
-    }
+    touchUp(o);
     if(!objVisible(o)) return;
     const b=document.createElement('button');
     b.className='hotspot'+(S.solved.has(o.id)?' done':'')+(o.hiddenUntil&&!S.solved.has(o.id)?' new':'')
@@ -3335,12 +3368,7 @@ function hangPicture(room){
 }
 /** Whatever has been opened or uncovered since is redrawn in it. */
 function touchUpPicture(room){
-  room.objects.forEach(o=>{
-    const el=document.getElementById('el-'+o.id); if(!el) return;
-    el.style.display=objVisible(o)?'':'none';
-    const now=spriteState(o);
-    if(el.dataset.s!==now){ el.dataset.s=now; el.innerHTML=spriteOf(o); }
-  });
+  room.objects.forEach(touchUp);
   lurk($('phone-scene'),room);
 }
 const strip=px=>document.body.style.setProperty('--strip',Math.round(px)+'px');

@@ -68,7 +68,16 @@ lamp and what is watching you all go in `air`, which is its own layer.
 
 The things you can click are not in the scene. Each has its own `sprite`, set
 where the scene leaves room for it ([PUZZLES.md](PUZZLES.md#drawn-once-placed-twice)).
-A lock that is open is drawn open.
+A lock that is open is drawn open. The sprite is painted once as well: what
+moves of a thing, the steam over an engine that runs or a lit station going past
+a window, is its `stir`, drawn to the same place and laid over the room with the
+air.
+
+**A room can sway**, all of it together: `stageFx` on the room is `rocking` (a
+train), `swell` (a beach), `shudder`, `gust` or `drift`. Where there is no
+graphics card that is the dearest thing in the game, so the game times itself.
+Below twenty-two pictures a second it lets the room come to rest and leaves it
+there. Nothing may depend on the swaying being seen.
 
 **What is watching you.** `<g class="lurk" data-at="3">` is there once three
 locks in this room are open. Only the last of them is ever shown, so it is not
