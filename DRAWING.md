@@ -199,7 +199,8 @@ What the first five taught us:
 `node tests/ending.js` looks at every moment of every film: that whatever is
 named exists whoever joined, that a line is up for long enough to read, that
 nothing flashes more than three times in a second, and that no picture ends
-before the screen does. `node tests/audit.js` and `node tests/locks.js` hold the
-rooms to their half of it. None of them can tell whether a picture is any good.
+before the screen does. `node tests/audit.js`, `node tests/locks.js` and
+`node tests/stage.js` hold the rooms to their half of it. None of them can tell
+whether a picture is any good.
 Take one at 1600 by 900 and look at it from across the room, which is where it
 will be looked at from.
