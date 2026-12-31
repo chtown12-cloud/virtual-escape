@@ -284,8 +284,8 @@ const checks = {
     const { traceEvents: ev } = JSON.parse((await b.stopTracing()).toString()), marks = (name) => ev.filter((e) => e.name === name && e.ts);
     const rows = marks('they come').map(({ pid, ts }) => {
       const id = ev.find((e) => e.pid === pid && e.name.startsWith('in ') && e.ts).name.slice(3), [gone, closed] = ['they are gone', 'it has closed in'].map((k) => marks(k).find((e) => e.pid === pid).ts), 
-        // for every sheet the browser keeps, the most it has painted of it at one go
-        tiles = (from, to) => { const at = {}; ev.filter((e) => e.name === 'RasterTask' && e.pid === pid && e.ts >= from && e.ts < to && e.args.tileData).forEach((e) => { (at[e.args.tileData.layerId] = at[e.args.tileData.layerId] || []).push(e.ts); }); return Object.fromEntries(Object.entries(at).map(([k, l]) => [k, Math.max(...l.map((t) => l.filter((q) => q >= t && q < t + 400000).length))])); };
+        // for every sheet the browser keeps, the most it has painted of it for any one picture
+        tiles = (from, to) => { const at = {}; ev.filter((e) => e.name === 'RasterTask' && e.pid === pid && e.ts >= from && e.ts < to && e.args.tileData).forEach(({ args: { tileData: { layerId, sourceFrameNumber: f } } }) => { const of = at[layerId] = at[layerId] || {}; of[f] = (of[f] || 0) + 1; }); return Object.fromEntries(Object.entries(at).map(([k, of]) => [k, Math.max(...Object.values(of))])); };
       const after = Object.entries(tiles(closed + 50000, Infinity)).sort((a, b) => b[1] - a[1])[0] || [0, 0], during = tiles(ts, gone); return { id, full: after[1], room: during[after[0]] || 0, sheets: Object.values(during).filter((n) => n > after[1] * 0.8), edge: Object.values(tiles(gone, closed)).filter((n) => n > after[1] * 0.8) };
     });
     check(`in none of the ${rows.length} stories is the room painted again for somebody to be seen in it, and each light only once`, rows.length === ALL.length && rows.every((r) => r.full > 8 && r.room <= r.full * 0.2 && r.sheets.length <= 2 && r.sheets.every((n) => n < r.full * 2.5)), JSON.stringify(rows));

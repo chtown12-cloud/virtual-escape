@@ -2023,7 +2023,8 @@ function cutting([at,step]){
     return one;
   };
   const pic=make('svg',{viewBox:`${x} ${y} ${w} ${h}`}), shape=make('mask',{id:'cut-'+(++cutting.n),maskUnits:'userSpaceOnUse',x,y,width:w,height:h,style:'mask-type:alpha'});
-  pic.append(shape); mine.forEach(e=>shape.append(copy(e,true)));
+  const edge=make('g',{stroke:'#000','stroke-width':3,'stroke-linejoin':'round'});      // a hair wider than they are, or their edge shows through whatever is in front of them
+  pic.append(shape); shape.append(edge); mine.forEach(e=>edge.append(copy(e,true)));
   let front=null;
   const next=e=>{
     if(mine.includes(e)){ const it=make('g',{class:'them'}); it.append(copy(e)); pic.append(it); front=null; return; }
