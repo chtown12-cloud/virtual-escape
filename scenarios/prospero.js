@@ -204,7 +204,7 @@ BAY.leaf = (() => {
     + dots(some(9, (i) => `${476 + i * 32}`).match(/\d{3}/g).flatMap((x) => [[+x, 188], [+x, 342], [+x, 496]]), 2.6, INK) + `<circle cx="609" cy="262" r="50" fill="#ffd0a0"/><circle cx="611" cy="265" r="49" fill="#5a2a4a"/><circle cx="611" cy="265" r="36" fill="url(#p-pt)"/>` + dots([[611, 222], [611, 308], [568, 265], [654, 265]], 2.6, INK)
     + face(rect(752, 60, 52, 536), '#eab044') + some(11, (i) => face([[752, 86 + i * 50], [804, 56 + i * 50], [804, 81 + i * 50], [752, 111 + i * 50]], INK)) + inkline('M752 60V596', INK, 4) + inkline('M804 60V596', '#fff4dc', 5);
 })();
-BAY.doors = (open) => `<g clip-path="url(#p-dc)"><g data-a="left" transform="translate(${-open} 0)">${BAY.leaf}</g><g data-a="right" transform="translate(${1620 + open} 0) scale(-1 1)">${BAY.leaf}</g></g>`;
+BAY.doors = (open) => `<g clip-path="url(#p-dc)"><g transform="translate(${-open} 0)">${BAY.leaf}</g><g transform="translate(${1620 + open} 0) scale(-1 1)">${BAY.leaf}</g></g>`;
 
 SCENES.podbay = () => {
   const { n1, some, rect, face, side, slab, fade, across, glow, dots, inkline, plates, stars } = ART.paint, INK = BAY.ink, HOT = BAY.hot, D = '#0a0512', VX = 810, VY = 330;

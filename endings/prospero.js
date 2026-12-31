@@ -38,7 +38,7 @@
     + `<ellipse cx="0" cy="196" rx="150" ry="24" fill="${DARK}" opacity=".45"/><circle cx="0" cy="96" r="92" fill="none" stroke="#ffe0b8" stroke-width="15"/><circle cx="2" cy="99" r="92" fill="none" stroke="#8a4a5c" stroke-width="13"/>` + [0, 90, 180, 270].map((a) => `<g transform="rotate(${a} 0 98)">${face(rect(-13, -10, 26, 22), '#eab044')}</g>`).join('') + face([[-70, 176], [-44, 186], [-62, 226], [-92, 226]], '#a85a62') + face([[70, 176], [44, 186], [62, 226], [92, 226]], '#5a2a48')
     + '</g>';
   /** The doors, standing open, and what they are set in. */
-  const jambs = () => `<defs>${fade('jb-f', [0, '#6a62b4'], [1, '#221e52'])}</defs><g transform="translate(-810 -328)">${BAY.doors(296).replace(/data-a="\w+" /g, '')}</g>` + surround(HOLE, 34, SEAM, 'url(#jb-f)', HOT, '#ffe6c8');
+  const jambs = () => `<defs>${fade('jb-f', [0, '#6a62b4'], [1, '#221e52'])}</defs><g transform="translate(-810 -328)">${BAY.doors(296)}</g>` + surround(HOLE, 34, SEAM, 'url(#jb-f)', HOT, '#ffe6c8');
   const BODY = [[-1060, 22], [-1010, -34], [-900, -78], [-720, -98], [-150, -106], [240, -106], [330, -84], [330, 96], [250, 124], [-160, 132], [-640, 126], [-880, 96], [-1010, 58]];
   const DOME = 'M-566 -104V-168Q-566 -232 -500 -232H-232Q-168 -232 -168 -168V-104Z', BRIDGE = [[-908, -126], [-890, -166], [-856, -180], [-712, -180], [-686, -150], [-692, -126]];
   const PANES = [[-500, -58], [-372, -58]];
