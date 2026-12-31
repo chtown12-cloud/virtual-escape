@@ -1,6 +1,6 @@
 # Tests
 
-Eleven checks, all run straight from the repo with no build step.
+Twelve checks, all run straight from the repo with no build step.
 
 ```sh
 node tests/audit.js                 # static: the puzzle standard, enforced
@@ -14,6 +14,7 @@ node tests/camera.js eldermoor      # live: the examine camera, at three window 
 node tests/onescreen.js             # live: nothing scrolls, at three window shapes
 node tests/loading.js               # live: a story is downloaded when it is opened, and not before
 node tests/sound.js                 # live: every sound rendered and measured, and who plays what
+node tests/music.js                 # live: when the front page's music plays, and when it holds its tongue
 node tests/ending.js                # live: the five endings, frame by frame and all the way through
 node tests/stage.js                 # live: a steady picture, what moves in a room by itself, and what a slow computer is let off
 ```
@@ -111,10 +112,24 @@ busiest room costs a few hundredths of one processor, and that eleven minutes
 in any room never plays one thing twice running. The five closing tunes have to
 be as loud as each other, run on without a hole in them, and not be each other;
 and the two that a lock has already taught somebody have to be played at the
-end as they were taught. It also checks that every
+end as they were taught. The front page's tune has to begin with the word it is
+made of, stand clear of what goes on under it on all five instruments, and go
+round without stopping. It also checks that every
 sound a story names exists and that none exists which no story uses.
 **[`listen.html`](listen.html)** is for the other half of the question: open it
-and every room, creature and lock plays, from the same files the game reads.
+and every room, creature and lock plays, from the same files the game reads, and
+the front page's music on each of its instruments.
+
+**`music.js`** is about manners. The front page's music waits for the first
+click where a browser makes it wait, and begins by itself where it does not;
+stops when it is told to, and remembers being told; is not brought on by
+somebody typing in a code or beginning a game; goes with you into a story, on
+that story's instrument; is gone when the game begins; and is quiet in a tab
+that is out of sight. A phone does not play it, or even send for it, until
+somebody asks, and one that has come to join is not asked at all. The page must
+not stop for it: a player said once that the picture seemed to catch, and this
+would be a poor moment to bring that back. And at eight sizes of window its
+switch has to be on the page, large enough to hit, and on top of nothing else.
 
 **`ending.js`** cannot tell whether a film is any good either, so it checks what
 would spoil one. Every part that is meant to move is there, whether nobody

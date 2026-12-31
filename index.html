@@ -335,7 +335,16 @@ body.phone .obj-fig svg{max-height:46vh;max-height:46svh}
 #hub-page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.34;mix-blend-mode:overlay;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
 #hub-sky,#hub-sky svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#hub-inner h1{position:absolute;left:calc(var(--u) * 56);top:calc(var(--u) * 48);font-size:calc(var(--u) * 93);line-height:1;letter-spacing:.03em;text-transform:uppercase;color:#f3e7ca;white-space:nowrap}
+#hub-title{position:absolute;z-index:3;left:calc(var(--u) * 56);top:calc(var(--u) * 48);white-space:nowrap}
+#hub-title h1{font-size:calc(var(--u) * 93);line-height:1;letter-spacing:.03em;text-transform:uppercase;color:#f3e7ca}
+/* the switch for the tune. Wide, it is with the small print at the top right, clear of the lightning; narrow, it is beside the title */
+.tune{display:inline-flex;align-items:baseline;gap:.5em;padding:.3em 0;background:none;border:0;color:#f3e7ca;white-space:nowrap}
+.tune span{text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1.5px;text-underline-offset:.28em}
+.tune:hover span{text-decoration-color:currentColor}
+.tune .ic{align-self:center;width:1.3em;height:1.3em;color:var(--lit)}
+#hub-title .tune{display:none}
+.hub-say{display:flex;justify-content:flex-end;align-items:baseline;gap:2.2em}
+.hub-say .tune{margin:-.4em 0;padding:.4em 0}      /* more to press than there is to see */
 .hub-top{position:absolute;z-index:3;right:max(24px,calc(50% - var(--u) * 684));top:clamp(18px,calc(var(--u) * 32),44px);text-align:right;font-size:clamp(.92rem,calc(var(--u) * 16),1.3rem)}
 /* the button is the whole column, letter and words; no z-index on it, so that every caption lies over every letter's ground */
 .hub-card{position:absolute;left:calc(var(--u) * var(--x));top:calc(var(--u) * 206);width:calc(var(--u) * var(--cw,272));height:calc(var(--u) * 640);background:none;border:0;padding:0;color:inherit;text-align:left;font-size:inherit}
@@ -364,6 +373,10 @@ body.phone .obj-fig svg{max-height:46vh;max-height:46svh}
 .hub-card:focus-visible{outline:none}
 .hub-card:focus-visible h3{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px}
 #hub-cards:has(.hub-card:is(:hover,:focus-visible)) .hub-card:not(:hover,:focus-visible) .art{filter:brightness(.42) saturate(.7)}
+/* a letter's own note in the tune: a light goes up behind it, and nothing else on the page is touched */
+.hub-card .art::before{content:"";position:absolute;inset:-14% -42%;z-index:-1;background:radial-gradient(closest-side,var(--lit) 30%,transparent);opacity:0;will-change:opacity;pointer-events:none}
+.hub-card.lit .art::before{animation:sung 1.7s ease-out}
+@keyframes sung{10%{opacity:.62}100%{opacity:0}}
 #hub-cards:has(.hub-card:is(:hover,:focus-visible)) .hub-card:not(:hover,:focus-visible) .cap{opacity:.45}
 .lurk{transition:opacity .5s .12s}
 .hub-card:is(:hover,:focus-visible) .lurk{opacity:0}
@@ -381,7 +394,7 @@ body.phone .obj-fig svg{max-height:46vh;max-height:46svh}
 @keyframes adrift{from{transform:translateY(-1.1%) rotate(-.7deg)}to{transform:translateY(1.3%) rotate(.8deg)}}
 /* joining a game that is already going: the one thing on this page that is not a place */
 #joinbox{position:relative;display:flex;justify-content:flex-end;align-items:baseline;gap:.7em;margin-top:.5em;white-space:nowrap}
-#joincode{width:7.2em;padding:.1em 0 .14em;font-family:var(--font-num);font-size:1.42em;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:#f3e7ca;background:none;border:0;border-bottom:2px solid #8d8494;border-radius:0}
+#joincode{width:7.2em;min-width:4.2em;padding:.1em 0 .14em;font-family:var(--font-num);font-size:1.42em;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:#f3e7ca;background:none;border:0;border-bottom:2px solid #8d8494;border-radius:0}
 #joincode::placeholder{color:#7f7789}
 #joincode:focus{outline:none;border-color:#f3e7ca}
 #joingo{padding:.1em 0;background:none;border:0;color:#f3e7ca;font-size:1em;font-weight:600;text-decoration:underline;text-decoration-color:#8d8494;text-decoration-thickness:2px;text-underline-offset:.26em}
@@ -394,7 +407,12 @@ body.phone .obj-fig svg{max-height:46vh;max-height:46svh}
   #hub-page{--drop:clamp(132px,calc((100dvh - 640px) * .62),210px)}
   #hub-inner{height:auto;margin:0;left:calc(50% - var(--u) * 740);padding:calc(var(--u) * 716 + var(--drop) + 8px) 0 20px}
   #hub-sky{top:var(--drop);height:calc(var(--u) * 900)}
-  #hub-inner h1{left:var(--in);top:calc(var(--drop) + var(--u) * 148 - 1em);font-size:clamp(3.3rem,10vw,6rem)}
+  #hub-title{--t:clamp(3.3rem,10vw,6rem);left:var(--in);right:var(--in);top:calc(var(--drop) + var(--u) * 148 - var(--t));display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 18px}      /* until its lettering has arrived the title is wider */
+  #hub-title h1{font-size:var(--t)}
+  #hub-title .tune{display:inline-flex;font-size:1rem;line-height:1.2}
+  .hub-say{display:block}
+  .hub-say .tune{display:none}
+  @media (max-width:365px){ #hub-title .tune span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} #hub-title .tune .ic{width:1.7em;height:1.7em} #hub-title .tune:not(.on) .ic{color:var(--faint)} }
   .hub-top{left:var(--in);right:var(--in);top:16px;text-align:left;font-size:1rem}
   #joinbox{justify-content:flex-start}
   .joinerr{right:auto;left:0;text-align:left}
@@ -421,7 +439,7 @@ body.phone .obj-fig svg{max-height:46vh;max-height:46svh}
 #lightning{background:#cfe4ef;opacity:0}
 #lightning.flash{animation:lflash .8s}
 @keyframes lflash{0%{opacity:0}4%{opacity:.4}9%{opacity:.05}14%{opacity:.5}20%{opacity:.08}30%{opacity:.2}100%{opacity:0}}
-#start-inner{position:relative;z-index:2;width:47vw;min-height:100%;margin-left:auto;padding:max(24px,8vh) clamp(24px,5vw,100px) 74px 0;font-size:clamp(14px,min(1.16vw,1.95vh),27px)}
+#start-inner{position:relative;z-index:2;width:47vw;min-height:100%;margin-left:auto;padding:max(50px,8vh) clamp(24px,5vw,100px) 74px 0;font-size:clamp(14px,min(1.16vw,1.95vh),27px)}
 #start-inner::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 33%,rgba(10,10,22,.86) 47%,#0a0a16 56%)}
 #start-inner h1{font-size:4.2em;line-height:.98;color:var(--cream);text-transform:var(--title-case);text-wrap:balance}
 #title-story{margin-top:1.2em;font-size:1.06em;line-height:1.5;text-wrap:pretty}
@@ -445,12 +463,14 @@ body.phone .obj-fig svg{max-height:46vh;max-height:46svh}
 .diff-blurb{line-height:1.35;color:var(--soft)}
 #start-btn{margin-top:1.1em;font-size:1.6em}
 .start-note{margin-top:.95em;color:var(--faint);line-height:1.45}
-#back-btn,#gm-btn{position:fixed;z-index:3}
-#back-btn{left:max(20px,2.4vw);top:16px;text-shadow:0 0 3px #0a0a16,0 0 10px #0a0a16}
+#title-top,#gm-btn{position:fixed;z-index:3}
+#title-top{left:max(20px,2.4vw);right:clamp(24px,5vw,100px);top:16px;display:flex;align-items:baseline;justify-content:space-between;font-size:1.05rem;pointer-events:none}
+#title-top button{pointer-events:auto;font-size:inherit;text-shadow:0 0 3px #0a0a16,0 0 10px #0a0a16}
 #gm-btn{left:max(20px,2.4vw);bottom:16px;color:var(--soft);font-size:.96rem}
 @media (max-width:900px),(max-aspect-ratio:1/1){
   #start-screen{--pic:44vh}
   #title-art,#titlefx,#lightning{position:absolute;height:var(--pic)}
+  #title-top{position:absolute;left:20px;right:20px;top:10px}
   #start-inner{width:auto;max-width:640px;margin:0 auto;padding:calc(var(--pic) - 60px) 20px 70px;font-size:16px}
   #start-inner::before{position:absolute;inset:0 calc(50% - 50vw);background:linear-gradient(180deg,transparent calc(var(--pic) - 18vh),#0a0a16 var(--pic))}
   #start-inner h1{font-size:clamp(2.4rem,10vw,4rem)}
@@ -1232,7 +1252,7 @@ b.bad{color:var(--bad);font-weight:inherit}
 <div id="hub-screen">
   <div id="hub-page">
     <div class="hub-top">
-      <p class="hub-lead">Five escape rooms for one big screen and everybody’s phones</p>
+      <div class="hub-say"><button class="tune"></button><p class="hub-lead">Five escape rooms for one big screen and everybody’s phones</p></div>
       <div id="joinbox">
         <label for="joincode">Playing already?</label>
         <input id="joincode" maxlength="6" placeholder="CODE" autocomplete="off"
@@ -1243,7 +1263,7 @@ b.bad{color:var(--bad);font-weight:inherit}
     </div>
     <div id="hub-inner">
       <div id="hub-sky" aria-hidden="true"></div>
-      <h1 aria-label="Escape the Night">Escape the</h1>
+      <div id="hub-title"><h1 aria-label="Escape the Night">Escape the</h1><button class="tune"></button></div>
       <div id="hub-cards"></div>
     </div>
   </div>
@@ -1269,7 +1289,7 @@ b.bad{color:var(--bad);font-weight:inherit}
     <button class="big-btn" id="start-btn"></button>
     <p class="start-note">Share this screen, with the sound on. Everybody else joins on a phone once you begin, and you can split up and work different locks. A wrong answer costs five seconds.</p>
   </div>
-  <button id="back-btn" class="plain">All five stories</button>
+  <div id="title-top"><button id="back-btn" class="plain">All five stories</button><button class="tune"></button></div>
   <button id="gm-btn" class="plain">Running this for others? The answers</button>
   <div id="gm-panel" class="hidden"></div>
 </div>
@@ -1391,6 +1411,7 @@ const $ = id => document.getElementById(id);
 /* The game's own furniture, drawn: an emoji is a different picture on every
    device, and some arrows turn into one on an iPhone. */
 const ICONS={
+  tune:'<path d="M9.2 3.6L20.5 1.5v14.3a3.4 2.8 0 1 1-2-2.5V6.9l-7.3 1.4v10.1a3.4 2.8 0 1 1-2-2.5z"/>',
   sound:'<path d="M2.5 9h4.2L13 4v16l-6.3-5H2.5z"/><path class="ln" d="M16.3 8.7a4.7 4.7 0 0 1 0 6.6M19 5.8a8.8 8.8 0 0 1 0 12.4"/>',
   locks:'<path d="M2.5 9h4.2L13 4v16l-6.3-5H2.5z"/><rect x="15.5" y="11.6" width="8" height="6.6" rx="1"/><path class="ln" style="stroke-width:1.7" d="M17.3 11.5V9.9a2.2 2.2 0 0 1 4.4 0v1.6"/>',
   off:'<path d="M2.5 9h4.2L13 4v16l-6.3-5H2.5z"/><path class="ln" d="M16.7 9.4l5.2 5.2M21.9 9.4l-5.2 5.2"/>',
@@ -2523,8 +2544,60 @@ function drawHub(){
       const art=c.querySelector('.art');
       art.firstChild.innerHTML=NIGHT.letters[c.dataset.scenario](); art.classList.add('drawn');
     });
+    MUSIC.ready();
   }).catch(()=>{});
 }
+/* ---------- the tune (lib/overture.js) ----------
+   It belongs to the front page and to the page of each story, and goes when a
+   game begins. No browser plays anything before it has been touched, so on a
+   computer it begins with the first click, or by itself where it is allowed
+   to. A phone only plays it when it is told to: there may be six of them in
+   the room. Whoever has switched it off once is not played it again. */
+const MUSIC=(()=>{
+  let coming=null, want=false, off=false;
+  try{ off=localStorage.getItem('music')==='off'; }catch(e){}
+  const seen=id=>!$(id).classList.contains('hidden'), here=()=>seen('hub-screen')||seen('start-screen');
+  const send=()=>coming||(coming=fetchScript('lib/overture.js').then(()=>{ OVERTURE.onward=light; },e=>{ coming=null; throw e; }));
+  function show(){
+    const on=!!window.OVERTURE&&OVERTURE.on;
+    document.querySelectorAll('.tune').forEach(b=>{ b.classList.toggle('on',on); b.innerHTML=icon('tune')+`<span>${on?'Stop':'Play'} the music</span>`; });
+  }
+  /** Whoever is pointed at has the tune; on its own page a story always has. */
+  function hand(id){ if(window.OVERTURE) OVERTURE.who=seen('start-screen')?ACTIVE.id:id||null; }
+  async function play(){
+    want=true; SOUND.start();                     // first, while the press still counts
+    try{ await send(); await OVERTURE.prepare(true); }catch(e){ want=false; return; }
+    if(!want || !here() || document.hidden) return;
+    hand(); OVERTURE.start(); show();
+  }
+  function hold(ease){ if(window.OVERTURE) OVERTURE.stop(ease); show(); }
+  function stop(ease){ want=false; hold(ease); }
+  /** The first five notes are the word, a letter each, and each letter is lit by its own. */
+  function light(n,id,wait){
+    if(n>5 || CALM) return;
+    setTimeout(()=>{ if(OVERTURE.on && seen('hub-screen')) $('hub-cards').querySelector(`[data-scenario="${id}"]`).classList.add('lit'); },wait*1000);
+  }
+  const desk=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  addEventListener('click',e=>{
+    if(e.target.closest('.tune')){
+      off=!!window.OVERTURE&&OVERTURE.on; if(off) stop(); else play();
+      try{ off?localStorage.setItem('music','off'):localStorage.removeItem('music'); }catch(e){}
+    } else if(desk && !want && !off && here() && !e.target.closest('#joinbox,#start-btn')) play();
+  },true);
+  document.addEventListener('visibilitychange',()=>{ if(!want) return; if(document.hidden) hold(.4); else if(here()) play(); });
+  $('hub-cards').addEventListener('pointerover',e=>{ const c=e.target.closest('.hub-card'); hand(c&&c.dataset.scenario); });
+  $('hub-cards').addEventListener('pointerleave',()=>hand());
+  ['animationend','animationcancel'].forEach(x=>$('hub-cards').addEventListener(x,e=>{ if(e.animationName==='sung') e.target.closest('.hub-card').classList.remove('lit'); }));
+  show();
+  /** The page is up, and there is time: have it ready for the first click, and see whether it has to wait for one. */
+  function ready(){
+    if(!desk || off || want) return;
+    SOUND.start(); send().then(()=>OVERTURE.prepare()).catch(()=>{});
+    setTimeout(()=>{ if(!want && !off && here() && SOUND.context && SOUND.context.state==='running') play(); },1200);
+  }
+  return {stop, hand, ready};
+})();
+
 /* ---------- a story arrives when somebody opens it ---------- */
 /** A script tag, not fetch(): it also works opened straight off disk. */
 function fetchScript(src){
@@ -2567,7 +2640,7 @@ async function openTitle(id){
   $('gm-panel').classList.add('hidden'); $('gm-panel').dataset.built='';
   $('diff-blurb').textContent=DIFFICULTIES[S.difficulty].blurb;
   buildEmojiRow();
-  drawTitle(sc);
+  drawTitle(sc); MUSIC.hand();
   try{ history.replaceState(null,'','?s='+id); }catch(e){}
   const begin=$('start-btn'), gm=$('gm-btn');
   if(!sc.rooms){
@@ -2601,14 +2674,14 @@ function drawTitle(sc){
   (window.NIGHT?Promise.resolve():fetchScript('lib/night.js')).then(()=>{
     if(ACTIVE!==sc || $('start-screen').classList.contains('hidden')) return;
     art.innerHTML=letterSvg(sc);
-    fitTitle();
+    fitTitle(); MUSIC.ready();
   }).catch(()=>{});                                     // without it there are the words, and they are enough to begin
 }
 const letterSvg=(sc,more='')=>`<svg ${more}>${NIGHT.sky(sc.id)}<g transform="translate(${sc.letter.x} 206) scale(.96)">${NIGHT.letters[sc.id](true)}</g></svg>`;
-/** The letter stands in the clear part of the window: at the left of a wide one, at the top of a tall one. */
+/** The letter stands in the clear part of the window: at the left of a wide one, at the top of a tall one, under the row of words. */
 function letterView(W,H,wide){
-  const l=ACTIVE.letter, w=l.w*.96, k=Math.min(H*(wide?.72:.7)/461,W*(wide?.33:.6)/w), vw=W/k, vh=H/k;
-  return [l.x+w/2-vw*(wide?.255:.5), 436-vh*(wide?.47:.44), vw, vh].map(n=>n.toFixed(1)).join(' ');
+  const l=ACTIVE.letter, w=l.w*.96, row=wide?0:40, h=H-row, k=Math.min(h*(wide?.72:.74)/461,W*(wide?.33:.6)/w), vw=W/k, vh=H/k;
+  return [l.x+w/2-vw*(wide?.255:.5), 436-(row+h*(wide?.47:.43))/k, vw, vh].map(n=>n.toFixed(1)).join(' ');
 }
 function fitTitle(){
   if(!ACTIVE || $('start-screen').classList.contains('hidden')) return;
@@ -2626,7 +2699,7 @@ $('back-btn').onclick=()=>{
   $('title-art').innerHTML='';
   $('hub-screen').classList.remove('hidden');
   delete document.body.dataset.scenario;      // the front page is lettered as itself
-  drawHub();
+  drawHub(); MUSIC.hand();
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 };
 
@@ -2668,7 +2741,7 @@ function enterRoom(idx){
   };
 }
 $('start-btn').onclick=async ()=>{
-  SOUND.start();
+  SOUND.start(); MUSIC.stop();
   S.teamName=$('team-name').value.trim()||'The crew';
   $('team-badge').textContent=S.teamEmoji+' '+S.teamName;
   $('start-screen').classList.add('hidden');

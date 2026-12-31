@@ -26,7 +26,7 @@ sound of its own, and it is nearer in every room. Then there is the way out:
 half a minute of film, drawn, different in every story and with a tune of its
 own, in which everybody who joined gets away as themselves — and in which you
 see, once, what it was. No image or audio files — everything is generated in
-the browser.
+the browser, the waltz on the front page included.
 
 **How the puzzles work.** Every scenario is built the way a physical escape room is: locks that look like
 locks, and whatever opens each one somewhere else in the room. A padlock with
@@ -344,11 +344,21 @@ Line):
 - **`lib/sound.js`** — everything you can hear, made in the browser: there is
   not one audio file. Beds that never stop (sea, rain, the rails), things that
   happen now and then and stand somewhere (left, right, near, far), what your
-  hands do to a lock, and an echo worked out for each room. No music until you
-  are out; then five tunes, one to a story. The shared screen plays the place; a phone plays only the lock in
+  hands do to a lock, and an echo worked out for each room. No music while you
+  are playing: there is a tune on the front page, and five more for when you are
+  out, one to a story. The shared screen plays the place; a phone plays only the lock in
   its owner's hands, and the sound button goes from locks to everything to off.
   To hear it all without playing: [`tests/listen.html`](tests/listen.html), or
   on the live site <https://chtown12-cloud.github.io/virtual-escape/tests/listen.html>.
+- **`lib/overture.js`** — the front page's music: a night waltz for five
+  instruments, one from each story, a minute long and round again. Its first
+  five notes are the word NIGHT, a letter to each of them. Point at a story and
+  its own instrument has the tune; on a story's page it keeps it. No browser
+  plays anything until it has been touched, so on a computer it comes with the
+  first click, and a phone plays it only when it is told to. Whoever stops it
+  is not played it again. It goes when a game begins. 5 KB on the wire, sent for
+  after the picture, and by a phone only when somebody presses the switch
+  (`MUSIC` in `index.html` has the manners).
 - **`lib/ending.js`** — the projector: plays a story's ending on the stage the
   rooms were played on (and across the middle of a phone), shot by shot, with
   the crew's own faces in it. It holds the drawing kit the five films share.
