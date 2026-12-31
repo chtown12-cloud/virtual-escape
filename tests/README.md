@@ -164,9 +164,9 @@ picture of every place they are drawn in, with them and without, and counts what
 is not the same, because for some weeks somebody walked across the last room and
 could not be seen, and nothing here noticed. And it has the browser say what it
 painted: each light once, and the room not at all, nor anything large for the
-dark that closes in as the hour runs out. Phones never show anybody. What stirs of
-a thing has to stir when it should, over the room and not in it. And it plays at
-being a computer that is too slow, with made-up times: at sixty, thirty and
+dark that closes in as the hour runs out. Phones never show anybody. What stirs
+of a thing has to stir when it should, over the room and not in it. And it plays
+at being a computer that is too slow, with made-up times: at sixty, thirty and
 twenty-four pictures a second a room that sways goes on swaying, at sixteen it
 comes to rest, from where it was and without a jump, and the next one never
 starts. Somebody who has asked for less movement gets none of it. And what a

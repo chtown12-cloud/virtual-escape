@@ -22,7 +22,7 @@ const ALL = ['eldermoor', 'prospero', 'vorstag', 'erebus', 'midnight'];
 let failed = 0;
 const check = (what, pass, detail) => { if (!pass) failed++; console.log(`  ${pass ? 'ok  ' : 'FAIL'} ${what}${pass || detail === undefined ? '' : ` — ${detail}`}`); };
 
-/** The big screen, playing `story`, standing in room `n` with nothing over it. */
+/** The big screen, playing `story`, standing in room `n` with nothing over it. Nobody comes of their own accord: a check that wants that says so (S.staged). */
 async function inside(browser, story, n, more = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...more });
   await ctx.route(/gstatic\.com|firebaseio\.com|firebasedatabase\.app/, (r) => r.abort());
@@ -31,7 +31,7 @@ async function inside(browser, story, n, more = {}) {
   await p.waitForFunction(() => !document.getElementById('start-btn').disabled); await p.click('#start-btn');
   await p.waitForFunction(() => S.code); await p.click('#qr-done'); await p.waitForFunction(() => S.started);
   await p.evaluate(HURRY);
-  await p.evaluate((n) => { window.showBeat = () => {}; clearBeats(); window.go = (i) => { if (S.roomIndex !== i) enterRoom(i); clearBeats(); document.getElementById('card-root').innerHTML = ''; }; window.go(n); }, n);
+  await p.evaluate((n) => { S.staged = { arrival: 1, squeeze: 1, midroom: 1 }; window.showBeat = () => {}; clearBeats(); window.go = (i) => { if (S.roomIndex !== i) enterRoom(i); clearBeats(); document.getElementById('card-root').innerHTML = ''; }; window.go(n); }, n);
   return { p, ctx, errors };
 }
 /** In the page: a clock that is hurried. Timers run when it gets to them, and what would be animated or played is written down instead: what, how, and when. */
@@ -242,10 +242,10 @@ const checks = {
 
   /* And wherever they are drawn, they can be seen by it. */
   async places(b) {
-    await Promise.all(ALL.map(async (id) => {
+    const todo = [...ALL]; await Promise.all([1, 2, 3].map(async () => { for (let id; (id = todo.shift());) {      // three at a time: it is all drawing, and there are only so many processors
       const { p, ctx, errors } = await inside(b, id, 0), dim = [], got = [];
       await p.addStyleTag({ content: '#fx,#hud,#hotspots,#objective,#room-complete,#vignette{display:none!important} *{animation-play-state:paused!important;transition:none!important}' });      // dust and rain would have a say in it
-      const all = await p.evaluate(() => { expect = () => {}; window.comeToRest(); return ACTIVE.rooms.flatMap((room, r) => { window.go(r); const here = [...document.querySelectorAll('#scene .lurk')]; return [...new Set(here.map((e) => +e.dataset.at))].flatMap((n) => { const steps = [...new Set(here.filter((e) => +e.dataset.at === n && e.dataset.step).map((e) => e.dataset.step))]; return (steps.length ? steps : [null]).map((k) => [r, n, k]); }); }); });
+      const all = await p.evaluate(() => { window.expect = () => {}; window.comeToRest(); return ACTIVE.rooms.flatMap((room, r) => { window.go(r); const here = [...document.querySelectorAll('#scene .lurk')]; return [...new Set(here.map((e) => +e.dataset.at))].flatMap((n) => { const steps = [...new Set(here.filter((e) => +e.dataset.at === n && e.dataset.step).map((e) => e.dataset.step))]; return (steps.length ? steps : [null]).map((k) => [r, n, k]); }); }); });
       for (const [r, n, step] of all) {
         const clip = await p.evaluate(([r, n, step]) => {
           S.solved = new Set(ACTIVE.rooms[r].objects.filter((o) => o.puzzle).slice(0, n).map((o) => o.id)); S.celebrated = { [r]: true }; window.go(r); clearTimeout(roomEventTimer); renderHotspots();
@@ -266,7 +266,7 @@ const checks = {
       if (process.env.SHOW) console.log(id, JSON.stringify(got));
       check(`${id}: in all ${all.length} places they are drawn in, the flash shows them`, !dim.length && !errors.length, `${dim.join('; ')} ${errors.join(' | ')}`);
       await ctx.close();
-    }));
+    } }));
   },
 
   /* And it costs next to nothing: what the browser says it has painted, from the moment they are cut out until the second light is gone. The room itself must not be among it: that is a picture that catches, just when everybody is looking. Nor may anything large be painted for the dark that closes in as the hour runs out: that is every few seconds. */
