@@ -266,7 +266,7 @@ function gargoyle(dir) {
   const wing = (s) => `<path d="M${50 + s * 24} 64L${50 + s * 50} 26L${50 + s * 46} 48L${50 + s * 54} 52L${50 + s * 42} 62L${50 + s * 46} 72L${50 + s * 28} 80Z" fill="#30275a"/><path d="M${50 + s * 24} 64L${50 + s * 50} 26" stroke="${ROCK.lit}" stroke-width="2.4"/>`;
   const body = wing(-1) + wing(1) + `<path d="M20 94Q12 60 34 50H66Q88 60 80 94Z" fill="#4c4084"/><path d="M20 94Q12 60 34 50H44Q28 62 32 94Z" fill="#8d7dc8"/><path d="M40 94V74M60 94V74" stroke="#1f1840" stroke-width="3"/><path d="M27 93h17M56 93h17" stroke="#1f1840" stroke-width="7" stroke-linecap="round"/>`
     + slab(rect(12, 95, 76, 15), 0, -4, '#d8ccfa', '#5f5098');
-  const head = `<path d="M-19 -13Q-21 -25 -8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6Q46 0 40 7L20 12Q10 22 -8 20Q-22 16 -19 -13Z" fill="#8171bc"/><path d="M-16 6Q0 14 24 8L40 7L20 12Q10 22 -8 20Q-15 17 -16 6Z" fill="#4c4084"/><path d="M-8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6" fill="none" stroke="#e0d6ff" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 6L41 3" stroke="#1f1840" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="-7" r="6" fill="#1f1840"/><circle cx="9.500" cy="-7.500" r="3.2" fill="${AMBER}"/>`;
+  const head = `<path d="M-19 -13Q-21 -25 -8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6Q46 0 40 7L20 12Q10 22 -8 20Q-22 16 -19 -13Z" fill="#8171bc"/><path d="M-16 6Q0 14 24 8L40 7L20 12Q10 22 -8 20Q-15 17 -16 6Z" fill="#4c4084"/><path d="M-8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6" fill="none" stroke="#e0d6ff" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 6L41 3" stroke="#1f1840" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="-7" r="6" fill="#1f1840"/><circle cx="9.5" cy="-7.5" r="3.2" fill="${AMBER}"/>`;
   const turn = { E: '', W: 'scale(-1 1)', N: 'rotate(-82)', S: 'rotate(82)' }[dir];
   return body + `<g transform="translate(50 38) ${turn}">${head}</g>`;
 }
@@ -329,6 +329,8 @@ function boxBody(open) {
 }
 
 /* ---- the well, the face in its cover, and what the bucket brings up ---- */
+/** The face in the well's cover, from straight above: the lock has it in the middle, and its eyes go where they are sent. */
+const stoneFace = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${fade('we-f', [0, '#b9abe8'], [1, '#6a5ca6'])}</defs><circle cx="47" cy="47" r="46" fill="#f0eaff"/><circle cx="50.5" cy="50.5" r="46" fill="url(#we-f)"/><path d="M22 37q12 -10 23 -1M56 36q11 -9 23 1" fill="none" stroke="#3a2f66" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="34" cy="48" rx="12" ry="9" fill="#f8f2ff"/><ellipse cx="67" cy="48" rx="12" ry="9" fill="#f8f2ff"/><g class="rolls" fill="#1a1430"><circle cx="34" cy="48" r="5.5"/><circle cx="67" cy="48" r="5.5"/></g><path d="M50 49l-7 16h13M35 77q15 7 31 0" fill="none" stroke="#3a2f66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function wellBody(open) {
   let b = `<defs>${across('we-s', [0, '#c9baf6'], [0.12, '#8171bc'], [0.55, '#4d4082'], [1, '#231a42'])}${fade('we-r', [0, '#7a4a54'], [1, '#3a2238'])}${fade('we-w', [0, '#7a4a34'], [1, '#3a1f22'])}</defs><ellipse cx="112" cy="238" rx="122" ry="12" fill="#0c0818" opacity=".55"/>`;
   b += face(rect(34, 60, 14, 130), 'url(#we-w)') + side(rect(34, 60, 14, 130), -4, 0, OAK.lit) + face(rect(172, 60, 14, 130), 'url(#we-w)') + side(rect(172, 60, 14, 130), -4, 0, OAK.lit) + slab([[2, 70], [52, 14], [168, 14], [218, 70]], 0, -5, '#e8a88c', 'url(#we-r)') + inkline('M14 57H206M27 42H193M40 28H180M52 14L44 28M84 14L80 28M116 14V28M148 14L152 28M62 28L54 42M98 28L95 42M134 28L137 42M168 28L176 42M46 42L36 57M80 42L74 57M116 42V57M150 42L156 57M184 42L194 57M28 57L18 70M64 57L56 70M100 57L97 70M136 57L140 70M172 57L180 70', '#1f1226', 2.2, 'opacity=".7"');
@@ -339,7 +341,7 @@ function wellBody(open) {
     b += face([[88, 150], [132, 150], [126, 190], [94, 190]], '#6d4336') + side([[88, 150], [132, 150], [126, 190], [94, 190]], -4, -2, OAK.lit) + inkline('M89 162H131M92 178H128', '#c9c0e6', 3) + `<path d="M90 151q20 -26 40 0" fill="none" stroke="#c9c0e6" stroke-width="3"/><circle cx="112" cy="156" r="11" fill="none" stroke="${AMBER}" stroke-width="3.6"/><path d="M106 166l-4 16M112 167v17M118 166l5 15" stroke="${AMBER}" stroke-width="3.6" stroke-linecap="round"/>`;
   } else {
     b += `<ellipse cx="110" cy="197" rx="84" ry="21" fill="#8a5238"/><path d="M26 197A84 21 0 0 1 194 197" fill="none" stroke="${OAK.lit}" stroke-width="3"/><path d="M56 183v29M82 178v38M138 178v38M164 183v29" stroke="${OAK.seam}" stroke-width="2.4"/>`;
-    b += `<ellipse cx="110" cy="200" rx="36" ry="18" fill="#2c1620"/><ellipse cx="110" cy="196" rx="36" ry="18" fill="#a899dc"/><path d="M74 196A36 18 0 0 1 146 196" fill="none" stroke="#f0eaff" stroke-width="2.4"/><path d="M88 190q8 -6 15 0M117 190q8 -6 15 0" fill="none" stroke="#3a2f66" stroke-width="2.6"/><ellipse cx="96" cy="195" rx="6" ry="4.500" fill="#f8f2ff"/><ellipse cx="124" cy="195" rx="6" ry="4.500" fill="#f8f2ff"/><circle cx="96" cy="195" r="3" fill="#1a1430"/><circle cx="124" cy="195" r="3" fill="#1a1430"/><path d="M110 195l-4 8h8M100 208q10 4 20 0" fill="none" stroke="#3a2f66" stroke-width="2.4" stroke-linecap="round"/>`;
+    b += `<ellipse cx="110" cy="200" rx="36" ry="18" fill="#2c1620"/><ellipse cx="110" cy="196" rx="36" ry="18" fill="#a899dc"/><path d="M74 196A36 18 0 0 1 146 196" fill="none" stroke="#f0eaff" stroke-width="2.4"/><path d="M88 190q8 -6 15 0M117 190q8 -6 15 0" fill="none" stroke="#3a2f66" stroke-width="2.6"/><ellipse cx="96" cy="195" rx="6" ry="4.5" fill="#f8f2ff"/><ellipse cx="124" cy="195" rx="6" ry="4.5" fill="#f8f2ff"/><circle cx="96" cy="195" r="3" fill="#1a1430"/><circle cx="124" cy="195" r="3" fill="#1a1430"/><path d="M110 195l-4 8h8M100 208q10 4 20 0" fill="none" stroke="#3a2f66" stroke-width="2.4" stroke-linecap="round"/>`;
   }
   return b;
 }
@@ -355,7 +357,7 @@ const keysFig = ART.svg(680, 470, (() => {
   });
   return b;
 })());
-const lockPlate = `<svg viewBox="0 0 420 96" style="display:block;width:min(100%,420px);margin:0 auto 6px"><defs>${fade('lp-i', [0, '#7a7298'], [1, '#322b4c'])}</defs>`
+const lockPlate = `<svg viewBox="0 0 420 96" style="max-width:420px"><defs>${fade('lp-i', [0, '#7a7298'], [1, '#322b4c'])}</defs>`
   + slab(rect(6, 8, 408, 82), -4, -4, '#c9c0e6', 'url(#lp-i)') + dots([[18, 20], [402, 78], [18, 78]], 4, '#15102a')
   + `<circle cx="64" cy="49" r="31" fill="${V.brass}"/><circle cx="64" cy="49" r="25" fill="#4a3014"/>` + GL(DOOR_KEY, 46, 31, 36, '#ffe9b0')
   + [0, 1, 2, 3, 4].map(i => `<path d="M${118 + i * 40} 26h22v46h-22Z" fill="#0f0b1f"/><path d="M${118 + i * 40} 72h22v-46" fill="none" stroke="#c9c0e6" stroke-width="2"/>`).join('')
@@ -403,7 +405,7 @@ const ROOM1 = {
     { id:'wellcover', icon:'🪣', name:'The Well', pos:POS1.wellcover, ringAt:[50,80],
       desc:"A stone face is set into the well's oak cover. Its eyes roll four ways, and it wants to be shown six looks.",
       sprite:st=>ART.sprite(POS1.wellcover, 220, 244, wellBody(st.solved)),
-      puzzle:{ type:'dirpad', opens:'stone', feel:'stone', from:['gargoyles'], slots:GAZE.length, answer:GAZE, labels:false,
+      puzzle:{ type:'dirpad', made:'stone', opens:'stone', feel:'stone', from:['gargoyles'], slots:GAZE.length, answer:GAZE, labels:false, hub:stoneFace,
         miss:"The stone eyes roll back to the middle. That is not what it wanted to see.",
         hints:[
           "A face whose eyes roll four ways, and six places to fill. Something else in this court is looking at things — six of them, up on the wall.",
@@ -625,7 +627,7 @@ const ROOM2 = {
     { id:'cabinet', icon:'🗝️', name:'Curio Cabinet', pos:POS2.cabinet,
       desc:"Glass doors and a brass clasp: five wheels of letters, A to H, and a little ivory chessman on each.",
       sprite:st=>ART.sprite(POS2.cabinet, 110, 160, cabinetBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['chess'], faces:'ABCDEFGH', wheels:CABINET_PIECES.map(g=>({ mark:{ glyph:g } })), answer:CABINET, tryLabel:'Try the clasp',
+      puzzle:{ type:'combo', made:'brass', opens:'catch', from:['chess'], faces:'ABCDEFGH', wheels:CABINET_PIECES.map(g=>({ mark:{ glyph:g } })), answer:CABINET, tryLabel:'Try the clasp',
         miss:"The clasp holds. Somewhere in the walls, a pipe sighs.",
         hints:[
           "Five wheels of letters, A to H, and a chess piece over each. There is a game on the table by the shelves.",
@@ -653,7 +655,7 @@ const ROOM2 = {
     { id:'lectern', icon:'📖', name:'The Lectern', pos:POS2.lectern,
       desc:"A heavy book chained to a lectern, shut with a clasp of four wheels ringed in gold, red, green and blue.",
       sprite:st=>ART.sprite(POS2.lectern, 100, 252, lecternBody(st.solved)),
-      puzzle:{ type:'combo', opens:'paper', from:['mantel'], wheels:LECTERN_RINGS.map(c=>({ mark:{ color:c } })), answer:LECTERN, tryLabel:'Open the book',
+      puzzle:{ type:'combo', made:'brass', opens:'paper', from:['mantel'], wheels:LECTERN_RINGS.map(c=>({ mark:{ color:c } })), answer:LECTERN, tryLabel:'Open the book',
         miss:"The clasp does not give.",
         hints:[
           "Four wheels of figures, each ringed in a colour. The same four colours are on the mantelpiece.",
@@ -673,7 +675,7 @@ const ROOM2 = {
       deadDesc:"Brass worlds on brass arms, and every arm held fast by a brake. A thin pipe runs from the brake, under the floor, to the organ.",
       deadFigure:st=>ART.svg(180, 240, orreryBody(st)),
       sprite:st=>ART.sprite(POS2.orrery, 180, 240, orreryBody(st)),
-      puzzle:{ type:'combo', opens:'gears', from:['ceiling'], wheels:ORRERY_MARKS.map(g=>({ faces:{ glyphs:BEASTS }, mark:{ glyph:g } })), answer:ORRERY, tryLabel:'Align the arms',
+      puzzle:{ type:'combo', made:'brass', opens:'gears', from:['ceiling'], wheels:ORRERY_MARKS.map(g=>({ faces:{ glyphs:BEASTS }, mark:{ glyph:g } })), answer:ORRERY, tryLabel:'Align the arms',
         miss:"The arms swing, and drift apart again.",
         hints:[
           "Four wheels of beasts, each marked with a sun, a moon, a star or a comet. The same eight beasts are painted on the ceiling.",
@@ -870,7 +872,7 @@ const ROOM3 = {
     { id:'locker', icon:'🗄️', name:'Steel Locker', pos:POS3.locker,
       desc:"A steel locker with a twelve-key pad, and four places on its little window.",
       sprite:st=>ART.sprite(POS3.locker, 140, 240, lockerBody(st.solved)),
-      puzzle:{ type:'keypad', opens:'hinge', feel:'panel', from:['gauges'], answer:LOCKER_CODE,
+      puzzle:{ type:'keypad', made:'teal', opens:'hinge', feel:'panel', from:['gauges'], answer:LOCKER_CODE,
         miss:"The pad clicks its tongue at you and clears.",
         hints:[
           "Four figures, and four gauges on the panel beside it.",
@@ -917,7 +919,7 @@ const ROOM3 = {
       deadDesc:"A dumbwaiter from the cellar. Its call box is dead, and its fuse socket is empty.",
       deadFigure:st=>ART.svg(180, 240, dumbBody(st)),
       sprite:st=>ART.sprite(POS3.dumb, 180, 240, dumbBody(st)),
-      puzzle:{ type:'combo', opens:'chain', from:['slab'], faces:{ colors:['red', 'yellow', 'green', 'blue', 'purple', 'white'] }, wheels:DUMB_MARKS.map(g=>({ mark:{ glyph:g } })), answer:DUMB, tryLabel:'Call it up',
+      puzzle:{ type:'combo', made:'brass', opens:'chain', from:['slab'], faces:{ colors:['red', 'yellow', 'green', 'blue', 'purple', 'white'] }, wheels:DUMB_MARKS.map(g=>({ mark:{ glyph:g } })), answer:DUMB, tryLabel:'Call it up',
         miss:"Far below, a bell rings once, and nothing comes.",
         hints:[
           "Four wheels of colours: a head, a heart, a hand and a foot. Something in this room was put together from exactly those.",
@@ -1129,7 +1131,7 @@ const ROOM4 = {
     { id:'towerclock', icon:'🕰️', name:'The Great Clock', pos:POS4.towerclock,
       desc:"The tower's great clock, stopped. The Baron kept it to the village church to the minute.",
       sprite:st=>ART.sprite(POS4.towerclock, 240, 240, clockBody(st.solved)),
-      puzzle:{ type:'clock', opens:'clockwork', from:['telescope'], start:{h:3,m:40}, answer:TOWER_TIME, tryLabel:'Start the clock',
+      puzzle:{ type:'clock', made:'brass', opens:'clockwork', from:['telescope'], start:{h:3,m:40}, answer:TOWER_TIME, tryLabel:'Start the clock',
         miss:"The great clock ticks twice and stops again. That is not the village's time.",
         hints:[
           "A clock to set, and a telescope trained on the village church — which has a clock of its own.",
@@ -1155,7 +1157,7 @@ const ROOM4 = {
 const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
-  id:'vorstag', classic:true,
+  id:'vorstag', locks:{ made:'iron' }, classic:true,
   titleFx:'rain', titleLightning:true,
   story:[
     "The mountain road washed out beneath your carriage, and Castle Vorstag — dead these forty years, the villagers swear — stood with its gate open and its fires lit.",

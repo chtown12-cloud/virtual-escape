@@ -540,7 +540,7 @@ const ROOM1 = {
     { id:'signout', icon:'🏷️', name:'Sign-out Board', pos:POS1.signout,
       desc:"A tag for everyone who goes out, and a picture to turn to say where. Each tag is stamped with the tread of a boot.",
       sprite:st=>ART.sprite(POS1.signout, 92, 150, signoutBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['tracks'], wheels:SIGNOUT_MARKS.map(g=>({ faces:{ glyphs:['snowcat', 'antenna', 'drum', 'hole', 'flag', 'penguin'] }, mark:{ glyph:g } })), answer:SIGNOUT, tryLabel:'Sign them back',
+      puzzle:{ type:'combo', made:'wood', opens:'catch', from:['tracks'], wheels:SIGNOUT_MARKS.map(g=>({ faces:{ glyphs:['snowcat', 'antenna', 'drum', 'hole', 'flag', 'penguin'] }, mark:{ glyph:g } })), answer:SIGNOUT, tryLabel:'Sign them back',
         miss:"The board's catch stays down.",
         hints:[
           "Four tags, each stamped with a boot's tread, and a picture of where that boot went. The snow at the foot of the steps has been walked on.",
@@ -558,7 +558,7 @@ const ROOM1 = {
       deadDesc:"Half-buried and locked, with its key nowhere near it. Someone signs it out, somewhere.",
       deadFigure:st=>ART.svg(340, 240, snowcatBody(st)),
       sprite:st=>ART.sprite(POS1.snowcat, 340, 236, snowcatBody(st)),
-      puzzle:{ type:'keypad', opens:'engine', feel:'panel', from:['drums'], answer:SNOWCAT_CODE,
+      puzzle:{ type:'keypad', made:'red', opens:'engine', feel:'panel', from:['drums'], answer:SNOWCAT_CODE,
         miss:"The pump coughs on air and stops. One of those was empty.",
         hints:[
           "A fuel selector wants drum numbers, and there are eight drums in a row by the station.",
@@ -818,7 +818,7 @@ const ROOM2 = {
     { id:'footlocker', icon:'🧳', name:'Foot Locker', pos:POS2.footlocker,
       desc:"A steel-banded foot locker at the end of the bunks. Four wheels of colours, and an animal stamped over each.",
       sprite:st=>ART.sprite(POS2.footlocker, 220, 110, footlockerBody(st)),
-      puzzle:{ type:'combo', opens:'hasp', from:['boardgame'], wheels:LOCKER_MARKS.map(g=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ glyph:g } })), answer:LOCKER, tryLabel:'Open it',
+      puzzle:{ type:'combo', made:'wood', opens:'hasp', from:['boardgame'], wheels:LOCKER_MARKS.map(g=>({ faces:{ colors:['red', 'yellow', 'blue', 'green', 'white', 'black'] }, mark:{ glyph:g } })), answer:LOCKER, tryLabel:'Open it',
         miss:"The hasp doesn't move.",
         hints:[
           "Four wheels, an animal over each, and a colour to find for each one. The same four animals are playing the game on the table.",
@@ -1026,7 +1026,7 @@ const ROOM3 = {
     { id:'coldsafe', icon:'🔐', name:'Cold Safe', pos:POS3.coldsafe,
       desc:"The sample safe. Its plate wants a depth: where the top of a piece of core came from.",
       sprite:st=>ART.sprite(POS3.coldsafe, 180, 190, safeBody(st)),
-      puzzle:{ type:'keypad', opens:'ice', feel:'panel', from:['drilllog', 'e9case'], answer:SAFE_CODE, plate:safePlate,
+      puzzle:{ type:'keypad', made:'ice', opens:'ice', feel:'panel', from:['drilllog', 'e9case'], answer:SAFE_CODE, plate:safePlate,
         miss:"The safe beeps twice and stays shut.",
         hints:[
           "The safe wants the depth a piece of core came from, and there is a piece of core in E-9's broken case. The log on the wall shows every band of the long core.",
@@ -1045,7 +1045,7 @@ const ROOM3 = {
     { id:'airlock', icon:'☣️', name:'Decontamination Airlock', pos:POS3.airlock,
       desc:"The airlock to the tunnel won't cycle until you declare what you are carrying out: one picture for each well, by its dots.",
       sprite:st=>ART.sprite(POS3.airlock, 160, 420, airlockBody(st)),
-      puzzle:{ type:'combo', opens:'airlock', from:['microscope'], wheels:WELLS.map(g=>({ faces:{ glyphs:['amoeba', 'diatom', 'beetle', 'snowflake', 'leaf', 'mushroom', 'shell', 'star'] }, mark:{ glyph:g } })), answer:AIRLOCK, tryLabel:'Cycle it',
+      puzzle:{ type:'combo', made:'ice', opens:'airlock', from:['microscope'], wheels:WELLS.map(g=>({ faces:{ glyphs:['amoeba', 'diatom', 'beetle', 'snowflake', 'leaf', 'mushroom', 'shell', 'star'] }, mark:{ glyph:g } })), answer:AIRLOCK, tryLabel:'Cycle it',
         miss:"The airlock hisses, and the inner door stays sealed. That isn't what you're carrying.",
         hints:[
           "Three wheels of tiny living things, each marked with one, two or three dots: the wells on E-9's slide.",
@@ -1234,7 +1234,7 @@ const ROOM4 = {
     { id:'lockbox', icon:'🧨', name:'Flare Box', pos:POS4.lockbox,
       desc:"The flare box at the foot of the mast. Three wheels, and a plate that wants the wind.",
       sprite:st=>ART.sprite(POS4.lockbox, 130, 100, lockboxBody(st)),
-      puzzle:{ type:'combo', opens:'lid', from:['windsock'], wheels:3, answer:LOCKBOX, plate:lockboxPlate, tryLabel:'Open it',
+      puzzle:{ type:'combo', made:'ice', opens:'lid', from:['windsock'], wheels:3, answer:LOCKBOX, plate:lockboxPlate, tryLabel:'Open it',
         miss:"The lid stays down.",
         hints:[
           "The plate wants the wind, and a wind is always given as where it comes from. The windsock on the deck is out in it.",
@@ -1282,7 +1282,7 @@ const ROOM4 = {
 const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
-  id:'erebus', classic:true,
+  id:'erebus', locks:{ made:'violet', drum:'pale' }, classic:true,
   titleFx:'snow', titleLightning:false,
   story:[
     "Station Erebus missed nine scheduled radio checks in a row. Your survey team drew the short straw: fly in, restore contact, find the crew. The pilot will not cut his engines while you look.",

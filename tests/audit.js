@@ -30,6 +30,12 @@
         symbols are followed along to their heads and the machine is worked out
         from its own drawing. (The winch once had its two arrows the wrong way
         round, and refused everybody who had read the gears right.)
+    13. WHAT IS PAINTED ONCE STANDS STILL. A room is a few sheets, and only one of
+        them is for what moves. A single waving flag on one of the others has the
+        browser paint the whole room again, sixty times a second.
+    14. A LOCK IS MADE OF SOMETHING. What it is made of, what its wheels are made
+        of, and its shape if it has one of its own, are names the styles have to
+        know. A name they do not know says nothing: the lock is just brass.
 
    Every scenario is built on this grammar; one that is not fails outright.
 
@@ -311,7 +317,7 @@ function auditDrawings(s) {
   for (const [name, draw] of Object.entries(s.scenes)) {
     const parts = draw();
     if (typeof parts === 'string') whole(`${s.id} (${name})`, 'the room', parts);
-    else for (const [part, d] of Object.entries(parts)) whole(`${s.id} (${name})`, `the room (${part})`, d);
+    else for (const [part, d] of Object.entries(parts)) { whole(`${s.id} (${name})`, `the room (${part})`, d); if (part !== 'air') still(`${s.id} (${name})`, `\`${part}\``, d); }
   }
   for (const room of s.rooms) for (const o of room.objects) {
     const at = `${s.id} [${o.id}]`, p = o.puzzle || {};
@@ -327,6 +333,24 @@ function auditDrawings(s) {
     const two = p.type === 'pair' && PAIR.defs[`${s.id}/${o.id}`];
     if (two) for (const e of p.ends) whole(at, `the ${e.label} end`, two.draw(e.id, { o, me: two.fresh(e.id, o), them: two.fresh(p.ends.find(x => x !== e).id, o), first: e === p.ends[0] }));
   }
+}
+
+/* 13 ── what is painted once stands still */
+const STYLE = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const MOVING = new Set([...STYLE.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /animation(-name)?\s*:\s*(?!none)/.test(m[2]))
+  .flatMap(m => m[1].split(',')).flatMap(one => [...one.trim().split(/[\s>]+/).pop().matchAll(/\.([a-zA-Z][\w-]*)/g)].map(c => c[1])));
+if (!MOVING.has('flame') || !MOVING.has('fogdrift')) fail('index.html', 'could not be read for what moves');
+/** 14: the names a lock may be made of, out of the styles themselves. */
+const NAMES = { made: ['brass'], drum: [], skin: [] };
+for (const m of STYLE.matchAll(/\[data-(made|drum)="(\w+)"\]\s*\{/g)) NAMES[m[1]].push(m[2]);
+for (const m of STYLE.matchAll(/\.lk-(?:combo|dir|levers|keys|tiles|levels|pad)\.(\w+)[\s{]/g)) if (m[1] !== 'few' && m[1] !== 'whole') NAMES.skin.push(m[1]);      // those two are how it stands, not what it is
+if (NAMES.made.length < 5 || !NAMES.drum.length || !NAMES.skin.includes('padlock')) fail('index.html', 'could not be read for what a lock may be made of');
+function checkMade(at, from, what = ['made', 'drum', 'skin']) {
+  what.forEach(k => { if (from[k] && !NAMES[k].includes(from[k])) fail(at, `is ${k}:'${from[k]}', which the styles know nothing about (${[...new Set(NAMES[k])].join(', ')})`); });
+}
+function still(where, what, drawing) {
+  const it = [...(drawing || '').matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(/\s+/)).find(c => MOVING.has(c)) || (/<animate|animation:/.exec(drawing || '') || [])[0];
+  if (it) fail(where, `${what} is painted once, and there is something in it that moves (${it}): it belongs in \`air\``);
 }
 
 /* 12 ── an arrow goes the way it says */
@@ -453,6 +477,7 @@ function auditClassic(s) {
 
       /* 5 ── built right */
       checkBuilt(at, o);
+      checkMade(at, p);
       if (p.type === 'pair') { checkTwoEnds(at, `${s.id}/${o.id}`, o, room); (p.ends || []).forEach(e => { if (ids.has(e.id)) fail(at, `has an end called ${e.id}, which something else in this story is called too`); ids.add(e.id); }); }
 
       /* 6 ── hints land */
@@ -509,6 +534,7 @@ console.log('--- every scenario ---');
 let total = 0;
 for (const s of loaded) {
   if (!s.classic) { fail(s.id, 'is not built on the reset grammar (classic), and nothing else is audited any more'); continue; }
+  checkMade(s.id, s.locks || {}, ['made', 'drum']);
   total += auditClassic(s);
 }
 

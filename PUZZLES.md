@@ -114,6 +114,21 @@ A lock is a `puzzle` of one of these kinds:
 | `hold` | hold a handle while a gauge climbs, and let go | where you let go |
 | `pair` | work one end while somebody else works the other, and talk | what neither of you can see alone |
 
+What a lock looks like is not the player's problem to solve, so it says no more
+than it has to: it should look as if it came off the thing it is fixed to.
+
+| in a `puzzle` | |
+|---|---|
+| `made` | what the case is made of: `brass`, `iron`, `stone`, `violet`, `ice`, `steel`, `teal`, `green`, `wood`, `red`, `plum`, `canvas` |
+| `drum` | what its wheels are made of: `ivory`, `pale`, or a lit `screen`. Without it they are as dark as the case |
+| `skin` | a shape of its own: a combination with a shackle (`padlock`), fat glass `tanks` instead of rods, `round` keys |
+| `hub` | something drawn in the middle of the compass. It looks the way that was pressed last |
+| `plate` | a drawing fixed over the top of it |
+
+`locks:{ made, drum }` on the scenario is what all its locks are made of, unless
+one of them says otherwise. How the materials are coloured is in
+[DRAWING.md](DRAWING.md#a-lock).
+
 What comes out of an open lock is its `inside`: another drawing, which is
 then a clue for something else. Two more things shape the order of a room.
 `hiddenUntil` keeps an object out of the room until a lock is open (the chart
@@ -316,6 +331,12 @@ A clue and the lock it opens:
     solvedText:"what opens, in a line",
     inside:{ name:'From the signal book', figure:ART.svg(...) } } }     // the next clue
 ```
+
+A `sprite` that is a function is told how things stand: `solved`, `live` (what
+it needs is open), `open` (which of the others are, by id) and `alone` (it is
+being drawn by itself, in the list on a phone, so whatever it changes elsewhere
+in the room has to stay out of it). What to draw it with, and how it ought to
+look, is in [DRAWING.md](DRAWING.md).
 
 `room.chain` is the whole room in one sentence per lock, and is shown to
 players on the end card. It is the only place the full solution is written

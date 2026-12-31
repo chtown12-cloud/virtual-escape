@@ -464,7 +464,7 @@ const ROOM1 = {
     { id:'crate', icon:'📦', name:'Cargo Crate', pos:POS1.crate,
       desc:"Iron-banded, salt-swollen, and still shut.",
       sprite:st=>ART.sprite(POS1.crate, 160, 135, crateBody(st.solved)),
-      puzzle:{ type:'combo', opens:'hasp', from:['floats'],
+      puzzle:{ type:'combo', skin:'padlock', opens:'hasp', from:['floats'],
         wheels:[{mark:{color:'blue'}},{mark:{color:'red'}},{mark:{color:'white'}},{mark:{color:'yellow'}}],
         faces:'0123456789', answer:'2457',
         hints:[
@@ -477,7 +477,7 @@ const ROOM1 = {
     { id:'chest', icon:'🧰', name:"Captain's Sea Chest", pos:POS1.chest,
       desc:"Brass-bound, with five lettered wheels where a keyhole should be.",
       sprite:st=>ART.sprite(POS1.chest, 168, 112, chestBody(st.solved)),
-      puzzle:{ type:'combo', opens:'lid', from:['hoist','crate'], skin:'plate',
+      puzzle:{ type:'combo', opens:'lid', from:['hoist','crate'],
         wheels:5, faces:'ACELNORSTW', answer:'CORAL',
         hints:[
           "The lock wants five letters, and the only thing on this wreck still saying anything is flying from the mast.",
@@ -618,30 +618,17 @@ const logArt = { w: 720, h: 430, body: (() => {
 /* the photograph: the set as it was, caught in the window glass at night */
 const PATCH = ['blue', 'yellow', 'red', 'green'];            // as it really was, left to right
 const photoFig = ART.svg(720, 500, (() => {
-  let room = `<rect x="24" y="24" width="672" height="430" fill="#4c5a52"/><rect x="24" y="360" width="672" height="94" fill="#2f2a22"/>`;
-  room += `<rect x="430" y="52" width="236" height="60" fill="#d9cba6" stroke="#3a2c1c" stroke-width="3"/>`;
-  room += W(520, 94, 'ANTENNA', { size: 30, fill: '#3a2c1c', spacing: 2 });
-  room += `<path d="M606 82h38m-12 -10l12 10l-12 10" fill="none" stroke="#3a2c1c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-  room += `<rect x="120" y="150" width="470" height="236" rx="10" fill="#262c2c" stroke="#0f1212" stroke-width="4"/>`;
-  [0, 1, 2].forEach(i => room += `<circle cx="${210 + i * 145}" cy="204" r="26" fill="#d8d0b4" stroke="#0f1212" stroke-width="3"/><path d="M${210 + i * 145} 204l${14 - i * 12} -16" stroke="#0f1212" stroke-width="3"/>`);
-  PATCH.forEach((c, i) => {
-    const x = 190 + i * 110;
-    room += `<circle cx="${x}" cy="300" r="26" fill="#0c0f0f" stroke="#555f5f" stroke-width="3"/>`;
-    room += `<path d="M${x} 300C${x - 8} 372 ${x + 16} 392 ${x + 4} 446" fill="none" stroke="${C[c]}" stroke-width="9" stroke-linecap="round"/>`;
-    room += `<circle cx="${x}" cy="300" r="17" fill="${C[c]}" stroke="#0c0f0f" stroke-width="2.5"/>`;
-  });
-  let b = `<rect x="2" y="2" width="716" height="496" fill="#efe9da" stroke="#b9ad90" stroke-width="2"/>`;
-  b += `<g transform="translate(720 0) scale(-1 1)">${room}</g>`;
-  // the glass it was taken in: the bars of the window, and the flash coming back
-  b += `<path d="M360 24V454M24 236H696" stroke="#1b2320" stroke-width="12" opacity=".5"/>`;
-  b += `<defs><radialGradient id="eldFlash"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
-  b += `<circle cx="560" cy="150" r="120" fill="url(#eldFlash)"/><path d="M560 60V240M470 150H650M500 90L620 210M620 90L500 210" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
-  b += `<rect x="24" y="24" width="672" height="430" fill="#d8b46a" opacity=".12"/>`;
-  return b;
+  let room = face(rect(24, 24, 672, 430), 'url(#ph-w)') + inkline('M24 96H696M24 170H696M24 244H696M24 318H696', '#16282e', 3, 'opacity=".55"') + face(rect(24, 392, 672, 62), 'url(#ph-d)') + inkline('M24 393H696', '#ffcf98', 4);
+  room += slab(rect(440, 46, 230, 54), -4, -4, '#fff6dc', '#d9cba6') + dots([[450, 55], [660, 55], [450, 91], [660, 91]], 2.6, '#6b4a2c') + W(532, 84, 'ANTENNA', { size: 28, fill: '#3a2c1c', spacing: 2 }) + `<path d="M616 73h34m-11 -10l11 10l-11 10" fill="none" stroke="#3a2c1c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  room += `<g transform="translate(99.5 108) scale(2.7)">${transmitterBody(true, 'ph-t')}</g>`;
+  // the glass it was taken in: turned about, with the bars of the window across it and the flash coming back
+  return `<defs>${fade('ph-w', [0, '#4c7a68'], [1, '#24423f'])}${fade('ph-d', [0, '#7a4e38'], [1, '#3a2228'])}${glow('ph-f', '#fff6dc', 1)}</defs>` + face(rect(0, 0, 720, 500), '#f6ecd4') + `<g transform="translate(720 0) scale(-1 1)">${room}</g>`
+    + face([[24, 330], [330, 24], [470, 24], [40, 454], [24, 454]], '#fff', 'opacity=".07"') + face(rect(352, 24, 15, 430), '#14222a') + face(rect(24, 268, 672, 13), '#14222a') + inkline('M352 24V268M352 281V454M24 268H352M367 268H696', '#8fc4b0', 2.6, 'opacity=".75"')
+    + `<circle cx="604" cy="112" r="150" fill="url(#ph-f)"/>` + face([[604, 8], [609, 105], [700, 112], [609, 119], [604, 214], [599, 119], [506, 112], [599, 105]], '#fffdf4', 'opacity=".85"') + inkline('M24 454V24H696', '#6b5a48', 3.4, 'opacity=".6"');
 })());
 
 /* ---- what stands in the hut ---- */
-const lampOn = (x, y, r, on) => (on ? `<circle cx="${x}" cy="${y}" r="${r * 3.4}" fill="#8fe0a0" opacity=".22"/>` : '') + `<circle cx="${x}" cy="${y}" r="${r}" fill="${on ? '#b8ffc4' : '#5a2430'}"/><path d="M${x - r * .5} ${y - r * .4}a${r * .7} ${r * .7} 0 0 1 ${r * .7} ${-r * .3}" fill="none" stroke="#fff" stroke-width="${(r * .3).toFixed(1)}" stroke-linecap="round" opacity=".7"/>`;
+function lampOn(x, y, r, on) { return (on ? `<circle cx="${x}" cy="${y}" r="${r * 3.4}" fill="#8fe0a0" opacity=".22"/>` : '') + `<circle cx="${x}" cy="${y}" r="${r}" fill="${on ? '#b8ffc4' : '#5a2430'}"/><path d="M${x - r * .5} ${y - r * .4}a${r * .7} ${r * .7} 0 0 1 ${r * .7} ${-r * .3}" fill="none" stroke="#fff" stroke-width="${(r * .3).toFixed(1)}" stroke-linecap="round" opacity=".7"/>`; }
 function breakerBody(solved) {
   let b = `<defs>${fade('bk-a', [0, '#5b7a80'], [0.5, '#3b525a'], [1, '#1d2c36'])}</defs>` + slab(rect(12, 8, 140, 166), -9, -6, '#c4dcd4', 'url(#bk-a)') + dots([[20, 16], [144, 16], [20, 166], [144, 166]], 2.6, '#14202c');
   b += slab(rect(24, 20, 116, 34), -2, -2, '#fff6dc', '#e2d5b2') + inkline('M32 32h24M32 42h40M92 32h36M92 42h24', '#8a7a5a', 2.4) + face(rect(22, 64, 120, 82), '#14202c');
@@ -680,9 +667,9 @@ function hatchBody(open) {
   b += face(lid, 'url(#ht-a)') + inkline('M4 68L32 8H228', '#c4dcd4', 3.400) + inkline('M52 8L36 68M208 8L224 68', '#22343a', 3) + dots([[42, 18], [218, 18], [26, 58], [234, 58], [44, 38], [216, 38]], 3, '#14202c');
   return b + `<ellipse cx="130" cy="41" rx="45" ry="28" fill="#14202c"/><ellipse cx="130" cy="38" rx="41" ry="25" fill="${I.brass}"/><path d="M92 32Q104 12 134 13" fill="none" stroke="#ffe6a8" stroke-width="3"/><ellipse cx="130" cy="38" rx="33" ry="19.500" fill="#fbeecb"/>${some(12, (i) => { const a = i * Math.PI / 6; return `<path d="M${n1(130 + 29 * Math.sin(a))} ${n1(38 - 17 * Math.cos(a))}L${n1(130 + 24 * Math.sin(a))} ${n1(38 - 14 * Math.cos(a))}" stroke="#2a1e0c" stroke-width="2.200"/>`; })}<path d="M130 38V25M130 38L147 42" stroke="#2a1e0c" stroke-width="3.600" stroke-linecap="round"/><path d="M196 34h22" stroke="#14202c" stroke-width="8" stroke-linecap="round"/>`;
 }
-function transmitterBody(solved) {
-  let b = `<defs>${fade('tr-a', [0, '#4d7a68'], [0.5, '#2f5048'], [1, '#172a30'])}</defs>` + shade(94, 118, 96, 8) + inkline('M66 12V-4H122V12', '#0c1420', 8, 'stroke-linejoin="round"') + inkline('M66 -5H122', '#b8dcc0', 2.400);
-  b += slab(rect(14, 12, 168, 102), -8, -7, '#b8dcc0', 'url(#tr-a)') + dots([[22, 20], [174, 20], [22, 106], [174, 106]], 2.400, '#0c1420');
+function transmitterBody(solved, id = 'tr-a') {
+  let b = `<defs>${fade(id, [0, '#4d7a68'], [0.5, '#2f5048'], [1, '#172a30'])}</defs>` + shade(94, 118, 96, 8) + inkline('M66 12V-4H122V12', '#0c1420', 8, 'stroke-linejoin="round"') + inkline('M66 -5H122', '#b8dcc0', 2.400);
+  b += slab(rect(14, 12, 168, 102), -8, -7, '#b8dcc0', `url(#${id})`) + dots([[22, 20], [174, 20], [22, 106], [174, 106]], 2.400, '#0c1420');
   [0, 1, 2].forEach(i => b += `<circle cx="${48 + i * 44}" cy="40" r="17" fill="#0c1420"/><circle cx="${48 + i * 44}" cy="40" r="13.500" fill="#fbeecb"/><path d="M${48 + i * 44} 44L${(solved ? 55 : 40) + i * 44} 32" stroke="#a3362c" stroke-width="2.600" stroke-linecap="round"/>`);
   (solved ? PATCH : ['', '', '', '']).forEach((c, i) => { const x = 38 + i * 39; b += (c ? `<path d="M${x} 84Q${x - 4} 112 ${x + 5} 124" fill="none" stroke="${C[c]}" stroke-width="7" stroke-linecap="round"/>` : `<path d="M${x + 9} 114Q${x + 14} 124 ${x + 2} 127" fill="none" stroke="#0a0a16" stroke-width="6" stroke-linecap="round"/>`) + `<circle cx="${x}" cy="84" r="13" fill="#0c1420"/><path d="M${x - 11} 80A12 12 0 0 1 ${x + 4} 72" fill="none" stroke="#b8dcc0" stroke-width="2.400"/>` + (c ? `<circle cx="${x}" cy="84" r="9" fill="${C[c]}"/><circle cx="${x - 3}" cy="81" r="2.600" fill="#fff" opacity=".6"/>` : `<circle cx="${x}" cy="84" r="5" fill="#04060c"/>`); });
   return b + lampOn(170, 30, 5, solved);
@@ -717,7 +704,7 @@ const ROOM2 = {
     { id:'breakers', icon:'🎚️', name:'Breaker Board', pos:POS2.breakers,
       desc:"Seven breakers, all thrown down. The generator outside is small, and somebody screwed a card on to remember it.",
       sprite:st=>ART.sprite(POS2.breakers, 160, 180, breakerBody(st.solved)),
-      puzzle:{ type:'toggle', opens:'power', from:['cables'], plate:loadCard,
+      puzzle:{ type:'toggle', made:'steel', opens:'power', from:['cables'], plate:loadCard,
         keys:'1234567', answer:['2','5','6'], tryLabel:'Throw the main',
         hints:[
           "The card shows seven things. Three are ticked: those are what the generator can carry, and all you need.",
@@ -731,7 +718,7 @@ const ROOM2 = {
       desc:"The receiver, warm now, hissing like rain. Somewhere along the dial there is something that is not rain.",
       deadDesc:"The receiver. Cold, dark, and not connected to anything that is on.",
       sprite:st=>ART.sprite(POS2.receiver, 440, 196, receiverBody(st.live, st.solved)),
-      puzzle:{ type:'tune', opens:'printer', min:80, max:120, step:0.1, at:103.7, tol:0.3, start:86.2, unit:'kc',
+      puzzle:{ type:'tune', made:'green', opens:'printer', min:80, max:120, step:0.1, at:103.7, tol:0.3, start:86.2, unit:'kc',
         hints:[
           "There is no number to look up. Move the dial slowly and watch the row of lamps climb.",
           "The lamps fill as you get close and go amber when you are on it. It is in the upper half of the dial.",
@@ -746,7 +733,7 @@ const ROOM2 = {
     { id:'drawer', icon:'🗄️', name:'Desk Drawer', pos:POS2.drawer,
       desc:"The only drawer in the desk with a lock on it.",
       sprite:st=>ART.sprite(POS2.drawer, 200, 110, drawerBody(st.solved)),
-      puzzle:{ type:'combo', opens:'drawer', from:['receiver','poster'], skin:'plate',
+      puzzle:{ type:'combo', opens:'drawer', from:['receiver','poster'],
         wheels:5, faces:'AEKNORSTVW', answer:'RAVEN',
         hints:[
           "Five letters. The receiver is saying five letters, once it has power and has been tuned.",
@@ -772,7 +759,7 @@ const ROOM2 = {
     { id:'transmitter', icon:'📡', name:'Emergency Transmitter', pos:POS2.transmitter, hiddenUntil:'hatch',
       desc:"Four sockets, four loose leads, and no label on any of them.",
       sprite:st=>ART.sprite(POS2.transmitter, 188, 126, transmitterBody(st.solved)),
-      puzzle:{ type:'combo', opens:'power', from:['drawer'], skin:'plate',
+      puzzle:{ type:'combo', made:'green', opens:'power', from:['drawer'],
         wheels:4, faces:{colors:['red','yellow','green','blue','white']}, answer:['blue','yellow','red','green'],
         tryLabel:'Key the set',
         hints:[
@@ -959,7 +946,7 @@ const ROOM3 = {
     { id:'pack', icon:'🎒', name:"Ranger's Pack", pos:POS3.pack,
       desc:"Left against a root, buckled, with a row of six brass tabs for a catch.",
       sprite:st=>ART.sprite(POS3.pack, 150, 130, packBody(st.solved)),
-      puzzle:{ type:'toggle', opens:'catch', feel:'leather', from:['trailcam'], skin:'tabs',
+      puzzle:{ type:'toggle', made:'canvas', opens:'catch', feel:'leather', from:['trailcam'],
         keys:{glyphs:TRAIL_THINGS}, start:TRAIL_THINGS, answer:STILL_THERE, tryLabel:'Try the catch',
         hints:[
           "Six tabs, six little pictures — and every one of those six things is in the trail camera's photographs.",
@@ -992,7 +979,7 @@ const ROOM3 = {
     { id:'gatebox', icon:'🔐', name:'Gate Box', pos:POS3.gatebox, hiddenUntil:'stones',
       desc:"An iron box bolted to the gatepost, with four small windows and a carving in each.",
       sprite:st=>ART.sprite(POS3.gatebox, 84, 74, gateboxBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['tree','pack'], skin:'plate',
+      puzzle:{ type:'combo', made:'steel', opens:'catch', from:['tree','pack'],
         wheels:4, faces:{glyphs:['leaf','snake','bird','frog','moon','sun','beetle','fish']}, answer:SHOWING,
         hints:[
           "Four windows, and the pictures in them are the same carvings that are on the old tree back across the river.",
@@ -1163,6 +1150,25 @@ function lockerBody(open) {
   }
   return b;
 }
+/** The raft, finished, with the ends of the logs towards you — and their far ends still as uneven as he cut them. */
+const raftFig = ART.svg(640, 460, (() => {
+  const S = (d) => 1 - 0.3 * d, X = (x, d) => 320 + (x - 320) * S(d), Y = (d) => 366 - 214 * d * (1 - 0.16 * d), at = (x, d) => [X(x, d), Y(d)], cx = (i) => 160 + i * 80, far = LASHED.map((id) => LOGS[id] / 200);
+  const rope = (d, w) => { const c = LASHED.map((_, i) => `${i ? '' : `M${n1(X(cx(0) - 41, d))} ${n1(Y(d) + 2)}`}Q${n1(X(cx(i), d))} ${n1(Y(d) - 22 * S(d))} ${n1(X(cx(i) + 41, d))} ${n1(Y(d) + 2)}`).join(''); return inkline(c, '#2a1622', w + 5) + inkline(c, '#ffe6b8', w, 'stroke-dasharray="9 3"'); };
+  let b = `<defs>${across('lash-l', [0, '#f2b98a'], [0.14, '#b8764e'], [0.6, '#74432f'], [1, '#38202c'])}${across('lash-s', [0, '#ffd2b0'], [0.4, '#fff0cb'], [0.72, '#f0c4a0'], [1, '#b98a80'])}${fade('lash-d', [0, '#a4684a'], [1, '#c98c64'])}${glow('lash-g', '#ffc873', 0.85)}<radialGradient id="lash-w"><stop offset="0" stop-color="#27457f"/><stop offset=".55" stop-color="#1d3060" stop-opacity=".9"/><stop offset="1" stop-color="#1d3060" stop-opacity="0"/></radialGradient></defs><ellipse cx="320" cy="402" rx="318" ry="56" fill="url(#lash-w)"/>`;
+  b += inkline('M60 398h96M210 424h150M430 416h128M96 420h48M486 392h92', '#5a7fc0', 4, 'stroke-linecap="round" opacity=".8"') + inkline('M250 408h70M372 398h40M140 408h34', '#ffb48c', 3.4, 'stroke-linecap="round" opacity=".85"');
+  LASHED.forEach((_, i) => { const x = cx(i), d = far[i], [a, y] = at(x, d), w = 40 * S(d); b += `<path d="M${x - 40} 366L${n1(a - w)} ${n1(y)}A${n1(w)} ${n1(w * 0.42)} 0 0 1 ${n1(a + w)} ${n1(y)}L${x + 40} 366Z" fill="url(#lash-l)"/>` + inkline(`M${n1(X(x + 12, d * 0.72))} ${n1(Y(d * 0.72))}L${n1(X(x + 13, d * 0.96))} ${n1(Y(d * 0.96))}M${n1(X(x - 8, d * 0.84))} ${n1(Y(d * 0.84))}L${n1(X(x - 7, d * 0.95))} ${n1(Y(d * 0.95))}`, '#2c1618', 2.6, 'stroke-linecap="round"'); });
+  b += rope(0.43, 5);
+  // the deck, from the back of it to the front
+  for (let k = 4; k >= 0; k--) { const d0 = 0.09 + k * 0.066, d1 = d0 + 0.06, p = [at(112, d0), at(528, d0), at(528, d1), at(112, d1)]; b += face([p[0], p[1], [p[1][0], p[1][1] + 9], [p[0][0], p[0][1] + 9]], '#4a2828') + slab(p, 0, -2.6, '#ffdcae', 'url(#lash-d)') + dots([[p[0][0] + 14, p[0][1] - 5], [p[1][0] - 14, p[1][1] - 5]], 2, '#2c1618'); }
+  // the mast, the stays, and the sail that was on the reef the day you got here
+  const foot = Y(0.24);
+  b += inkline(`M322 26L${n1(X(470, 0.42))} ${n1(Y(0.42))}M322 26L${n1(X(170, 0.42))} ${n1(Y(0.42))}`, '#1c1020', 2.4) + slab([[314, foot], [330, foot], [326, 16], [318, 16]], -4, 0, '#ffc890', '#4a2820') + inkline('M330 252L528 268', '#4a2820', 9, 'stroke-linecap="round"') + inkline('M330 249L528 265', '#ffc890', 2.6, 'stroke-linecap="round"');
+  b += `<path d="M330 34Q462 128 528 262Q430 238 330 246Z" fill="url(#lash-s)"/><path d="M330 34Q462 128 528 262Q500 254 470 249Q430 138 330 34Z" fill="#a07a80" opacity=".6"/>` + inkline('M330 106Q376 112 402 124M330 172Q396 176 446 192', '#a5714f', 2.4, 'opacity=".7"') + face([[352, 172], [398, 178], [392, 216], [350, 212]], '#7a4a72') + inkline('M352 172L398 178L392 216L350 212Z', '#ffe0c0', 2.2, 'stroke-dasharray="6 5"') + face([[420, 212], [452, 217], [450, 238], [418, 235]], '#c8574a') + inkline('M420 212L452 217L450 238L418 235Z', '#ffe0c0', 2.2, 'stroke-dasharray="6 5"') + inkline('M330 34V246', '#fff6e4', 4);
+  b += inkline(`M322 26L128 ${n1(Y(0.06))}M322 26L516 ${n1(Y(0.06))}`, '#1c1020', 2.8);
+  LASHED.forEach((_, i) => { b += `<circle cx="${cx(i)}" cy="368" r="40" fill="#7a4836"/><circle cx="${cx(i) - 1.5}" cy="366" r="38" fill="#f2cf9c"/><path d="M${cx(i) - 36} 378A38 38 0 0 0 ${cx(i) + 34} 378A46 46 0 0 1 ${cx(i) - 36} 378Z" fill="#c98c64"/><circle cx="${cx(i) - 2}" cy="365" r="25" fill="none" stroke="#c08a5c" stroke-width="3"/><circle cx="${cx(i) - 3}" cy="364" r="12" fill="none" stroke="#c08a5c" stroke-width="3"/>`; });
+  // the lamp he left
+  return b + rope(0.05, 6) + inkline('M314 146h-34v14', '#1c1020', 3.4) + `<circle cx="280" cy="182" r="120" fill="url(#lash-g)" opacity=".8"/>` + slab(rect(269, 160, 22, 34), -2.5, -3, '#ffe0a0', '#5a3230') + face(rect(273, 166, 14, 22), '#fff2c0');
+})());
 function raftBody(built) {
   let b = shade(128, 119, 124, 8);
   if (!built) {
@@ -1232,7 +1238,7 @@ const ROOM4 = {
     { id:'raft', icon:'🪵', name:'Raft Timbers', pos:POS4.raft,
       desc:"Five logs, cut to five lengths on purpose, lying wherever they were dropped.",
       sprite:st=>ART.sprite(POS4.raft, 256, 128, raftBody(st.solved)),
-      puzzle:{ type:'tiles', opens:'rope', feel:'log', from:['photos'], cols:5, skin:'logs',
+      puzzle:{ type:'tiles', opens:'rope', feel:'log', from:['photos'], cols:5,
         gm:'left to right: middling, longest, shortest, second longest, second shortest',
         pieces:Object.keys(LOGS).map(id=>({ id, w:70, h:210, body:`<rect width="70" height="210" fill="#5a3a3a"/><path d="M4 196q30 -8 62 0M8 150q12 -5 24 0M44 60q10 -4 20 0" stroke="#8a5f52" stroke-width="2.400" fill="none" stroke-linecap="round"/>${logShape(18, 200, LOGS[id], 34)}` })),
         start:['a','b','c','d','e'], answer:LASHED,
@@ -1242,12 +1248,12 @@ const ROOM4 = {
           "Left to right: middling, longest, shortest, second longest, second shortest."
         ],
         solvedText:"The lashings bite and the five logs become one thing. The deck goes on; the mast goes up.",
-        inside:{ name:'Lashed', figure:ART.svg(256, 128, raftBody(true)) } } },
+        inside:{ name:'Lashed', figure:raftFig } } },
     { id:'tideclock', icon:'⚙️', name:'Launch Winch', pos:POS4.tideclock, needs:'raft',
       desc:"The winch that pays the raft out over the reef. Its brake is a tide clock: it lets go at the time it is set to, and not before.",
       deadDesc:"A winch with a clock for a brake, and a line that runs down the sand to nothing. There is no raft to launch yet.",
       sprite:st=>ART.sprite(POS4.tideclock, 108, 204, launchWinchBody(st.solved)),
-      puzzle:{ type:'clock', opens:'winch', from:['locker','moon'], start:{h:12,m:0}, answer:TIDE_AT, window:TIDE_OPEN, tryLabel:'Release the brake',
+      puzzle:{ type:'clock', made:'wood', opens:'winch', from:['locker','moon'], start:{h:12,m:0}, answer:TIDE_AT, window:TIDE_OPEN, tryLabel:'Release the brake',
         miss:"The brake lets go and the raft slides out — and grounds hard on the reef. You haul her back up the sand.",
         hints:[
           "A clock on a winch wants a time, and the card in the flare locker is all times: the hours along the bottom, and the sea rising and falling across them. Three seas, though, not one.",
@@ -1260,7 +1266,7 @@ const ROOM4 = {
     { id:'flares', icon:'🔥', name:'Signal Flares', pos:POS4.flares, hiddenUntil:'tideclock',
       desc:"Nine flares in the rack — enough for one message and nothing left over for a second try.",
       sprite:st=>ART.sprite(POS4.flares, 132, 138, rackBody(st.solved)),
-      puzzle:{ type:'press', opens:'flare', from:['locker'], repeat:true, slots:9, answer:'...---...',
+      puzzle:{ type:'press', made:'wood', opens:'flare', from:['locker'], repeat:true, slots:9, answer:'...---...',
         keys:[{ id:'.', art:flareArt(false), cap:'short burst' }, { id:'-', art:flareArt(true), cap:'long burn' }],
         echo:{ '.':'·', '-':'–' }, miss:'The flares gutter into the wrong pattern. The ship sails on.',
         hints:[
@@ -1275,7 +1281,7 @@ const ROOM4 = {
 const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
-  id:'eldermoor', classic:true,
+  id:'eldermoor', locks:{ made:'brass' }, classic:true,
   titleFx:'rain', titleLightning:true,
   story:[
     "The storm took the <em>Eldermoor</em> apart in the dark. You remember cold water, splintered wood, and then sand.",

@@ -77,6 +77,35 @@ a crowd: it is the same thing, and it has moved. It never moves while you look.
 Shapes cost less than they seem to, and layers more: join a hundred bricks into
 one path, and think twice before a second group with an opacity of its own.
 
+## A lock
+
+The one thing here that is not a drawing. It is made of buttons, so that fingers,
+keyboards and screen readers can find them, and it is dressed to look as if it
+had been taken off the wall of the room: a slab with its lit side up and to the
+left, screwed on at the corners, wheels sunk into it with the next figure just
+showing at the top and the bottom of the window.
+
+What it is made of is a handful of colours, at the head of the `LOCKS` part of
+the styles in `index.html`:
+
+| | |
+|---|---|
+| `--edge` | its lit side |
+| `--face`, `--foot` | the front of it, at the top and at the bottom |
+| `--mark` | whatever is written on it |
+| `--well` | whatever is cut into it |
+| `--cap`, `--cap-lo`, `--cap-ink` | its keys, and what is on them |
+| `--drum`, `--drum-lo`, `--fig` | its wheels, and the figures on them |
+
+A new material is one more line of those, and its name can then be used as `made`
+([PUZZLES.md](PUZZLES.md#what-a-room-is-made-of)). Choose it by the thing the lock
+is fixed to, not by the story: red on the till, canvas on the pack, ice on the
+cold safe. Give it a dark `--foot`, or the button under it stops being the
+brightest thing on the screen.
+
+It has to fit in the smallest hand as well: 320 pixels across. Whatever stands in
+a row works out its own width from how many of them there are (`--n`).
+
 ## An ending
 
 A film in [`endings/`](endings) is three or four drawn shots, played by
@@ -108,21 +137,37 @@ own gradients. What moves *on* a sheet carries `data-a="name"` too, and is drawn
 round 0,0 inside a group that puts it where it belongs; put it on a sheet with
 little else.
 
-`how` is any of `x, y, r`(otate)`, s`(cale; or `sx, sy`)`, o`(pacity) and
-`dash`: a number, or a list of them spread over the time, evenly or at
-`when:[0, …, 1]`.
+`how` says what changes: `x` and `y` (where it is), `r` (how far it is turned),
+`s` (its size, or `sx` and `sy`), `o` (how solid it is), `dash` (how much of a
+line has been drawn). Each is a number, which stays as it is, or a list, which
+is gone through while the move lasts: evenly, or at `when: [0, …, 1]`. A shorter
+list is spread over the same time as the longest. The same moment twice in
+`when` is a jump.
 
-What the films share is in `ENDING.kit`: `room` (the last room as it was left,
-every lock open), `figure` with `strides` and `breeze` (somebody in a coat,
-standing or running, with a player's own badge for a face), `faces`, `shower`
-and `falls`, `bolt`. A story lends its film the pieces it needs a second time by
-registering them as its own `kit`.
+A move holds its first value until it begins and its last once it is done, so
+what is only to be seen in `late` has to be made invisible in `moves`. Two moves
+of one sheet go together if one of them is only about `o`; otherwise the later
+one in the list wins.
+
+What the films share is in `ENDING.kit`:
+
+| | |
+|---|---|
+| `room(story, n)` | a room as it was left, every lock open: `back`, `front`, `air`. `back` also comes in its two parts, `place` and `things`, and `of` has the things one by one |
+| `figure`, `strides`, `breeze`, `faces` | somebody in a coat, standing or running, with a player's own badge for a face; the moves that belong to the legs and the scarf; and who is there |
+| `mist` | light, haze or shadow, in patches that have no edge |
+| `shower` and `falls`, `bolt` | rain, and lightning along a line of points |
+| `span`, `soft`, `mix` | for working out a list: so many values from 0 to 1 put through a rule, an easy start and stop, and part of the way from one number to another |
+
+A story lends its film the pieces it needs a second time by registering them as
+its own `kit`.
 
 What the first five taught us:
 
 - **It begins in the room it is played in.** The first picture is the one
   everybody was already looking at, and stays still for the first half second,
-  because it fades in over the real thing.
+  because it fades in over the real thing. Whatever moves in the room by itself
+  is put in step with the real one, so a flame does not jump.
 - **Something is seen, once.** For three quarters of an hour it has been at the
   edge of the picture. Now it is in the middle, for as long as a held breath.
 - **Whoever joined is in it.** There may be nobody, three people or eleven.
@@ -131,6 +176,12 @@ What the first five taught us:
 - **Drawings that meet edge to edge belong on one sheet.** On two, a hair of
   light gets in between them. The same goes for the edge of the picture: end a
   sheet well outside it.
+- **What travels together is one sheet.** Sheets are what costs, not what is on
+  them: the lamp's glow goes on the engine it belongs to. Keep a sheet no larger
+  than what is on it.
+- **Work a journey out.** Something coming nearer gets its place *and* its size
+  from how far away it is, by one rule for everything in the picture, in twenty
+  or thirty steps. By eye it slides about on the ground.
 - **The right-hand side of the last picture stays calm.** The score card stands
   there. The shot goes on behind it, and `late` is for whoever is still looking.
 

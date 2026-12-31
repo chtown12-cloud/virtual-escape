@@ -548,6 +548,7 @@ body.phone.film #phone-scene{width:100%;height:100%}
   background:linear-gradient(0deg,rgba(0,0,0,.94) 46%,rgba(0,0,0,.7) 72%,transparent);animation:cardin .6s ease-out}
 #room-complete p{margin-bottom:.9em;font-size:clamp(1.1rem,1.5vw,1.4rem);line-height:1.42;color:#f9efd9;text-wrap:balance}
 #room-complete .big-btn{pointer-events:auto}
+body.looking #room-complete{visibility:hidden;animation:none}      /* the last lock is still in front of them: this waits until they look up */
 
 /* Somebody is standing in every room. Open a lock, and they are standing somewhere else. */
 :is(#scene,#phone-scene) .lurk{opacity:0;transition:opacity 1.6s}
@@ -556,30 +557,18 @@ body.phone.film #phone-scene{width:100%;height:100%}
 /* ---------- shared SVG scene animation classes ---------- */
 .wave{transform-box:fill-box}
 .w1{animation:waveX 8s ease-in-out infinite alternate}
-.w2{animation:waveX 6.4s ease-in-out infinite alternate-reverse}
 .w3{animation:waveX 5s ease-in-out infinite alternate}
 @keyframes waveX{from{transform:translateX(-70px)}to{transform:translateX(50px)}}
-.cloud{transform-box:fill-box}
-.c1{animation:cloudX 60s linear infinite alternate}
-.c2{animation:cloudX 85s linear infinite alternate-reverse}
-.c3{animation:cloudX 70s linear infinite alternate}
-@keyframes cloudX{from{transform:translateX(-100px)}to{transform:translateX(120px)}}
-.palm{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5.6s ease-in-out infinite alternate}
-.palm.p2{animation-duration:7.2s}
-@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(2deg)}}
 .flag{transform-box:fill-box;transform-origin:0% 0%;animation:flagwave 2.8s ease-in-out infinite alternate}
 @keyframes flagwave{from{transform:skewY(-4deg)}to{transform:skewY(5deg)}}
 .lampswing{transform-box:fill-box;transform-origin:50% 0%;animation:swing 6.5s ease-in-out infinite alternate}
 @keyframes swing{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 .flick{animation:dialflick 3.4s infinite}
 @keyframes dialflick{0%,100%{opacity:1}71%{opacity:1}73%{opacity:.3}75%{opacity:1}82%{opacity:.55}84%{opacity:1}}
-.glowdial{filter:drop-shadow(0 0 7px rgba(140,240,170,.8))}
 .win-shadow{animation:winshadow 47s linear infinite}
 @keyframes winshadow{0%,91%{transform:translateX(-90px);opacity:0}92.5%{opacity:.85}95%{transform:translateX(300px);opacity:.85}96%,100%{transform:translateX(300px);opacity:0}}
 .eyes{animation:eyeblink 53s linear infinite}
 @keyframes eyeblink{0%,93%{opacity:0}94%{opacity:.75}95.5%{opacity:.75}96%{opacity:0}97%{opacity:.6}98%,100%{opacity:0}}
-.fogband{transform-box:fill-box;animation:fogdrift 26s ease-in-out infinite alternate}
-.fogband.f2{animation-duration:34s}
 @keyframes fogdrift{from{transform:translateX(-120px)}to{transform:translateX(120px)}}
 .tw{animation:twinkle 4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
@@ -589,21 +578,15 @@ body.phone.film #phone-scene{width:100%;height:100%}
 @keyframes flamewob{from{transform:scaleY(.92) skewX(-4deg)}to{transform:scaleY(1.1) skewX(5deg)}}
 .rivershine{animation:rivshine 3.5s linear infinite}
 @keyframes rivshine{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-160}}
-.sunglow{animation:sunpulse 9s ease-in-out infinite alternate}
-@keyframes sunpulse{from{opacity:.8}to{opacity:1}}
 /* extra shared classes for the newer scenarios */
 .slowblink{animation:slowblink 2.2s ease-in-out infinite}
 @keyframes slowblink{0%,100%{opacity:.15}50%{opacity:1}}
-.drift{transform-box:fill-box;animation:driftX 30s ease-in-out infinite alternate}
-@keyframes driftX{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
 .bob{transform-box:fill-box;animation:bobY 4.5s ease-in-out infinite alternate}
 @keyframes bobY{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
 .aurora{transform-box:fill-box;animation:auroraW 14s ease-in-out infinite alternate;filter:blur(2px)}
 @keyframes auroraW{from{transform:skewX(-6deg) translateX(-40px);opacity:.35}to{transform:skewX(7deg) translateX(40px);opacity:.6}}
 .steam{transform-box:fill-box;animation:steamUp 5s linear infinite}
 @keyframes steamUp{0%{transform:translateY(0);opacity:.35}100%{transform:translateY(-90px);opacity:0}}
-.railstripe{animation:railmove 1.1s linear infinite}
-@keyframes railmove{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-120}}
 .sparkle{animation:sparkleA 2.8s ease-in-out infinite}
 @keyframes sparkleA{0%,100%{opacity:.2}50%{opacity:.9}}
 
@@ -647,7 +630,6 @@ body.phone.film #phone-scene{width:100%;height:100%}
 .radarsweep{animation:sweepspin 4.2s linear infinite}
 @keyframes sweepspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .dripdrop{animation:dropfall 2.7s linear infinite}
-.dripdrop.d2{animation-duration:3.6s;animation-delay:1.3s}
 @keyframes dropfall{0%{transform:translateY(0);opacity:0}12%{opacity:.85}82%{opacity:.85}100%{transform:translateY(170px);opacity:0}}
 .batfly{animation:batpath 17s ease-in-out infinite}
 .batfly.b2{animation-duration:23s;animation-delay:5s}
@@ -663,9 +645,6 @@ body.phone.film #phone-scene{width:100%;height:100%}
 .gust.g2{animation-duration:9.5s;animation-delay:3s}
 .gust.g3{animation-duration:5.5s;animation-delay:1.4s}
 @keyframes gustx{0%{transform:translateX(-360px);opacity:0}25%{opacity:.4}100%{transform:translateX(1960px);opacity:0}}
-.rippleA{transform-box:fill-box;transform-origin:center;animation:rippl 3.4s ease-out infinite}
-.rippleA.r2{animation-delay:1.7s}
-@keyframes rippl{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
 /* a narrow window keeps the clock and the sound, and drops the rest */
 @media (max-width:640px){ #hud .stats .readouts,#crew-count,#hud-room,#team-badge{display:none} }
 
@@ -725,29 +704,20 @@ body.phone.film #phone-scene{width:100%;height:100%}
 .rushpast{animation:rushpast 4s linear infinite}
 /* a lit platform sliding past a window, then a long dark stretch before it comes round again */
 .passby{animation:passby 9s linear infinite}
-.riseslow{animation:riseslow 60s linear infinite}
 .emberfly{animation:emberfly 7.5s linear infinite}
 .rainrun{animation:rainrun 1.8s linear infinite}
-.shadowpass{animation:shadowpass 23s linear infinite}
 .spindrift{animation:spindrift 6s linear infinite}
 .finflick{animation:finflick 24s linear infinite}
-.shipdrift{animation:shipdrift 40s ease-in-out infinite alternate}
 .fogdrift{animation:fogdrift 26s ease-in-out infinite alternate}
-.shoot{animation:shoot 11s linear infinite}
-.sparkrise{animation:sparkrise 2.6s linear infinite}
 .bubbleup{animation:bubbleup 7.4s linear infinite}
 @keyframes bubbleup{0%{transform:translateY(0);opacity:0}8%{opacity:.75}88%{opacity:.75}100%{transform:translateY(-250px);opacity:0}}
-.sway{animation:sway 5.6s ease-in-out infinite alternate}
 .swing{animation:swing 6.5s ease-in-out infinite alternate}
-.flamewob{animation:flamewob .35s ease-in-out infinite alternate}
 @keyframes relaybreathe{0%,100%{opacity:.12}50%{opacity:.85}}
 @keyframes rushpast{from{transform:translateX(1750px)}to{transform:translateX(-500px)}}
 @keyframes passby{0%{transform:translateX(560px)}46%{transform:translateX(-560px)}100%{transform:translateX(-560px)}}
 @media (prefers-reduced-motion: reduce){ .passby{animation:none;transform:none} }
-@keyframes riseslow{0%{transform:translateY(50px);opacity:0}25%{opacity:.55}100%{transform:translateY(-70px);opacity:0}}
 @keyframes emberfly{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:.9}100%{transform:translate(-140px,-340px) scale(.4);opacity:0}}
 @keyframes rainrun{0%{transform:translateY(-50px);opacity:0}12%{opacity:.5}100%{transform:translateY(430px);opacity:0}}
-@keyframes shadowpass{0%,78%{opacity:0}84%{opacity:.5}100%{opacity:0}}
 @keyframes spindrift{0%{transform:translate(0,0);opacity:0}20%{opacity:.5}100%{transform:translate(-420px,26px);opacity:0}}
 @keyframes finflick{0%,70%{transform:translate(0,0);opacity:0}78%{opacity:.8}86%{transform:translate(26px,-26px)}100%{transform:translate(52px,10px);opacity:0}}
 @media (prefers-reduced-motion: reduce){
@@ -794,16 +764,32 @@ body.phone.film #phone-scene{width:100%;height:100%}
 /* ============================================================
    LOCKS — things you work by hand
 
-   They are made the way the rooms are drawn: flat colour, a lit edge along
-   the top, a shaded one underneath, and no shine.
+   They are made the way the rooms are drawn: a face that gets darker towards
+   its foot, the light along two of its sides, and what is cut into it dark on
+   the side the light comes from.
    ============================================================ */
-/* What each place makes its locks out of: the metal, its lit edge, its shaded
-   one and what is cut into it; and the case anything bigger is built into. */
-:root{--lk-metal:#c39c50;--lk-hi:#ebd394;--lk-lo:#83642c;--lk-ink:#2a1e0c;--lk-steel:#99a2a4;--case:#39453f;--case-hi:#56655c;--case-lo:#222b27;--well:#10140f}
-body[data-scenario="prospero"]{--lk-metal:#566878;--lk-hi:#8ba1b2;--lk-lo:#31404d;--lk-ink:#eef4f7;--lk-steel:#a9bac4;--case:#2c3a48;--case-hi:#46586a;--case-lo:#1b2530;--well:#0a0f15}
-body[data-scenario="vorstag"] {--lk-metal:#5f5669;--lk-hi:#928a9e;--lk-lo:#38313f;--lk-ink:#f2ebf7;--lk-steel:#b9a56e;--case:#3a3146;--case-hi:#564a66;--case-lo:#241d2d;--well:#120e18}
-body[data-scenario="erebus"]  {--lk-metal:#8b99a6;--lk-hi:#ced9e0;--lk-lo:#56646f;--lk-ink:#0f1b24;--lk-steel:#bccad2;--case:#33485a;--case-hi:#4f687c;--case-lo:#1f2e3b;--well:#0b1218}
-body[data-scenario="midnight"]{--lk-metal:#b8923f;--lk-hi:#e7cb84;--lk-lo:#775a24;--lk-ink:#2b1d0a;--lk-steel:#b9a36a;--case:#4a3020;--case-hi:#6b4830;--case-lo:#2c1b11;--well:#150d08}
+/* What a lock is made of: the edge the light falls on, its face from the top to
+   the foot, what is painted on it, and the dark inside. Every lock says which
+   (puzzle.made); if it does not, it is what most things in that story are. */
+.lock{--edge:#ffeeb4;--face:#dfae4e;--foot:#8d5726;--mark:#2b160c;--well:#1f1112;     /* brass */
+  --cap:#fff5da;--cap-lo:#dcc093;--cap-ink:#2b160c;                                   /* its keys */
+  --drum:#2b2432;--drum-lo:#130e18;--fig:#fff0cf}                                     /* its wheels, and what is on them */
+.lock[data-made="iron"]{--edge:#d9d0fa;--face:#8277b6;--foot:#3f376e;--mark:#f7f2ff;--well:#120d26}
+.lock[data-made="stone"]{--edge:#d3c9f6;--face:#7a6fb8;--foot:#3d3570;--mark:#f7f2ff;--well:#151030}
+.lock[data-made="violet"]{--edge:#ffc49a;--face:#5a55a6;--foot:#2c2768;--mark:#f3efff;--well:#100c30}
+.lock[data-made="ice"]{--edge:#cbf4f7;--face:#5a72c4;--foot:#283873;--mark:#f1f7ff;--well:#0a1030}
+.lock[data-made="steel"]{--edge:#dcf0f7;--face:#648a9f;--foot:#2d4659;--mark:#f4fbff;--well:#0d1a26}
+.lock[data-made="teal"]{--edge:#bdf3e2;--face:#3a8882;--foot:#17444c;--mark:#effffa;--well:#071c20}
+.lock[data-made="green"]{--edge:#b4ecc9;--face:#417c67;--foot:#1a4140;--mark:#effff4;--well:#08191a}
+.lock[data-made="wood"]{--edge:#ffc794;--face:#a9623e;--foot:#572b36;--mark:#ffedcf;--well:#1e0d14}
+.lock[data-made="red"]{--edge:#ffbfa2;--face:#cf493c;--foot:#7b2137;--mark:#fff1e2;--well:#270a14}
+.lock[data-made="plum"]{--edge:#ffcfb0;--face:#a55976;--foot:#502248;--mark:#fff0ea;--well:#1d0a20}
+.lock[data-made="canvas"]{--edge:#e3ea9a;--face:#93a04d;--foot:#4c5b2d;--mark:#fbfbdf;--well:#171f10}
+.lock:is([data-made="iron"],[data-made="stone"],[data-made="violet"],[data-made="ice"],[data-made="steel"]){--cap:#f6f1ff;--cap-lo:#bfb8ea;--cap-ink:#1d1646}
+.lock:is([data-made="teal"],[data-made="green"]){--cap:#f1fff9;--cap-lo:#a6d6ca;--cap-ink:#0b2b2e}
+.lock[data-drum="ivory"]{--drum:#fff2d6;--drum-lo:#c9ad86;--fig:#2b160c}
+.lock[data-drum="pale"]{--drum:#eef0ff;--drum-lo:#a9acdc;--fig:#1b1750}
+.lock[data-drum="screen"]{--drum:#0b2a1e;--drum-lo:#061710;--fig:#7dffb0}
 
 .sprite{pointer-events:none}
 svg.glyph{display:block}
@@ -818,114 +804,150 @@ svg.glyph{display:block}
 .lk-clear{padding:5px 8px;border:0;background:none;color:var(--soft);font-size:1rem;text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1.5px;text-underline-offset:.28em}
 .lk-clear:hover{color:var(--cream)}
 
+/* the plate it is all built into: four screws, and the light along its top and its left */
+.lk-combo,.lk-pad,.lk-levels,.lk-levers,.lk-hold,.lk-tune,.lk-keys{position:relative;margin:8px 0 0 8px;
+  background:radial-gradient(circle at 12px 12px,var(--well) 0 2.8px,transparent 3.6px),radial-gradient(circle at calc(100% - 12px) 12px,var(--well) 0 2.8px,transparent 3.6px),
+    radial-gradient(circle at 12px calc(100% - 12px),var(--well) 0 2.8px,transparent 3.6px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),var(--well) 0 2.8px,transparent 3.6px),
+    linear-gradient(var(--face),var(--foot));
+  box-shadow:0 16px 26px rgba(0,0,0,.34)}
+:is(.lk-combo,.lk-levels,.lk-levers,.lk-hold,.lk-tune,.lk-keys)::after{content:"";position:absolute;inset:-8px 0 0 -8px;pointer-events:none;background:var(--edge);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,8px 8px,8px 100%,0 calc(100% - 8px))}
+/* what is let into it, and what stands out of it */
+.lk-face,.lk-track,.lv-slot,.pad-display i,.hd-gauge,.tn-win{background:var(--well);border-radius:3px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45),1.5px 1.5px 0 rgba(255,255,255,.3)}
+.lk-step,.ck-btn{border:0;border-radius:3px;background:rgba(255,255,255,.13);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.38),inset -1.5px -1.5px 0 rgba(0,0,0,.26);color:var(--mark);line-height:0}
+.lk-step:hover{background:rgba(255,255,255,.3)}
+.lk-step:active,.ck-btn:active{box-shadow:inset 1.5px 1.5px 0 rgba(0,0,0,.3),inset -1.5px -1.5px 0 rgba(255,255,255,.2)}
+
 /* wheels */
-.lk-combo,.lk-pad{background:var(--lk-metal);box-shadow:inset 0 5px 0 var(--lk-hi),inset 0 -7px 0 var(--lk-lo),0 12px 18px rgba(0,0,0,.3);border-radius:9px}
-.lk-combo{position:relative;display:inline-flex;gap:10px;padding:18px 20px 19px}
-.lk-combo.padlock{margin-top:56px}
-.lk-combo.padlock::before{content:"";position:absolute;left:50%;bottom:100%;width:min(58%,200px);height:54px;
-  transform:translateX(-50%);border:14px solid var(--lk-steel);border-bottom:none;border-radius:70px 70px 0 0}
-.lk-wheel{display:flex;flex-direction:column;align-items:center;gap:5px}
+.lk-combo{display:inline-flex;gap:10px;padding:20px 22px 20px}
+.lk-combo.padlock{margin-top:84px}
+.lk-shackle{position:absolute;left:50%;bottom:100%;width:168px;height:78px;margin-left:-88px;overflow:visible}
+.lk-shackle path{fill:none;stroke:#77719f;stroke-width:24}
+.lk-shackle path+path{stroke:#e2def8;stroke-width:13}
+.lk-wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
 /* three wheels or fewer: bigger ones, so a short combination is still something to get your hands on */
-.lk-combo.few .lk-face{width:72px;height:84px}.lk-combo.few .lk-step{width:72px}.lk-combo.few{gap:14px}
+.lk-combo.few .lk-face{width:74px;height:90px}.lk-combo.few .lk-step{width:74px}.lk-combo.few{gap:14px}
 .lk-mark{display:block;height:13px;min-width:13px}
-.lk-mark.band{width:100%;border-radius:3px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
-.lk-mark.icon{width:28px;height:28px;color:var(--lk-ink)}
+.lk-mark.band{width:100%;border-radius:2px;box-shadow:inset 2px 2px 0 rgba(255,255,255,.42),inset -2px -2px 0 rgba(0,0,0,.24)}
+.lk-mark.icon{width:28px;height:28px;color:var(--mark)}
 .lk-mark.icon svg{width:100%;height:100%}
-.lk-mark.text{height:auto;font-family:var(--font-display);font-size:1.02rem;color:var(--lk-ink);line-height:1.1}
-.lk-mark.bars{width:52px;height:30px;color:var(--lk-ink)}
+.lk-mark.text{height:auto;font-family:var(--font-display);font-size:1.02rem;color:var(--mark);line-height:1.1}
+.lk-mark.bars{width:52px;height:30px;color:var(--mark)}
 .lk-mark.bars svg{width:100%;height:100%;display:block}
-.lk-step{width:58px;height:26px;padding:6px 0;border:0;border-radius:4px;background:rgba(0,0,0,.2);color:var(--lk-ink);line-height:0}
+.lk-step{width:60px;height:26px;padding:6px 0}
 .lk-step .ic{width:14px;height:14px;margin:0 auto}
-.lk-step:hover{background:rgba(0,0,0,.34)}
-/* a drum seen from the front: the flat of it, and the two edges going away */
-.lk-face{width:58px;height:70px;border:none;border-radius:5px;display:flex;align-items:center;justify-content:center;padding:0;
-  background:linear-gradient(180deg,#0b0e0f 0 11%,#23292b 11% 89%,#0b0e0f 89%);color:#f6eccf;
+/* a drum seen from the front: the flat of it, and above and below it the edges of its neighbours going away */
+.lk-face{position:relative;width:60px;height:74px;border:none;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;
+  background:linear-gradient(var(--drum-lo) 0 15%,var(--drum) 15% 85%,var(--drum-lo) 85%);color:var(--fig);
   font-family:var(--font-num);font-variant-numeric:lining-nums tabular-nums;font-weight:700;font-size:2.1rem;line-height:1}
-.lk-wheel.ringed .lk-face{box-shadow:0 0 0 4px var(--ring),0 0 0 5.5px rgba(0,0,0,.42)}
-.lk-wheel.ringed{gap:9px}
-.fc-color{display:block;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.lk-face::before,.lk-face::after{position:absolute;left:0;right:0;text-align:center;opacity:.5}
+.lk-face::before{content:attr(data-over);content:attr(data-over)/"";bottom:calc(85% + .02em)}      /* to be seen, and not read out */
+.lk-face::after{content:attr(data-under);content:attr(data-under)/"";top:calc(85% + .02em)}
+.lk-face>*{position:relative;filter:none}
+.lk-wheel.ringed .lk-face{box-shadow:inset 3px 3px 0 rgba(0,0,0,.45),0 0 0 4px var(--ring),0 0 0 5.5px rgba(0,0,0,.35)}
+.lk-wheel.ringed{gap:10px}
+.fc-color{display:block;width:36px;height:36px;border-radius:50%;box-shadow:inset 3px 3px 0 rgba(255,255,255,.36),inset -3px -4px 0 rgba(0,0,0,.2),0 0 0 3px var(--well)}
 .lk-face svg.glyph{width:40px;height:40px}
-.lk-face.tick{animation:lktick .12s ease-out}
-@keyframes lktick{from{transform:translateY(-6px);opacity:.4}to{transform:none;opacity:1}}
+.lk-face.tick>*{animation:lktick .16s ease-out}
+.lk-face.tick.down>*{animation-name:lktock}
+@keyframes lktick{from{transform:translateY(26px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes lktock{from{transform:translateY(-26px);opacity:.3}to{transform:none;opacity:1}}
 
 /* slots: the shape of an answer you enter one piece at a time */
 .lk-slots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
-.lk-slots i{width:34px;height:34px;border-radius:4px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);font-style:normal;display:flex;align-items:center;justify-content:center;
+.lk-slots i{width:34px;height:34px;border-radius:3px;background:var(--edge);opacity:.26;box-shadow:inset 3px 3px 0 rgba(0,0,0,.4);font-style:normal;display:flex;align-items:center;justify-content:center;
   color:var(--onlit);font-family:var(--font-display);font-size:1.2rem;line-height:1}
 .lk-slots i svg{width:20px;height:20px}
-.lk-slots i.set{background:var(--lit)}
+.lk-slots i.set{background:var(--lit);opacity:1;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -2px 0 rgba(0,0,0,.18)}
 .lk-slots.pips i{width:26px;height:26px;border-radius:50%}
 
-/* a compass you press */
-.lk-dir{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:6px;padding:18px;border-radius:50%;
-  background:var(--lk-metal);box-shadow:inset 0 0 0 6px var(--lk-hi),inset 0 0 0 9px var(--lk-lo),0 12px 18px rgba(0,0,0,.3)}
-.lk-d{border:none;border-radius:8px;background:rgba(0,0,0,.2);color:var(--lk-ink);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:0;padding:0}
-.lk-d:hover{background:rgba(0,0,0,.34)}
-.lk-d:active{transform:scale(.95)}
-.lk-d svg{width:28px;height:28px}
-.lk-d b{font-family:var(--font-display);font-size:1rem;font-weight:400;line-height:1}
+/* a compass you press: a ring, the dark inside it, and four points that catch the light */
+.lk-dir{position:relative;display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:2px;margin:7px 0 0 7px;padding:22px;border-radius:50%;
+  background:radial-gradient(circle closest-side,var(--well) calc(100% - 17px),transparent calc(100% - 16px)),linear-gradient(var(--face),var(--foot));
+  box-shadow:-5px -5px 0 var(--edge),0 16px 26px rgba(0,0,0,.34)}
+.lk-d{border:none;border-radius:12px;background:none;color:var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.lk-d:hover{color:#fff;background:rgba(255,255,255,.09)}
+.lk-d:active{transform:scale(.93)}
+.lk-d svg{width:36px;height:30px;overflow:visible}
+.lk-d.d-w svg,.lk-d.d-e svg{width:30px;height:36px}
+.lk-d b{font-family:var(--font-display);font-size:1.05rem;font-weight:400;line-height:1;color:var(--cream)}
+.lk-d.d-s{flex-direction:column-reverse}
+.lk-d.d-w{flex-direction:row}
+.lk-d.d-e{flex-direction:row-reverse}
 .d-n{grid-area:1/2}.d-w{grid-area:2/1}.d-e{grid-area:2/3}.d-s{grid-area:3/2}
-.lk-hub{grid-area:2/2;border-radius:50%;background:var(--lk-lo);box-shadow:inset 0 0 0 14px var(--lk-metal),inset 0 0 0 17px var(--lk-hi)}
+.lk-hub{grid-area:2/2;place-self:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 31%,#fff0c8 0 13%,transparent 14.5%),linear-gradient(#f6ab48,#c06a2c)}
+/* unless there is somebody in the middle of it, who looks where they are told to */
+.lk-hub.drawn{width:92px;height:92px;background:none}
+.lk-hub.drawn svg{display:block;width:100%;height:100%;overflow:visible}
+.lk-hub .rolls{transition:transform .16s}
+.lk-dir[data-look="N"] .rolls{transform:translateY(-4.5px)}
+.lk-dir[data-look="S"] .rolls{transform:translateY(4.5px)}
+.lk-dir[data-look="W"] .rolls{transform:translateX(-6px)}
+.lk-dir[data-look="E"] .rolls{transform:translateX(6px)}
 
 /* two hands */
 .lk-clock{width:min(290px,60vw)}
-.lk-clock svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.42))}
+.lk-clock svg{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.36))}
 .ck-row{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
 .ck-set{display:inline-flex;align-items:center;gap:8px}
 .ck-set em{min-width:96px;font-style:normal;color:var(--soft);text-align:center}
-.ck-btn{width:46px;height:40px;padding:12px 0;border:0;border-radius:4px;background:var(--lk-metal);box-shadow:inset 0 3px 0 var(--lk-hi),inset 0 -4px 0 var(--lk-lo);color:var(--lk-ink);line-height:0}
+.ck-btn{width:46px;height:40px;padding:12px 0;background-color:var(--face)}
+.ck-btn:hover{filter:brightness(1.12)}
 .ck-btn .ic{width:16px;height:16px;margin:0 auto}
 
 /* a pattern lock's trail */
 .lk-trail{fill:none;stroke:rgb(var(--glow,255 210 150));stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 
-/* whatever is built into a case: rods, slides, tanks, levers, dials, gauges */
-.lk-levels,.lk-levers,.lk-hold,.lk-tune{border-radius:9px;background:var(--case);box-shadow:inset 0 4px 0 var(--case-hi),inset 0 -7px 0 var(--case-lo),0 12px 18px rgba(0,0,0,.3)}
-.lk-levels{display:flex;gap:9px;align-items:flex-end;padding:18px 20px 18px}
-.lk-col{display:flex;flex-direction:column;align-items:center;gap:6px;--tint:var(--lk-hi)}
-.lk-col .lk-mark{color:var(--cream)}
-.lk-col .lk-mark.band{width:50px;height:12px}
-.lk-track{display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:5px;background:var(--well)}
-.lk-cell{display:block;width:52px;height:30px;border:none;border-radius:3px;background:rgba(255,255,255,.09);padding:0}
-.lk-cell.on{background:var(--tint)}
-.lk-cell.base{height:16px;width:60px;border-radius:3px;background:var(--case-hi)}
-.lk-scale{display:flex;flex-direction:column;gap:3px;margin-bottom:26px}
+/* rods and slides: how far each is out */
+.lk-levels{display:flex;gap:10px;align-items:flex-end;padding:22px 26px 20px}
+.lk-col{display:flex;flex-direction:column;align-items:center;gap:7px;--tint:var(--edge)}
+.lk-col .lk-mark{color:var(--mark)}
+.lk-col .lk-mark.band{width:54px;height:15px}
+.lk-track{display:flex;flex-direction:column;gap:3px;padding:5px}
+.lk-cell{display:block;width:50px;height:30px;border:none;border-radius:2px;background:rgba(255,255,255,.09);padding:0}
+.lk-cell.on{background:var(--tint);box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -2px -3px 0 rgba(0,0,0,.2)}
+.lk-cell.base{height:15px;width:60px;background:rgba(255,255,255,.13);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.38),inset -1.5px -1.5px 0 rgba(0,0,0,.26)}
+.lk-scale{display:flex;flex-direction:column;gap:3px;margin-bottom:27px}
 .lk-scale i{height:30px;line-height:30px;font-style:normal;font-family:var(--font-num);font-variant-numeric:lining-nums;
-  font-size:.9rem;color:var(--soft);text-align:right;min-width:14px}
-/* tanks: few and fat, where rods are many and thin */
-.lk-levels.tanks{gap:16px}
-.lk-levels.tanks .lk-track{gap:0;padding:3px;border-radius:5px 5px 12px 12px}
-.lk-levels.tanks .lk-cell{border-radius:0;width:78px;height:34px;background:rgba(255,255,255,.05);box-shadow:inset 0 -1.5px 0 rgba(255,255,255,.14)}
-.lk-levels.tanks .lk-cell.on{background:var(--tint)}
-.lk-levels.tanks .lk-cell.base{width:86px;height:16px;border-radius:3px}
-.lk-levels.tanks .lk-col .lk-mark.band{width:60px;height:14px}
+  font-size:.95rem;color:var(--mark);text-align:right;min-width:14px}
+/* tanks: few and fat, where rods are many and thin; what is in them is one body, with the light down its side and along the top */
+.lk-levels.tanks{gap:18px}
+.lk-levels.tanks .lk-track{gap:0;padding:5px;border-radius:3px 3px 13px 13px;overflow:hidden}
+.lk-levels.tanks .lk-cell{border-radius:0;width:76px;height:34px;background:none;box-shadow:inset 0 -1.5px 0 rgba(255,255,255,.2)}
+.lk-levels.tanks .lk-cell.on{background:linear-gradient(90deg,transparent 7px,rgba(255,255,255,.42) 7px 14px,transparent 14px),var(--tint);box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.24)}
+.lk-levels.tanks .lk-cell:not(.on)+.lk-cell.on,.lk-levels.tanks .lk-cell.on:first-child{box-shadow:inset 0 5px 0 rgba(255,255,255,.5),inset 0 -1.5px 0 rgba(0,0,0,.24)}
+.lk-levels.tanks .lk-cell.base{width:86px;height:15px;border-radius:3px;background:rgba(255,255,255,.13);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.38),inset -1.5px -1.5px 0 rgba(0,0,0,.26)}
+.lk-levels.tanks .lk-col .lk-mark.band{width:62px;height:16px}
 .lk-levels.tanks .lk-scale{gap:0}.lk-levels.tanks .lk-scale i{height:34px;line-height:34px}
 
-/* a number pad in the lock's own metal */
-.lk-pad{padding:20px 18px 22px}
-.pad-display{display:flex;gap:9px;justify-content:center;margin:0 0 13px}
-.pad-display i{width:46px;height:56px;border-radius:4px;background:#0b130f;font-style:normal;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:1.9rem;color:#bff5d3;
+/* a number pad: pale keys, each in a dark socket of its own */
+.lk-pad{padding:24px 26px 28px;border-radius:14px;box-shadow:-6px -6px 0 var(--edge),0 16px 26px rgba(0,0,0,.34)}
+.pad-display{display:flex;gap:9px;justify-content:center;margin:0 0 17px}
+.pad-display i{width:44px;height:52px;font-style:normal;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:1.9rem;color:#a4f8c4;
   display:flex;align-items:center;justify-content:center}
-.pad-grid{display:grid;grid-template-columns:repeat(3,64px);gap:7px;width:max-content;margin:0 auto}
-.pad-key{padding:11px 0;border:0;border-radius:4px;background:#23292b;box-shadow:inset 0 -4px 0 #111517;color:#f6eccf;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:1.35rem}
-.pad-key:hover{background:#30383b}
-.pad-key:active{transform:translateY(1px)}
-.pad-key.go{background:var(--lit);box-shadow:none;color:var(--onlit)}
+.pad-grid{display:grid;grid-template-columns:repeat(3,56px);gap:13px;width:max-content;margin:0 auto}
+.pad-key{height:46px;padding:0;border:0;border-radius:7px;background:linear-gradient(var(--cap),var(--cap-lo));box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),0 0 0 3.5px var(--well),0 3.5px 0 3.5px var(--well);
+  color:var(--cap-ink);font-family:var(--font-num);font-variant-numeric:lining-nums;font-weight:700;font-size:1.5rem;line-height:1}
+.pad-key:hover{filter:brightness(1.07)}
+.pad-key:active{transform:translateY(3px);box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),0 0 0 3.5px var(--well),0 .5px 0 3.5px var(--well)}
+.pad-key.go{background:var(--lit);color:var(--onlit)}
+.pad-key .ic{width:21px;height:21px;margin:0 auto}
+.lk-pad.round .pad-key{width:54px;height:54px;border-radius:50%}
+.lk-pad.round .pad-grid{gap:9px 15px}
 .pad-grid.shakein{animation:shakeI .4s}
 @media (prefers-reduced-motion: reduce){ .pad-grid.shakein{animation:none} }
 
 /* hold it there */
-.lk-hold{width:min(520px,100%);padding:22px 22px 20px}
-.hd-gauge{position:relative;height:26px;border-radius:4px;background:var(--well);margin-bottom:28px;overflow:visible}
-.hd-gauge b{display:block;height:100%;width:0;border-radius:4px;background:var(--lit)}
+.lk-hold{width:min(512px,calc(100% - 8px));padding:26px 28px 22px}
+.hd-gauge{position:relative;height:34px;margin-bottom:30px;overflow:visible}
+.hd-gauge b{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(rgba(255,255,255,.45) 0 6px,transparent 6px),linear-gradient(#ffb457,#e2612f)}
 .hd-ticks{position:absolute;inset:0;pointer-events:none}
 .hd-ticks i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.22)}
-.hd-ticks i[data-n]{background:rgba(255,255,255,.5)}
-.hd-ticks i[data-n]::after{content:attr(data-n);position:absolute;top:30px;left:50%;transform:translateX(-50%);
-  font-style:normal;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:.95rem;color:var(--soft)}
-.hd-read{text-align:center;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:1.9rem;color:var(--cream);line-height:1}
-.hd-read small{font-size:1rem;color:var(--soft);margin-left:6px}
+.hd-ticks i[data-n]{background:rgba(255,255,255,.55)}
+.hd-ticks i[data-n]::after{content:attr(data-n);position:absolute;top:38px;left:50%;transform:translateX(-50%);
+  font-style:normal;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:1rem;color:var(--mark)}
+.hd-read{text-align:center;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:2rem;color:var(--mark);line-height:1}
+.hd-read small{font-size:1rem;margin-left:6px;opacity:.85}
 .hd-btn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:240px;padding:.8em 1.35em .76em}
 .hd-btn.pressing{filter:brightness(1.2);transform:translateY(2px)}
 
@@ -936,14 +958,14 @@ svg.glyph{display:block}
 .pulse-lamp.puff.on{opacity:1;filter:none}
 
 /* levers */
-.lk-levers{display:flex;gap:8px;padding:20px 18px 18px;flex-wrap:wrap;justify-content:center}
+.lk-levers{display:flex;gap:9px;padding:24px 26px 20px;flex-wrap:wrap;justify-content:center}
 /* each lever owns a column wider than its knob, so two knobs side by side never read as one bar */
-.lk-lever{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--cream);padding:0;min-width:46px}
-.lv-slot{position:relative;display:block;width:22px;height:76px;border-radius:4px;background:var(--well)}
-.lv-knob{position:absolute;left:50%;top:46px;width:36px;height:26px;margin-left:-18px;border-radius:4px;background:#aeb7ba;box-shadow:inset 0 -6px 0 #7d888c;transition:top .12s}
-.lk-lever.on .lv-knob{top:4px;background:#ffc95c;box-shadow:inset 0 -6px 0 #d7962f}
-.lv-cap{font-family:var(--font-num);font-variant-numeric:lining-nums;font-weight:700;font-size:1.15rem;line-height:1}
-.lv-cap svg.glyph{width:24px;height:24px}
+.lk-lever{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--mark);padding:0;min-width:46px}
+.lv-slot{position:relative;display:block;width:24px;height:82px}
+.lv-knob{position:absolute;left:50%;top:50px;width:38px;height:28px;margin-left:-19px;border-radius:3px;background:linear-gradient(var(--cap),var(--cap-lo));box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),inset -2px -5px 0 rgba(0,0,0,.18),2px 4px 0 rgba(0,0,0,.32);transition:top .12s}
+.lk-lever.on .lv-knob{top:4px;background:linear-gradient(#ffc85e,#e88e34);box-shadow:inset 2.5px 2.5px 0 #ffe9ae,inset -2px -5px 0 rgba(120,40,10,.28),2px 4px 0 rgba(0,0,0,.32)}
+.lv-cap{font-family:var(--font-num);font-variant-numeric:lining-nums;font-weight:700;font-size:1.2rem;line-height:1}
+.lv-cap svg.glyph{width:26px;height:26px}
 
 /* a lock that is a drawing */
 .lock-fig{width:100%}
@@ -964,12 +986,16 @@ svg.glyph{display:block}
 .lock-fig [data-key].hit .hit-show{display:inline}
 
 /* keys you press in order */
-.lk-keys{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.lk-key{min-width:92px;padding:14px 14px 15px;border:0;border-radius:6px;background:var(--lk-metal);box-shadow:inset 0 4px 0 var(--lk-hi),inset 0 -6px 0 var(--lk-lo);color:var(--lk-ink);
-  display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--font-display);font-size:1.15rem;line-height:1.15}
-.lk-key:active{transform:translateY(2px)}
+.lk-keys{display:flex;gap:17px;flex-wrap:wrap;justify-content:center;padding:26px 30px 28px}
+.lk-key{min-width:92px;padding:13px 14px 14px;border:0;border-radius:7px;background:linear-gradient(var(--cap),var(--cap-lo));box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),0 0 0 3.5px var(--well),0 3.5px 0 3.5px var(--well);color:var(--cap-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-family:var(--font-display);font-size:1.15rem;line-height:1.15}
+.lk-key:hover{filter:brightness(1.07)}
+.lk-key:active{transform:translateY(3px);box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),0 0 0 3.5px var(--well),0 .5px 0 3.5px var(--well)}
 .lk-key svg.glyph{width:42px;height:42px}
 .lk-key small{font-family:var(--font-body);font-size:.9rem}
+/* a key that stands for a colour is that colour all over */
+.lk-key.dyed{min-width:72px;height:66px;padding:0;background:linear-gradient(rgba(255,255,255,.12),rgba(0,0,0,.2)),var(--tint);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),0 0 0 3.5px var(--well),0 3.5px 0 3.5px var(--well)}
+.lk-key.dyed:active{box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),0 0 0 3.5px var(--well),0 .5px 0 3.5px var(--well)}
 
 /* a picture in pieces */
 .lk-tiles{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:5px;width:100%;margin:0 auto}
@@ -983,15 +1009,23 @@ body:not(.phone) .lk-tiles{width:min(100%,calc((100vh - 300px) * var(--whole,1.6
 .lk-tiles.whole .lk-tile{border-radius:0}
 
 /* a dial swept through static */
-.lk-tune{width:min(540px,100%);padding:20px 24px 20px;text-align:center}
-.tn-read{font-family:var(--font-num);font-size:2.4rem;color:#a9efb9;line-height:1.1}
+.lk-tune{width:min(532px,calc(100% - 8px));padding:26px 30px 20px}
+.tn-win{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 18px 10px}
+.tn-read{font-family:var(--font-num);font-size:2.4rem;color:#a4f8c4;line-height:1.1;white-space:nowrap}
 .tn-read small{font-size:1rem;margin-left:6px;opacity:.75}
-.tn-meter{display:flex;gap:4px;justify-content:center;margin:10px 0 12px}
-.tn-meter i{width:15px;height:24px;border-radius:2px;background:var(--well)}
-.tn-meter i.on{background:#6fe08f}
-.tn-meter.peak i{background:#ffe08a}
-#tune-slider{width:100%;accent-color:#6fe08f}
-.tn-scale{display:flex;justify-content:space-between;font-size:.92rem;color:var(--soft)}
+.tn-meter{display:flex;gap:4px}
+.tn-meter i{width:13px;height:28px;border-radius:1px;background:rgba(255,255,255,.1)}
+.tn-meter i.on{background:#5fdc8a}
+.tn-meter.peak i{background:#ffd873}
+/* the pointer runs along a slot, over a rule marked in twentieths */
+#tune-slider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:46px;margin:10px 0 0;background:none;cursor:grab}
+#tune-slider:active{cursor:grabbing}
+#tune-slider::-webkit-slider-runnable-track{height:9px;border-radius:2px;background:var(--well);box-shadow:inset 2px 2px 0 rgba(0,0,0,.45),1.5px 1.5px 0 rgba(255,255,255,.3)}
+#tune-slider::-moz-range-track{height:9px;border-radius:2px;background:var(--well);box-shadow:inset 2px 2px 0 rgba(0,0,0,.45),1.5px 1.5px 0 rgba(255,255,255,.3)}
+#tune-slider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:40px;margin-top:-16px;border:0;border-radius:3px;background:linear-gradient(90deg,transparent 11px,#c8402f 11px 15px,transparent 15px),linear-gradient(var(--cap),var(--cap-lo));box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),2px 4px 0 rgba(0,0,0,.32)}
+#tune-slider::-moz-range-thumb{width:26px;height:40px;border:0;border-radius:3px;background:linear-gradient(90deg,transparent 11px,#c8402f 11px 15px,transparent 15px),linear-gradient(var(--cap),var(--cap-lo));box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.85),2px 4px 0 rgba(0,0,0,.32)}
+.tn-scale{position:relative;display:flex;justify-content:space-between;padding-top:18px;font-family:var(--font-num);font-variant-numeric:lining-nums;font-size:1rem;color:var(--mark)}
+.tn-scale::before{content:"";position:absolute;left:12px;right:12px;top:0;height:14px;opacity:.75;background:repeating-linear-gradient(90deg,var(--mark) 0 2px,transparent 2px 5%) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,var(--mark) 0 2px,transparent 2px 25%),linear-gradient(var(--mark),var(--mark)) 100% 0/2px 100% no-repeat}
 
 /* something to do to a clue: turn it, focus it, play it */
 .tool-row{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
@@ -1000,19 +1034,25 @@ body:not(.phone) .lk-tiles{width:min(100%,calc((100vh - 300px) * var(--whole,1.6
 .tool-btn .ic{flex:none;width:17px;height:17px;color:var(--lit)}
 .tool-btn:hover{background:rgba(0,0,0,.55)}
 @media (max-width:520px){
-  .lk-face{width:46px;height:58px;font-size:1.7rem}.lk-step{width:46px}
-  .lk-combo{gap:7px;padding:16px 14px 18px}
-  .lk-combo.few .lk-face{width:64px;height:74px}.lk-combo.few .lk-step{width:64px}.lk-combo.few{gap:10px}
-  .lk-dir{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px)}
-  .lk-levers{gap:5px;padding:16px 6px 16px}
-  .lk-levels{gap:6px;padding:16px 10px 16px}
-  .lk-cell{width:40px;height:26px}.lk-cell.base{width:46px}.lk-scale i{height:26px;line-height:26px}.lk-col .lk-mark.band{width:38px}
-  .lk-levels.tanks{gap:12px}.lk-levels.tanks .lk-cell{width:64px;height:30px}.lk-levels.tanks .lk-cell.base{width:70px}
-  .lk-levels.tanks .lk-scale i{height:30px;line-height:30px}.lk-levels.tanks .lk-col .lk-mark.band{width:50px}
+  /* on a phone the wheels and the tanks are as wide as their number leaves room for */
+  .lk-combo{--w:min(46px,calc((100vw - 71px)/var(--n) - 7px));gap:7px;padding:18px 15px 18px}
+  .lk-face{width:var(--w);height:60px;font-size:1.7rem}.lk-step,.lk-mark.bars{width:var(--w)}
+  .lk-pad{padding:22px 20px 26px}.pad-display{gap:5px}.pad-display i{width:42px}
+  .lk-combo.few .lk-face{width:64px;height:78px}.lk-combo.few .lk-step{width:64px}.lk-combo.few{gap:10px}
+  .fc-color{width:30px;height:30px}
+  .lk-dir{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);padding:20px}
+  .lk-levers{gap:5px;padding:20px 12px 16px}
+  .lk-levels{--w:min(40px,calc((100vw - 94px)/var(--n) - 16px));gap:6px;padding:20px 14px 16px}
+  .lk-cell{width:var(--w);height:26px}.lk-cell.base{width:calc(var(--w) + 8px)}.lk-scale i{height:26px;line-height:26px}.lk-col .lk-mark.band{width:var(--w)}
+  .lk-levels.tanks{--w:min(62px,calc((100vw - 94px)/var(--n) - 20px));gap:10px}.lk-levels.tanks .lk-cell{width:var(--w);height:30px}.lk-levels.tanks .lk-cell.base{width:calc(var(--w) + 8px)}
+  .lk-levels.tanks .lk-scale i{height:30px;line-height:30px}.lk-levels.tanks .lk-col .lk-mark.band{width:calc(var(--w) - 8px)}
   .lk-lever{min-width:36px}
-  .lv-knob{width:30px;margin-left:-15px}
+  .lv-knob{width:32px;margin-left:-16px}
+  .lk-tune{padding:22px 18px 16px}.tn-win{gap:10px;padding:9px 12px 8px}.tn-read{font-size:1.9rem}.tn-meter{gap:3px}.tn-meter i{width:auto;min-width:6px;flex:1 1 10px;height:24px}
+  .lk-hold{padding:22px 18px 18px}
+  .lk-keys{gap:14px;padding:22px 18px 24px}.lk-key.dyed{flex:1 1 50px;min-width:50px;max-width:72px;height:62px}
 }
-@media (prefers-reduced-motion: reduce){ .lk-face.tick{animation:none} .lv-knob{transition:none} }
+@media (prefers-reduced-motion: reduce){ .lk-face.tick>*{animation:none} .lv-knob,.lk-hub .rolls{transition:none} }
 
 /* ---------- a lock with two ends ---------- */
 .lock.pair{flex-direction:row;gap:20px;justify-content:center;align-items:flex-start}
@@ -1336,7 +1376,7 @@ const ICONS={
   read:'<path d="M3 3.5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9.5L6 21.5v-5H3a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM6 7.3v1.6h12V7.3zm0 3.8v1.6h8v-1.6z" fill-rule="evenodd"/>',
   code:'<path fill-rule="evenodd" d="M3 3h7.5v7.5H3zm2.3 2.3v2.9h2.9V5.3zM13.5 3H21v7.5h-7.5zm2.3 2.3v2.9h2.9V5.3zM3 13.5h7.5V21H3zm2.3 2.3v2.9h2.9v-2.9z"/><path d="M13.5 13.5h3v3h-3zM18 18h3v3h-3zM18 13.5h3v2.3h-3zM13.5 18.7h2.3V21h-2.3z"/>',
   close:'<path class="ln" d="M4 4l16 16M20 4L4 20"/>',
-  tick:'<path class="ln" style="stroke-width:3" d="M3.5 13l5.5 5.5L20.5 6"/>',
+  tick:'<path class="ln" style="stroke-width:3" d="M3.5 13l5.5 5.5L20.5 6"/>', del:'<path class="ln" d="M8.5 5H22v14H8.5L2 12zM12 9.2l5.6 5.6M17.6 9.2L12 14.8"/>',
   up:'<path d="M12 5l9 13H3z"/>', down:'<path d="M12 19L3 6h18z"/>', left:'<path d="M5 12L18 3v18z"/>', right:'<path d="M19 12L6 21V3z"/>',
   turnl:'<path class="ln" d="M5.2 13.5a7.3 7.3 0 1 0 2.3-6.7"/><path d="M10.3 3.2L3.3 5.6l5 5.3z"/>',
   turnr:'<path class="ln" d="M18.8 13.5a7.3 7.3 0 1 1-2.3-6.7"/><path d="M13.7 3.2l7 2.4-5 5.3z"/>',
