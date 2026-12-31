@@ -243,7 +243,8 @@ SCENES.podbay = () => {
   front += `<g class="lurk" data-at="1">${limb([[988, 14], [958, 96], [994, 166], [972, 222]], 21, D, 6, 0.72)}${limb([[1100, 14], [1136, 88], [1100, 150], [1120, 204]], 21, D, -6, 0.72)}<path d="M970 -10Q984 40 1010 62H1070Q1104 36 1112 -10Z" fill="${D}"/>${blank(1040, 106, 176, 0.76, D, RIM)}</g>`;
   front += `<g class="lurk" data-at="2"><clipPath id="p-ri"><path d="M0 0H1600V900H0ZM649 640A161 161 0 1 0 971 640A161 161 0 1 0 649 640Z" clip-rule="evenodd"/></clipPath><g clip-path="url(#p-ri)">${limb([[712, 560], [650, 516], [606, 566], [668, 566]], 17, D)}${blank(672, 446, -10, 0.72, D, RIM)}</g>${claws(722, 508, -26, 0.7, D)}${claws(670, 562, -62, 0.66, D)}</g>`;
   front += `<g class="lurk" data-at="3">${claws(1458, 614, 4, 0.62, D)}${claws(1540, 614, -4, 0.62, D)}<path d="M1452 618Q1448 566 1500 561Q1548 566 1546 618Z" fill="${D}"/><path d="M1455 606Q1454 568 1500 564Q1536 566 1542 596" fill="none" stroke="#ffb070" stroke-width="2.600"/></g>`;
-  front += `<g class="lurk" data-at="4"><path d="M1620 910H1384Q1372 800 1430 756Q1470 726 1476 690H1560Q1572 726 1620 744Z" fill="${D}"/><path d="M1384 910Q1372 800 1430 756Q1470 726 1476 690" fill="none" stroke="#ffb070" stroke-width="3.400" opacity=".9"/>${blank(1518, 610, -6, 1.3, D, RIML)}${limb([[1430, 780], [1366, 720], [1392, 800], [1372, 846]], 26, D, 12, 0.9)}</g>`;
+  BAY.it = `<path d="M1620 910H1384Q1372 800 1430 756Q1470 726 1476 690H1560Q1572 726 1620 744Z" fill="${D}"/><path d="M1384 910Q1372 800 1430 756Q1470 726 1476 690" fill="none" stroke="#ffb070" stroke-width="3.400" opacity=".9"/>${blank(1518, 610, -6, 1.3, D, RIML)}${limb([[1430, 780], [1366, 720], [1392, 800], [1372, 846]], 26, D, 12, 0.9)}`;
+  front += `<g class="lurk" data-at="4">${BAY.it}</g>`;
   const airy = `<defs>${glow('p-pl', '#ffb060', 0.9)}${glow('p-rl', '#ff3a34', 0.75)}${glow('p-m', '#ffc8a8', 0.34)}</defs>` + [[640, 838, 270, 34, 0], [1000, 862, 300, 36, -11]].map(([x, y, w, h, l]) => `<ellipse class="fogdrift" cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="url(#p-m)" style="animation-delay:${l}s"/>`).join('')
     + [[436, 58, 0], [1184, 58, 1]].map(([x, y, d]) => slab(rect(x - 15, y - 26, 30, 12), 0, -3, HOT, '#5a2a48') + `<path d="M${x - 12} ${y - 14}h24v14q0 10 -12 10t-12 -10z" fill="#ff5a44"/><path d="M${x - 8} ${y - 12}v12" stroke="#ffd0b0" stroke-width="3"/><ellipse class="slowblink" cx="${x}" cy="${y}" rx="210" ry="150" fill="url(#p-rl)" style="animation-delay:${d}s"/>`).join('')
     + `<circle id="rl-podbay" cx="1222" cy="120" r="120" fill="url(#p-pl)" opacity=".12"/><ellipse id="rx-podbay" class="surge" cx="810" cy="330" rx="420" ry="280" fill="#ffd8b0" opacity="0"/>`
@@ -1178,25 +1179,31 @@ const HULL = `${fade('hl', [0, '#fffaf0'], [0.42, '#f6d4b0'], [1, '#a05a62'])}${
 const bell = (x, y, r, fed) => `<circle cx="${n1(x - r * 0.05)}" cy="${n1(y - r * 0.08)}" r="${n1(r * 1.02)}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#bl)"/><circle cx="${x}" cy="${y}" r="${n1(r * 0.76)}" fill="${SOOT}"/><path d="M${n1(x - r * 0.62)} ${n1(y + r * 0.3)}A${n1(r * 0.69)} ${n1(r * 0.69)} 0 0 0 ${n1(x + r * 0.62)} ${n1(y + r * 0.3)}" fill="none" stroke="#ff9a6a" stroke-width="${n1(r * 0.07)}" opacity=".8"/><circle cx="${x}" cy="${y}" r="${n1(r * 0.44)}" fill="#2c1a3a"/>`
   + (fed ? `<circle cx="${x}" cy="${y}" r="${n1(r * 0.76)}" fill="url(#fe)"/>` : '') + `<circle cx="${x}" cy="${y}" r="${n1(r * 0.17)}" fill="${fed ? '#dff4ff' : '#0a0512'}"/>`;
 const about = (n, r, from = 15) => some(n, (i) => { const a = (from + i * 360 / n) * Math.PI / 180; return `${n1(300 + Math.sin(a) * r)},${n1(300 - Math.cos(a) * r)};`; }).split(';').filter(Boolean).map((q) => q.split(',').map(Number));
-/** The pod as the bay sees her: `free` once the clamps have let go, `fed` once she is fuelled. */
-function podBody(st = {}) {
-  const pull = st.free ? 26 : 0, green = st.free ? GO : '#ff5a44';
+/** The pod as the bay sees her: `free` once the clamps have let go, `fed` once she is fuelled. In parts, because in the end she leaves. */
+function podParts(st = {}) {
+  const pull = st.free ? 26 : 0, green = st.free ? GO : '#ff5a44', part = {};
+  let b = '';
+  part.defs = `<defs>${GARNET}${HULL}${across('ar', [0, '#ffe0c0'], [0.3, '#c98a7a'], [1, '#4a2848'])}${glow('fe', '#5ab8ff', 0.95)}${glow('gl', st.free ? '#4aff9a' : '#ff4a34', 0.9)}${glow('gf', '#4aff9a', 0.9)}</defs>`;
   // the launch ring and its feet
-  let b = `<defs>${GARNET}${HULL}${across('ar', [0, '#ffe0c0'], [0.3, '#c98a7a'], [1, '#4a2848'])}${glow('fe', '#5ab8ff', 0.95)}${glow('gl', st.free ? '#4aff9a' : '#ff4a34', 0.9)}${glow('gf', '#4aff9a', 0.9)}</defs>` + face([[122, 470], [176, 506], [136, 600], [74, 600]], '#6a3452') + face([[122, 470], [136, 480], [94, 600], [74, 600]], '#f4b49a') + face([[478, 470], [424, 506], [464, 600], [526, 600]], '#54284a') + face([[478, 470], [464, 480], [506, 600], [526, 600]], '#c98a7a');
+  b += face([[122, 470], [176, 506], [136, 600], [74, 600]], '#6a3452') + face([[122, 470], [136, 480], [94, 600], [74, 600]], '#f4b49a') + face([[478, 470], [424, 506], [464, 600], [526, 600]], '#54284a') + face([[478, 470], [464, 480], [506, 600], [526, 600]], '#c98a7a');
   b += `<circle cx="300" cy="300" r="250" fill="${SOOT}" opacity=".5"/><circle cx="297" cy="294" r="262" fill="none" stroke="${FLARE}" stroke-width="32"/><circle cx="300" cy="300" r="262" fill="none" stroke="url(#st)" stroke-width="32"/><circle cx="300" cy="300" r="245" fill="none" stroke="${SOOT}" stroke-width="4"/><circle cx="300" cy="300" r="262" fill="none" stroke="${SOOT}" stroke-width="2" opacity=".45"/>` + dots(about(12, 262), 5, SOOT);
+  part.ring = b; b = '';
   // her hull, tail on: four stub fins, three engines, three tell-tales that come up green when she is fed
   [45, 135, 225, 315].forEach(a => b += `<g transform="rotate(${a} 300 300)">${face([[278, 136], [300, 58], [322, 136]], '#a82f3c')}${face([[278, 136], [300, 58], [302, 136]], '#ff9a5a')}</g>`);
   b += `<circle cx="296" cy="293" r="181" fill="#fff"/><circle cx="300" cy="300" r="180" fill="url(#bd)"/><circle cx="300" cy="300" r="154" fill="${SOOT}"/><circle cx="300" cy="300" r="150" fill="url(#hl)"/>` + dots(about(12, 167), 4, '#5a1c34') + inkline('M300 150V178M170 375L196 360M430 375L404 360', '#b87a72', 3) + `<path d="M176 236a138 138 0 0 1 84 -68" fill="none" stroke="#fff" stroke-width="9" opacity=".85" stroke-linecap="round"/>`;
   b += `<ellipse cx="306" cy="310" rx="120" ry="112" fill="#8a4a58" opacity=".28"/>` + bell(300, 226, 50, st.fed) + bell(238, 336, 50, st.fed) + bell(362, 336, 50, st.fed);
   [272, 300, 328].forEach((x, i) => { const y = i === 1 ? 438 : 432; b += (st.fed ? `<circle cx="${x}" cy="${y}" r="22" fill="url(#gf)"/>` : '') + `<circle cx="${x}" cy="${y}" r="9" fill="${SOOT}"/><circle cx="${x}" cy="${y}" r="6.500" fill="${st.fed ? GO : '#4a2a3c'}"/>`; });
+  part.hull = b; b = '';
   // four clamps: an arm in from the ring, a jaw over her rim. Thrown, the jaw stands off her.
   const clamp = face(rect(272, 46, 56, 74 - pull), 'url(#ar)') + inkline(`M272 ${90 - pull}h56`, SOOT, 3, 'opacity=".6"') + slab(rect(240, 110 - pull, 120, 30), 0, -5, '#fff2cc', GOLD) + hazard(240, 113 - pull, 120, 24, { t: 30, gold: GOLD, ink: SOOT }) + `<circle cx="300" cy="${125 - pull}" r="24" fill="url(#gl)"/><circle cx="300" cy="${125 - pull}" r="8.500" fill="${SOOT}"/><circle cx="300" cy="${125 - pull}" r="6" fill="${green}"/>`;
   [0, 90, 180, 270].forEach(a => b += `<g transform="rotate(${a} 300 300)">${clamp}</g>`);
   // the tag riveted to each clamp
   const tag = (cx, cy, nums) => { const w = nums.length > 1 ? 94 : 54; return slab(rect(cx - w / 2, cy - 23, w, 46), -3, -4, '#ffffff', PLATE) + dots([[cx - w / 2 + 7, cy - 16], [cx + w / 2 - 7, cy - 16]], 2.4, '#8a6a5c') + W(cx, cy + 12, nums.join(' · '), { size: 33, face: 'num', weight: 700, fill: '#2a1430' }); };
   b += tag(300, 78, CLAMP_STEPS.N) + tag(522, 300, CLAMP_STEPS.E) + tag(300, 522, CLAMP_STEPS.S) + tag(78, 300, CLAMP_STEPS.W);
-  return b;
+  part.clamps = b;
+  return part;
 }
+const podBody = (st) => { const p = podParts(st); return p.defs + p.ring + p.hull + p.clamps; };
 
 /* ---- the fuelling table: a row for every kind of pod, a column for every line ---- */
 const FUEL = { 2: [2, 3, 1], 3: [4, 2, 5], 4: [5, 4, 3] };
@@ -1493,6 +1500,7 @@ registerScenario({
   },
   finale:'launch',          // what it sounds like to get away
   wrongBeats:WRONG_BEATS, wrongSounds:WRONG_SOUNDS,
-  scenes:SCENES, rooms:ROOMS
+  scenes:SCENES, rooms:ROOMS,
+  kit:{ BAY, podParts, blank, claws, limb, hazard, surround, stationIcon, HULL }        // what its ending is drawn with, too
 });
 })();
