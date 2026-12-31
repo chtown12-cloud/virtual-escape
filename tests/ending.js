@@ -178,7 +178,7 @@ const checks = {
   /* for somebody who has asked for less movement: the same story, in pictures that hold still */
   async still(browser) {
     const h = await open(browser, '/?s=vorstag', { context: { reducedMotion: 'reduce' } }); await start(h.p); await begin(h.p); await toTheDoor(h.p); await until(h.p, () => window.ENDING && ENDING.has('vorstag'));
-    await h.p.evaluate(() => { window.__vfx = 0; for (const k of ['flash', 'shake']) { const was = ROOM_VFX[k]; ROOM_VFX[k] = () => { window.__vfx++; was(); }; } }); await h.p.click('#continue-btn'); await until(h.p, () => document.querySelector('.film-shot'));
+    await h.p.evaluate(() => { window.__vfx = 0; for (const k of ['shake', 'dim']) { const was = ROOM_VFX[k]; ROOM_VFX[k] = () => { window.__vfx++; was(); }; } }); await h.p.click('#continue-btn'); await until(h.p, () => document.querySelector('.film-shot'));
     const moving = []; for (let i = 0; i < 5; i++) { await h.p.waitForTimeout(900); moving.push(await h.p.evaluate(() => document.querySelector('.film-shot').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.effect.getComputedTiming().duration > 50).length)); }
     check('nothing in the picture moves', moving.every((n) => !n), moving.join(', ')); check('nothing shakes', await h.p.evaluate(() => window.__vfx === 0));
     check('and the words are still said', await h.p.evaluate(() => document.getElementById('film-say').textContent.length > 20));

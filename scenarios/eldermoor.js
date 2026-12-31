@@ -10,7 +10,7 @@
    ============================================================ */
 (function(){
 const SCENES={};
-const { n1, some, seeded, rect, arc, line, face, side, slab, fade, across, glow, lit, dots, inkline, planks, bricks, plates, truss, ridge, bend, crowns, stars, palm, fronds, hall, boards } = ART.paint;
+const { n1, some, seeded, rect, arc, line, face, side, slab, fade, across, glow, surge, lit, dots, inkline, planks, bricks, plates, truss, ridge, bend, crowns, stars, palm, fronds, hall, boards } = ART.paint;
 
 /* The Eldermoor's own: what she was built of, and who is standing in the trees. */
 const DARK = '#0a0a16';
@@ -66,7 +66,7 @@ SCENES.beach = () => {
   b += palm(58, 712, 500, 78, 1.75, '#150c1c', '#c96f66') + palm(-6, 690, 330, 128, 1.35, '#110a1a', '#b9565c');
   b += `<path d="M0 640Q70 622 130 640T250 666Q180 700 0 716Z" fill="#150d22"/>${fronds(26, 706, 9, 120, -165, -15, '#0f0a1c', 4)}${fronds(150, 684, 7, 74, -160, -20, '#0f0a1c', 6)}`;
   const front = `<path d="M0 900V806Q90 778 180 812T330 900Z" fill="${DARK}"/>${fronds(70, 842, 11, 190, -172, -8, DARK, 14)}${fronds(1560, 900, 9, 150, -170, -30, DARK, 18)}<path d="M1380 900Q1480 852 1600 862V900Z" fill="${DARK}"/>`;
-  const air = `<circle id="rl-beach" cx="1420" cy="520" r="52" fill="url(#b-lamp2)" opacity=".2"/><defs>${glow('b-lamp2', '#ffc873')}</defs><ellipse id="rx-beach" class="surge" cx="760" cy="430" rx="260" ry="120" fill="#ffb45e" opacity="0"/>`
+  const air = `<circle id="rl-beach" cx="1420" cy="520" r="52" fill="url(#b-lamp2)" opacity=".2"/><defs>${glow('b-lamp2', '#ffc873')}</defs>${surge('beach', 760, 430, 260, 120, '#ffb45e')}`
     + `<g fill="none" stroke="#fff0cb" stroke-linecap="round"><g class="tw" stroke-width="2.6"><path d="M640 512h44M722 536h62M664 566h36"/></g><g class="tw" style="animation-delay:-1.4s" stroke-width="3"><path d="M700 498h30M618 544h50M748 580h58"/></g><g class="tw" style="animation-delay:-2.7s" stroke-width="2.4"><path d="M676 528h40M596 590h52M776 604h40"/></g></g>`
     + `<clipPath id="b-w"><path d="M262 570H900V680H262Z"/></clipPath><g clip-path="url(#b-w)" fill="none" stroke-linecap="round"><path class="wave w1" d="M100 612Q260 600 420 614T720 630T1060 622" stroke="#ffe9cf" stroke-width="3" opacity=".5"/><path class="wave w3" d="M100 594Q300 584 460 596T760 608T1060 600" stroke="#e8b8b0" stroke-width="2.4" opacity=".4"/></g>`
     + `<g fill="none" stroke="#1a1230" stroke-width="4" stroke-linecap="round"><path class="gullfly" d="M0 0q11 -12 22 0q11 -12 22 0"/><path class="gullfly" style="animation-delay:-9s" d="M300 60q8 -9 16 0q8 -9 16 0"/><path class="gullfly" style="animation-delay:-19s" d="M120 -60q7 -8 14 0q7 -8 14 0"/></g>`
@@ -118,7 +118,7 @@ SCENES.radio = () => {
   const front = `<path d="M0 900V820Q60 800 130 836T250 900Z" fill="${DARK}"/>${fronds(24, 858, 10, 190, -150, -6, DARK, 14)}${fronds(1590, 880, 9, 150, -178, -40, DARK, 18)}<path d="M1420 900Q1500 862 1600 868V900Z" fill="${DARK}"/>`;
   // the lamp hangs in front of everything on that wall, and so does its light
   const air = `<defs>${glow('r-a', '#ffd08a', 0.55)}${glow('r-red', '#ff5a44', 0.9)}</defs><g class="lampswing" style="transform-box:view-box;transform-origin:800px 0"><path d="M800 0V96" stroke="#0a0a16" stroke-width="5"/><path d="M790 92H810L814 104H786Z" fill="#0a0a16"/><circle cx="800" cy="146" r="150" fill="url(#r-a)"/><path d="M786 102Q752 112 746 140H854Q848 112 814 102Z" fill="#2f5a50"/><path d="M786 102Q752 112 746 140" fill="none" stroke="#9fd0b0" stroke-width="3"/><path d="M746 140H854L846 146H754Z" fill="#fff0cb"/><circle class="flick" cx="800" cy="151" r="13" fill="#fff6dc"/></g>`
-    + `<circle class="blink" cx="1176" cy="126" r="20" fill="url(#r-red)" opacity=".6"/><circle id="rl-radio" cx="1176" cy="126" r="6" fill="#ff8b74" opacity=".4"/><ellipse id="rx-radio" class="surge" cx="844" cy="450" rx="240" ry="110" fill="#8fe0a0" opacity="0"/>`
+    + `<circle class="blink" cx="1176" cy="126" r="20" fill="url(#r-red)" opacity=".6"/><circle id="rl-radio" cx="1176" cy="126" r="6" fill="#ff8b74" opacity=".4"/>${surge('radio', 844, 450, 240, 110, '#8fe0a0')}`
     + `<path d="M150 660L420 640L300 420L120 400Z" fill="#ff9f6a" opacity=".05"/>${some(9, (i) => `<circle class="sparkle" cx="${660 + ((i * 53) % 300)}" cy="${190 + ((i * 71) % 260)}" r="${1.6 + (i % 3) * 0.5}" fill="#ffe9c0" style="animation-delay:${-i * 0.7}s"/>`)}`
     + `<g class="bob"><path d="M848 118q8 -9 13 -1q6 -7 11 2q-9 7 -24 -1z" fill="#d9c8a0"/></g><g class="bob" style="animation-delay:-2.200s;animation-duration:3.100s"><path d="M742 176q6 -7 10 -1q5 -5 9 2q-8 5 -19 -1z" fill="#c9b48c"/></g>`;
   return { back: b, front, air };
@@ -171,7 +171,7 @@ SCENES.jungle = () => {
   const leafy = (x, y, l, n, flip) => `<path d="M${x} ${y}q${flip ? -14 : 14} ${l / 2} 0 ${l}" fill="none" stroke="${NEAR}" stroke-width="6"/>` + some(n, (j) => { const s = j % 2 ? 1 : -1, yy = y + 16 + j * (l - 16) / n; return `<path d="M${x + (flip ? -5 : 5)} ${n1(yy)}q${s * 26} -8 ${s * 40} 16q${s * -26} 8 ${s * -40} -16z" fill="${NEAR}"/>`; });
   const front = `<path d="M0 0H560Q470 60 330 52T120 96Q50 110 0 190Z" fill="${NEAR}"/><path d="M1600 0H1060Q1150 70 1290 50T1490 104Q1560 120 1600 210Z" fill="${NEAR}"/>${leafy(452, 24, 176, 8)}${leafy(520, 10, 96, 5)}${leafy(1120, 14, 120, 6, 1)}${leafy(1196, 30, 210, 9, 1)}${leafy(40, 90, 220, 9)}${leafy(1556, 100, 260, 11, 1)}`
     + `<path d="M0 900V846Q70 824 150 852T300 900Z" fill="${DARK}"/>${fronds(40, 880, 12, 210, -170, -10, DARK, 14)}<path d="M1600 900V806Q1500 800 1430 842T1290 900Z" fill="${DARK}"/>${fronds(1540, 872, 13, 230, -176, -14, DARK, 18)}<g class="lurk" data-at="3">${tall(1470, 960, 560, DARK)}</g>`;
-  const air = `<defs>${glow('j-a', '#ffd08a', 0.85)}</defs><circle id="gorge-lamp" class="flick" cx="1000" cy="144" r="64" fill="url(#j-a)"/><circle id="rl-jungle" cx="1000" cy="144" r="8" fill="#fff6dc" opacity=".5"/><ellipse id="rx-jungle" class="surge" cx="816" cy="300" rx="240" ry="130" fill="#f4f3c4" opacity="0"/>`
+  const air = `<defs>${glow('j-a', '#ffd08a', 0.85)}</defs><circle id="gorge-lamp" class="flick" cx="1000" cy="144" r="64" fill="url(#j-a)"/><circle id="rl-jungle" cx="1000" cy="144" r="8" fill="#fff6dc" opacity=".5"/>${surge('jungle', 816, 300, 240, 130, '#f4f3c4')}`
     + `<g fill="#dff2e0"><ellipse class="fogdrift" cx="820" cy="470" rx="330" ry="16" opacity=".16"/><ellipse class="fogdrift" cx="1180" cy="606" rx="360" ry="17" opacity=".12" style="animation-delay:-9s"/><ellipse class="fogdrift" cx="560" cy="604" rx="300" ry="13" opacity=".1" style="animation-delay:-16s"/></g>`
     + `<g fill="none" stroke-linecap="round"><path class="rivershine" d="M440 664Q800 648 1200 668" stroke="#fbf6d3" stroke-width="3" stroke-dasharray="30 130" opacity=".5"/><path class="rivershine" d="M470 722Q820 706 1300 726" stroke="#9fd8c0" stroke-width="2.600" stroke-dasharray="22 138" opacity=".5"/></g>`
     + `<g class="eyes"><path d="M1372 520h9M1392 520h9" stroke="#f4f3c4" stroke-width="5" stroke-linecap="round"/></g>`
@@ -230,7 +230,7 @@ SCENES.cove = () => {
   // a ship, hull down, with her lights on
   const ship = `<g id="el-ship" class="shiplights"><g transform="translate(1140 478)"><g data-a="ship">${face([[-74, -10], [80, -12], [70, 4], [-62, 4]], '#101a34')}${face([[-40, -24], [26, -24], [26, -11], [-40, -11]], '#101a34')}${face([[-16, -44], [2, -44], [2, -24], [-16, -24]], '#101a34')}${inkline('M-56 -10V-52M54 -12V-58M-56 -52L-16 -44M54 -58L2 -44', '#101a34', 2.2)}${inkline('M-74 -11H80M-40 -25H26M-16 -45H2', '#ffc890', 1.8)}<g fill="#ffe9b0">${[-34, -22, -10, 2, 14].map((x) => `<rect x="${x}" y="-20" width="6" height="5"/>`).join('')}${[-58, -40, -22, -4, 14, 32, 50].map((x) => `<circle cx="${x}" cy="-5" r="1.8"/>`).join('')}</g><circle cx="-56" cy="-53" r="3" fill="#8cd9c0"/><circle id="rl-cove" cx="54" cy="-59" r="4" fill="#fff6dc"/></g></g></g>`;
   const flame = (x, y, d) => `<circle class="flick" cx="${x}" cy="${y - 20}" r="150" fill="url(#c-f)" style="animation-delay:${d}s"/><path class="flame" style="animation-delay:${d}s" d="M${x} ${y}q-27 -8 -20 -38q5 -18 18 -40q0 20 12 30q16 16 10 32q-4 14 -20 16z" fill="#ff9a48"/><path class="flame" style="animation-delay:${d - 0.2}s" d="M${x} ${y - 1}q-15 -6 -11 -24q4 -10 11 -20q2 12 8 18q8 10 4 18q-4 8 -12 8z" fill="#ffe9b0"/>`;
-  const air = `<defs>${glow('c-f', '#ffb45e', 0.6)}</defs>${ship}<ellipse id="rx-cove" class="surge" cx="860" cy="470" rx="300" ry="120" fill="#ffb45e" opacity="0"/><g class="shootstar"><path d="M1240 96l44 -18" stroke="#fff0cb" stroke-width="2.6" stroke-linecap="round"/></g>`
+  const air = `<defs>${glow('c-f', '#ffb45e', 0.6)}</defs>${ship}${surge('cove', 860, 470, 300, 120, '#ffb45e')}<g class="shootstar"><path d="M1240 96l44 -18" stroke="#fff0cb" stroke-width="2.6" stroke-linecap="round"/></g>`
     + `<g fill="none" stroke="#fff0cb" stroke-linecap="round"><g class="tw" stroke-width="2.6"><path d="M800 508h44M880 530h62M826 552h30"/></g><g class="tw" style="animation-delay:-1.500s" stroke-width="2.8"><path d="M856 496h30M770 540h46M930 600h54"/></g><g class="tw" style="animation-delay:-2.800s" stroke-width="2.4"><path d="M838 520h36M742 600h48M960 548h36"/></g></g>`
     + `<clipPath id="c-w"><path d="M644 570H1282V632H644Z"/></clipPath><g clip-path="url(#c-w)" fill="none" stroke-linecap="round"><path class="wave w1" d="M500 616Q660 606 820 618T1160 610T1400 616" stroke="#e8f4f4" stroke-width="2.8" opacity=".5"/><path class="wave w3" d="M520 596Q700 588 900 600T1240 594T1440 598" stroke="#9fc4d8" stroke-width="2.4" opacity=".4"/></g>`
     + some(9, (i) => `<circle class="sparkle" cx="${470 + (i * 191) % 800}" cy="${592 + (i * 37) % 40}" r="2.8" fill="#7fe8d2" style="animation-delay:${-i * 0.7}s"/>`)
@@ -1313,12 +1313,13 @@ registerScenario({
     {surf:.2, wind:.10, drone:.06, rustle:.03}
   ],
   fx:['mist','drips','fireflies','mist'],
-  // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
+  // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off,
+  // v: what can be seen of it, if the thing itself is in the room, and on: which thing (an object, or a point)
   events:[
-    [{s:'gull',w:3,far:.55},{s:'wave',w:3,far:.3},{s:'rigging',w:2,at:.35,far:.35},{s:'timber',w:2,at:-.5,far:.4,v:'shadow'},{s:'buoy',w:1,far:.85},{s:'pebbles',w:1,far:.15}],
-    [{s:'crackle',w:3,at:-.2,far:.2,v:'sparks'},{s:'tinping',w:2,far:.35},{s:'shutter',w:2,at:.7,far:.35},{s:'relay',w:2,at:-.4,far:.2},{s:'buzz',w:1,at:0,far:.3,v:'dim'},{s:'gull',w:1,far:.9}],
-    [{s:'frog',w:3,far:.45},{s:'twig',w:2,far:.45,v:'shadow'},{s:'drip',w:2,far:.25},{s:'gurgle',w:2,at:.4,far:.35},{s:'owl',w:1,far:.7},{s:'wings',w:1,far:.3,v:'shadow'}],
-    [{s:'wave',w:3,far:.3},{s:'rope',w:2,at:.3,far:.25},{s:'logs',w:2,at:-.2,far:.25},{s:'splash',w:1,at:.7,far:.5,v:'shadow'},{s:'shiphorn',w:1,at:.5,far:.85},{s:'leaves',w:2,at:-.8,far:.4}]
+    [{s:'gull',w:3,far:.55},{s:'wave',w:3,far:.3},{s:'rigging',w:2,at:.35,far:.35},{s:'timber',w:2,at:-.5,far:.4},{s:'buoy',w:1,far:.85},{s:'pebbles',w:1,far:.15}],
+    [{s:'crackle',w:3,at:-.25,far:.2,v:'sparks',on:'cables'},{s:'tinping',w:2,far:.35},{s:'shutter',w:2,at:.7,far:.35},{s:'relay',w:2,at:-.4,far:.2},{s:'buzz',w:1,at:0,far:.3,v:'dim'},{s:'gull',w:1,far:.9}],
+    [{s:'frog',w:3,far:.45},{s:'twig',w:2,far:.45},{s:'drip',w:2,far:.25},{s:'gurgle',w:2,at:.4,far:.35},{s:'owl',w:1,far:.7},{s:'wings',w:1,far:.3}],
+    [{s:'wave',w:3,far:.3},{s:'rope',w:2,at:.3,far:.25},{s:'logs',w:2,at:-.2,far:.25},{s:'splash',w:1,at:.7,far:.5},{s:'shiphorn',w:1,at:.5,far:.85},{s:'leaves',w:2,at:-.8,far:.4}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[

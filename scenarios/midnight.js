@@ -13,7 +13,7 @@
 (function(){
 const SCENES={};
 
-const { n1, some, seeded, rect, arc, line, face, side, slab, fade, across, glow, lit, dots, inkline, planks, bricks, plates, truss, ridge, bend, crowns, stars, hall, boards } = ART.paint;
+const { n1, some, seeded, rect, arc, line, face, side, slab, fade, across, glow, surge, lit, dots, inkline, planks, bricks, plates, truss, ridge, bend, crowns, stars, hall, boards } = ART.paint;
 /* ---------- what the train is made of, and who works on it ---------- */
 const DARK = '#0a0a16', LAMP = '#ffc56a', LIT = '#eab077', SEAM = '#1d0f16', GILT = '#d9a94e', CREAM = '#f3e6c6', GLOVE = '#f2eadb', COAT = '#0d0814';
 /** A door in the end wall of a car, which runs away from you: (u, v) is how far along it and how far down.
@@ -123,7 +123,7 @@ SCENES.baggage = () => {
   const pole = (d, t, l) => `<g class="rushpast" style="animation-delay:${d}s;animation-duration:${t}s"><path d="M-9 118H9V640H-9Z" fill="#150c22"/><path d="M-52 176H52V187H-52ZM-40 210H40V220H-40Z" fill="#150c22"/><path d="M9 118V640" stroke="${l}" stroke-width="2"/></g>`;
   const air = `<defs>${glow('mb-a', LAMP, 0.6)}${glow('mb-r', '#ffb35c', 0.8)}</defs><g clip-path="url(#mb-c)">${pole(0, 6.4, '#8a5a8a')}${pole(-2.1, 6.4, '#8a5a8a')}<path class="rushpast" style="animation-delay:-3.500s;animation-duration:5.200s" d="M-190 640Q-180 566 -130 560Q-104 510 -52 520Q-10 486 40 516Q92 508 110 556Q168 566 180 640Z" fill="#150c22"/><circle class="emberfly" cx="330" cy="420" r="2.600" fill="#ffc98a" style="animation-delay:1s"/><circle class="emberfly" cx="370" cy="470" r="2.200" fill="#ff9a5c" style="animation-delay:4.200s"/><circle class="emberfly" cx="390" cy="400" r="2" fill="#ffe0a0" style="animation-delay:6.100s"/></g>`
     + `<g class="lampswing" style="transform-box:view-box;transform-origin:966px 0"><path d="M966 0V84" stroke="#150b16" stroke-width="5"/><circle cx="966" cy="136" r="150" fill="url(#mb-a)"/><path d="M948 92Q966 70 984 92" fill="none" stroke="#e0a850" stroke-width="4"/><path d="M944 92H988L996 106H936Z" fill="#4a2f38"/><path d="M936 106H996" stroke="#ffd98c" stroke-width="3"/><path d="M944 106H988L994 150Q966 162 938 150Z" fill="#fff0c0"/><path class="flick" d="M966 114q-10 14 -9 24q2 10 9 10t9 -10q1 -10 -9 -24z" fill="#ff9f3a"/><path d="M936 150Q966 162 996 150L992 166Q966 176 940 166Z" fill="#4a2f38"/><path d="M944 106L938 150M988 106L994 150M966 104V157" stroke="#4a2f38" stroke-width="2.600" opacity=".75"/></g>`
-    + `<circle id="rl-baggage" cx="966" cy="132" r="120" fill="url(#mb-r)" opacity=".12"/><ellipse id="rx-baggage" class="surge" cx="234" cy="420" rx="220" ry="230" fill="#ffd0a0" opacity="0"/>`
+    + `<circle id="rl-baggage" cx="966" cy="132" r="120" fill="url(#mb-r)" opacity=".12"/>${surge('baggage', 234, 420, 220, 230, '#ffd0a0')}`
     + some(9, (i) => `<circle class="sparkle" cx="${800 + (i * 61) % 330}" cy="${190 + (i * 83) % 330}" r="${n1(1.5 + (i % 3) * 0.5)}" fill="#ffe3b0" style="animation-delay:${n1(-i * 0.8)}s"/>`);
   return { back: b, front, air };
 };
@@ -182,7 +182,7 @@ SCENES.sleeper = () => {
   const pane = some(14, (i) => { const x = -6 + i * 102; return `M${x + 5} 54V26Q${x + 5} 13 ${x + 18} 13H${x + 38}V54ZM${x + 46} 54V13H${x + 66}Q${x + 79} 13 ${x + 79} 26V54Z`; });
   const air = `<defs>${glow('ms-x', '#ffc27a', 0.5)}${glow('ms-y', '#8fe6ee', 0.9)}<clipPath id="ms-pn"><path d="${pane}"/></clipPath></defs><g clip-path="url(#ms-pn)"><g class="rushpast" style="animation-duration:5.600s"><path d="M0 8H9V60H0ZM-24 22H33V27H-24Z" fill="#120a26"/><circle cx="60" cy="30" r="5" fill="#ffd98a"/></g><g class="rushpast" style="animation-duration:5.600s;animation-delay:-2.300s"><path d="M0 8H9V60H0ZM-24 22H33V27H-24Z" fill="#120a26"/><path d="M80 60Q110 30 140 44T220 60Z" fill="#120a26"/></g></g>`
     + [240, 790, 1268].map((x, i) => `<circle class="flick" cx="${x}" cy="240" r="110" fill="url(#ms-x)" style="animation-delay:${-i * 1.3}s"/>`).join('')
-    + `<ellipse id="rl-sleeper" cx="1158" cy="650" rx="140" ry="24" fill="url(#ms-y)" opacity=".12"/><ellipse id="rx-sleeper" class="surge" cx="560" cy="420" rx="420" ry="250" fill="#ffc8a0" opacity="0"/>`
+    + `<ellipse id="rl-sleeper" cx="1158" cy="650" rx="140" ry="24" fill="url(#ms-y)" opacity=".12"/>${surge('sleeper', 560, 420, 420, 250, '#ffc8a0')}`
     + some(9, (i) => `<circle class="sparkle" cx="${190 + (i * 137) % 1160}" cy="${170 + (i * 79) % 330}" r="${n1(1.5 + (i % 3) * 0.5)}" fill="#ffe3c0" style="animation-delay:${n1(-i * 0.8)}s"/>`);
   return { back: b, front: near + front, air };
 };
@@ -246,7 +246,7 @@ SCENES.dining = () => {
   const air = `<defs>${glow('md-t', LAMP, 0.6)}${glow('md-y', '#ffb47e', 0.6)}</defs>` + lamp(602, 0) + lamp(1106, 1)
     + `<circle class="flick" cx="860" cy="428" r="120" fill="url(#md-y)"/><circle class="flick" cx="1310" cy="428" r="120" fill="url(#md-y)" style="animation-delay:-1.400s"/>`
     + [[796, 500], [1206, 500]].map(([x, y], i) => `<path class="steam" d="M${x - 8} ${y}q-9 -12 0 -24t0 -24M${x + 8} ${y - 4}q-9 -12 0 -24t0 -24" fill="none" stroke="#fff6e4" stroke-width="3" opacity=".4" style="animation-delay:${-i * 2.2}s"/>`).join('')
-    + `<ellipse id="rl-dining" cx="860" cy="428" rx="170" ry="150" fill="url(#md-y)" opacity=".12"/><ellipse id="rx-dining" class="surge" cx="1000" cy="460" rx="460" ry="270" fill="#ffc8a0" opacity="0"/>`
+    + `<ellipse id="rl-dining" cx="860" cy="428" rx="170" ry="150" fill="url(#md-y)" opacity=".12"/>${surge('dining', 1000, 460, 460, 270, '#ffc8a0')}`
     + `<ellipse class="batfly" cx="640" cy="160" rx="6" ry="3.400" fill="#fff2cc" opacity=".6"/>`
     + some(9, (i) => `<circle class="sparkle" cx="${600 + (i * 137) % 780}" cy="${130 + (i * 79) % 300}" r="${n1(1.5 + (i % 3) * 0.5)}" fill="#ffe3c0" style="animation-delay:${n1(-i * 0.8)}s"/>`);
   return { back: b, front, air };
@@ -316,7 +316,7 @@ SCENES.locomotive = () => {
     + `<g class="lurk" data-at="2">${CAB.him}</g>`;
   const air = `<defs>${glow('ml-y', FIRE, 0.7)}${glow('ml-z', '#c4d6f6', 0.6)}<clipPath id="ml-q"><path d="M1096 0H1610V910H1140L1096 772Z"/></clipPath><clipPath id="ml-m"><path d="M468 690V584A92 80 0 0 1 652 584V690Z"/></clipPath></defs>`
     + `<g clip-path="url(#ml-m)"><path class="flame" d="M474 700Q462 640 494 606Q498 636 516 642Q510 594 548 562Q552 610 578 628Q590 600 584 580Q630 616 646 700Z" fill="#ffb03e"/><path class="flame" d="M496 700Q490 656 518 632Q522 656 538 660Q540 626 562 610Q568 646 590 658Q604 646 602 630Q628 662 626 700Z" fill="#ffe28a" style="animation-delay:.18s"/><path class="flame" d="M522 700Q520 676 540 662Q548 678 560 676Q564 660 574 652Q596 676 594 700Z" fill="#fffbe0" style="animation-delay:.31s"/></g>`
-    + `<circle class="flick" cx="560" cy="620" r="260" fill="url(#ml-y)"/><ellipse id="rl-locomotive" cx="560" cy="640" rx="380" ry="260" fill="url(#ml-y)" opacity=".12"/><ellipse id="rx-locomotive" class="surge" cx="560" cy="600" rx="480" ry="320" fill="#ffb45e" opacity="0"/>`
+    + `<circle class="flick" cx="560" cy="620" r="260" fill="url(#ml-y)"/><ellipse id="rl-locomotive" cx="560" cy="640" rx="380" ry="260" fill="url(#ml-y)" opacity=".12"/>${surge('locomotive', 560, 600, 480, 320, '#ffb45e')}`
     + `<g class="swing" style="transform-box:view-box;transform-origin:560px 290px">${inkline('M560 290L586 262', '#a8281e', 5, 'stroke-linecap="round"')}</g><circle cx="560" cy="290" r="7" fill="${INKY}"/>`
     + [[590, 640, 3], [520, 650, 2.4], [622, 660, 2.6], [560, 630, 2], [480, 660, 2.2], [646, 640, 2]].map(([x, y, r], i) => `<circle class="emberfly" cx="${x}" cy="${y}" r="${r}" fill="#ffd08a" style="animation-delay:${n1(0.5 + i * 2.6)}s"/>`).join('')
     + `<path class="steam" d="M470 118q-14 -14 0 -28t0 -28M486 122q-12 -12 0 -24t0 -24" fill="none" stroke="#f0e4f0" stroke-width="7" stroke-linecap="round" opacity=".4"/><g clip-path="url(#ml-q)"><ellipse class="fogdrift" cx="1330" cy="800" rx="420" ry="76" fill="url(#ml-z)"/><ellipse class="fogdrift" cx="1470" cy="850" rx="400" ry="70" fill="url(#ml-z)" style="animation-delay:-7s"/></g>`
@@ -903,7 +903,7 @@ const POS3 = {
 const ROOM3 = {
   id:'dining', name:'Room 3 — The Dining Car', floor:'#0d2430', scene:'dining', stageFx:'rocking',
   relays:[{el:'rl-dining',mode:'pulse',period:3.2}],
-  wrongVfx:'flash',
+  wrongVfx:'dim',
   intro:"The tables are laid, the soup is hot, and every chair is pushed back as if its diner has only just stood up.",
   objective:"Get through the vestibule to the engine. Whatever opens a lock is somewhere else in this car.",
   entryBeat:"Outside the window a lit platform slides past, and is gone. A minute later, the same platform slides past again.",
@@ -1155,10 +1155,10 @@ registerScenario({
   fx:['soot','soot','pollen','embers'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'creak',w:2,far:.3,v:'shadow'},{s:'trunk',w:2,far:.25},{s:'lantern',w:2,at:.2,far:.2},{s:'links',w:1,at:-.9,far:.4},{s:'paper',w:1,far:.3},{s:'whistle',w:1,at:.8,far:.75,v:'dim'}],
-    [{s:'rattle',w:3,far:.3},{s:'crackle',w:2,at:-.3,far:.3,v:'sparks'},{s:'creak',w:2,far:.35},{s:'platform',w:1,at:.9,to:-.9,far:.5,v:'shadow'},{s:'glass',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8}],
-    [{s:'cutlery',w:3,far:.2},{s:'glass',w:2,far:.25},{s:'platform',w:2,at:.9,to:-.9,far:.35,v:'shadow'},{s:'bell',w:1,at:-.6,far:.45},{s:'creak',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8,v:'dim'}],
-    [{s:'steam',w:3,far:.2},{s:'clank',w:2,far:.25,v:'shake'},{s:'shovel',w:2,at:.4,far:.25},{s:'firedoor',w:2,at:.1,far:.15,v:'surge'},{s:'whistle',w:1,at:0,far:.4,v:'dim'},{s:'links',w:1,at:.9,far:.35}]
+    [{s:'creak',w:2,far:.3},{s:'trunk',w:2,far:.25},{s:'lantern',w:2,at:.2,far:.2},{s:'links',w:1,at:-.9,far:.4},{s:'paper',w:1,far:.3},{s:'whistle',w:1,at:.8,far:.75}],
+    [{s:'rattle',w:3,far:.3},{s:'crackle',w:2,at:-.3,far:.3},{s:'creak',w:2,far:.35},{s:'platform',w:1,at:.9,to:-.9,far:.5},{s:'glass',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8}],
+    [{s:'cutlery',w:3,far:.2},{s:'glass',w:2,far:.25},{s:'platform',w:2,at:.9,to:-.9,far:.35},{s:'bell',w:1,at:-.6,far:.45},{s:'creak',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8}],
+    [{s:'steam',w:3,far:.2},{s:'clank',w:2,far:.25},{s:'shovel',w:2,at:.4,far:.25},{s:'firedoor',w:2,at:.1,far:.15,v:'surge'},{s:'whistle',w:1,at:0,far:.4},{s:'links',w:1,at:.9,far:.35}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[

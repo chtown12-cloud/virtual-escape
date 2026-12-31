@@ -95,12 +95,12 @@ button{font-family:var(--font-body);cursor:pointer}
 /* ---------- the 1600x900 stage ---------- */
 #stage-wrap{position:fixed;inset:0;overflow:hidden;background:#000}
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(1);transform-origin:center;overflow:hidden}
-#stage.shake{animation:shakeS .45s}
+#stage.shake{animation:shakeS .45s}      /* `translate`, beside the transform that fits it to the window: a sheet that is moved, not a page laid out again */
 /* Leaned in on one thing, the other rings are noise — and at 2.8x they are
    the size of dinner plates. */
 #stage.zoomed .hotspot .ring{opacity:0;animation:none;transition:opacity .3s}
 #stage.zoomed .hotspot .tag{opacity:0}
-@keyframes shakeS{0%,100%{margin-left:0}20%{margin-left:-14px}40%{margin-left:12px}60%{margin-left:-9px}80%{margin-left:7px}}
+@keyframes shakeS{0%,100%{translate:0}20%{translate:-14px}40%{translate:12px}60%{translate:-9px}80%{translate:7px}}
 #scene, #scene svg{position:absolute;inset:0;width:100%;height:100%}
 #scene>.still,#scene>.air{will-change:transform}      /* a sheet each: what moves is painted without the room behind it */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -550,10 +550,12 @@ body.phone.film #phone-scene{width:100%;height:100%}
 #room-complete .big-btn{pointer-events:auto}
 body.looking #room-complete{visibility:hidden;animation:none}      /* the last lock is still in front of them: this waits until they look up */
 
-/* Somebody is standing in every room. Open a lock, and they are standing somewhere else. */
-:is(#scene,#phone-scene) .lurk{opacity:0;transition:opacity 1.6s}
-:is(#scene,#phone-scene) .lurk.here{opacity:1}
-:is(#scene,#phone-scene) .lurk:not(.here),:is(#scene,#phone-scene) .lurk:not(.here) *{animation:none !important}   /* whatever moves in it begins when it is seen */
+/* Somebody is standing in every room. Open a lock, and they are standing
+   somewhere else. They do not fade out of one place and into the next: you look
+   up and it has happened, in the same painting of the room as the lock itself.
+   The fade cost a second painting of all of it, a second and a half after every
+   lock, when nothing at all was going on. */
+:is(#scene,#phone-scene) .lurk:not(.here){display:none}
 /* ---------- shared SVG scene animation classes ---------- */
 .wave{transform-box:fill-box}
 .w1{animation:waveX 8s ease-in-out infinite alternate}
@@ -592,16 +594,16 @@ body.looking #room-complete{visibility:hidden;animation:none}      /* the last l
 
 /* ---------- dynamic-visuals pass ---------- */
 #scene{transition:filter .14s}
-#scene.lightsdip{filter:brightness(.45)}
 /* a real failure, not a flicker: long enough that somebody says something */
 #scene.blackout{filter:brightness(.05) saturate(.3);transition:filter .4s}
-@keyframes tamperflick{0%,100%{opacity:1}12%,42%{opacity:.15}22%,64%{opacity:1}78%{opacity:.3}}
-.tampered{animation:tamperflick 2.4s ease-in-out}
-@media (prefers-reduced-motion: reduce){ .tampered{animation:none} }
 /* ---------- how a place carries itself ----------
-   Each scenario moves in its own way. Every one of these is deliberately
-   tiny: the hotspots ride along with the scene, so anything bigger would
-   make them harder to hit and turn a long game queasy. The frame stays where
+   Each scenario moves in its own way, and a castle does not move. Every one of
+   these is deliberately tiny: the hotspots ride along with the scene, so
+   anything bigger would make them harder to hit and turn a long game queasy.
+   And every one is slow, all the way round: a picture that is still and then
+   twitches is not an old wall in a storm, it is a picture that has caught.
+   The castle's did, every thirteen seconds, and that is what a player called
+   it (tests/stage.js, steady). The frame stays where
    it is: the picture is that much larger than it (the scale), so that its own
    edges never come into view. The dust in the air (#fx) does not go with it:
    it is not fastened to anything, and tilting one more sheet is dear where
@@ -611,12 +613,9 @@ body.looking #room-complete{visibility:hidden;animation:none}      /* the last l
 /* a raft on a long ocean swell: slow, and mostly vertical */
 #stage.motion-swell #scene,#stage.motion-swell #hotspots{animation:seaswell 9s ease-in-out infinite}
 @keyframes seaswell{0%,100%{transform:rotate(-.16deg) translateY(-4px) scale(1.016)}50%{transform:rotate(.18deg) translateY(4px) scale(1.016)}}
-/* old stone taking a storm: still for a long while, then a shove */
-#stage.motion-shudder #scene,#stage.motion-shudder #hotspots{animation:stoneshudder 13s ease-in-out infinite}
-@keyframes stoneshudder{0%,86%{transform:translate(0,0) scale(1.004)}88%{transform:translate(-2px,1px) scale(1.004)}90%{transform:translate(2px,-1px) scale(1.004)}92%{transform:translate(-1px,0) scale(1.004)}94%,100%{transform:translate(0,0) scale(1.004)}}
-/* a station in a katabatic wind: buffeted, never rhythmic */
-#stage.motion-gust #scene,#stage.motion-gust #hotspots{animation:windgust 7.5s ease-in-out infinite}
-@keyframes windgust{0%,100%{transform:translateX(0) scale(1.005)}20%{transform:translateX(-2px) scale(1.005)}34%{transform:translateX(1px) scale(1.005)}52%{transform:translateX(-3px) scale(1.005)}68%{transform:translateX(1px) scale(1.005)}84%{transform:translateX(-1px) scale(1.005)}}
+/* a hut in a katabatic wind: leaned on, never let go of all at once */
+#stage.motion-gust #scene,#stage.motion-gust #hotspots{animation:windgust 17s ease-in-out infinite}
+@keyframes windgust{0%,100%{transform:translateX(0) scale(1.007)}28%{transform:translateX(-4px) scale(1.007)}52%{transform:translateX(-1.5px) scale(1.007)}76%{transform:translateX(-5px) scale(1.007)}}
 /* a derelict with nothing to hold its attitude: a slow, endless yaw */
 #stage.motion-drift #scene,#stage.motion-drift #hotspots{animation:hullyaw 22s ease-in-out infinite}
 @keyframes hullyaw{0%,100%{transform:rotate(-.22deg) translateX(-3px) scale(1.01)}50%{transform:rotate(.22deg) translateX(3px) scale(1.01)}}
@@ -671,16 +670,29 @@ body.at-rest #stage #scene,body.at-rest #stage #hotspots{animation:none}
   background:radial-gradient(closest-side,rgba(10,7,22,.9) 40%,rgba(10,7,22,0)) 50% 12%/36% 27% no-repeat,
     radial-gradient(closest-side,rgba(10,7,22,.9) 52%,rgba(10,7,22,0)) 50% 0/100% 190% no-repeat}
 @keyframes crossing{0%{opacity:0;transform:translateX(-22%)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(118%)}}
-/* A single knock, distinct from the wrong-answer shake. Offsets rather than
-   transforms, because #stage's transform is holding the scale that fits the
-   1600x900 board to the window — animating it would snap the board to full
-   size mid-jolt. */
+/* Somebody bends over a thing you had finished with. The thing itself used to
+   go and come back, three times in two seconds, and that is what a picture
+   does that is broken. A shadow is not in the picture: it is in the room. */
+#shade{position:absolute;pointer-events:none;z-index:5;opacity:0;background:radial-gradient(closest-side,rgba(7,5,18,.96) 30%,rgba(7,5,18,.62) 60%,rgba(7,5,18,0))}
+#shade.go{animation:bendover 2.4s ease-in-out}
+@keyframes bendover{0%{opacity:0;transform:translate(-9%,-26%)}34%,60%{opacity:1;transform:none}100%{opacity:0;transform:translate(7%,-20%)}}
+@media (prefers-reduced-motion: reduce){ #shade.go{animation-name:slowdip} }
+/* The lights fail for a moment and find themselves again. Twice, and then
+   slowly up: once is what a picture does when it has caught, and a lamp never
+   does it only once. A dark sheet that comes and goes, so nothing is painted. */
+#dip{position:absolute;inset:0;pointer-events:none;z-index:5;background:#070512;opacity:0}
+#dip.go{animation:flutter 1.6s linear}
+@keyframes flutter{0%,100%{opacity:0}5%{opacity:.46}12%{opacity:.12}20%{opacity:.54}46%{opacity:.27}}
+@media (prefers-reduced-motion: reduce){ #dip.go{animation:slowdip 1.8s ease-in-out} }
+@keyframes slowdip{50%{opacity:.3}}
+/* A single knock, distinct from the wrong-answer shake. */
 #stage.jolt{animation:joltx .5s ease-out}
-@keyframes joltx{0%,100%{margin-left:0;margin-top:0}25%{margin-left:-5px;margin-top:3px}55%{margin-left:4px;margin-top:-2px}80%{margin-left:-2px;margin-top:1px}}
-/* Elements a room can brighten when something goes its way. Heavily blurred so
-   they read as light falling on the room rather than a shape stuck onto it —
-   a flat-edged ellipse at any opacity just looks like a sticker. */
-#scene .surge{filter:blur(40px);transition:opacity .9s ease}
+@keyframes joltx{0%,100%{translate:0}25%{translate:-5px 3px}55%{translate:4px -2px}80%{translate:-2px 1px}}
+/* What a room can brighten when something goes its way: light falling on it,
+   not a shape stuck onto it, so the edge is soft. That is in the drawing
+   (ART.paint.surge) and never a blur: a blur is worked out again for every
+   picture, along with everything else that moves. */
+#scene .surge{transition:opacity .9s ease}
 #scene .surge.lit{opacity:.5 !important}
 
 /* A clue the room has just drawn attention to. Warmer and slower than the
@@ -1268,6 +1280,8 @@ b.bad{color:var(--bad);font-weight:inherit}
     <div id="scene"></div>
     <canvas id="fx" width="1600" height="900"></canvas>
     <div id="passing"></div>
+    <div id="shade"></div>
+    <div id="dip"></div>
     <div id="hotspots"></div>
     <div id="players"></div>
   </div>
@@ -1401,32 +1415,29 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
    skipped on phones — they show a list of clues, not the scene.
    (Everything you can hear is in lib/sound.js.) */
 let roomEventTimer=null;
+/** Do it again from the start, even if it is still at it. */
+const again=(el,cls)=>{ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const ROOM_VFX = {
-  flash(){ const L=$('lightning'); L.classList.remove('flash'); void L.offsetWidth; L.classList.add('flash'); },
-  dim(){ $('scene').classList.add('lightsdip'); setTimeout(()=>$('scene').classList.remove('lightsdip'),200+Math.random()*180); },
-  shake(){ const st=$('stage'); st.classList.remove('jolt'); void st.offsetWidth; st.classList.add('jolt'); },
-  shadow(){
-    const sh=$('passing'); if(!sh) return;
-    sh.classList.remove('go'); void sh.offsetWidth; sh.classList.add('go');
+  dim(){ again($('dip'),'go'); },
+  shake(){ again($('stage'),'jolt'); },
+  shadow(){ again($('passing'),'go'); },
+  /** Out of the thing that is sparking: an object of the room, or a point in its picture. Otherwise somewhere up in the wiring. */
+  sparks(on){
+    const o=typeof on==='string'&&currentRoom().objects.find(x=>x.id===on), hue=(ACTIVE.flare&&ACTIVE.flare.hue)||[255,200,120], r=Math.random;
+    const [x,y]=Array.isArray(on)?on:o?[(o.pos.x+o.pos.w*(.2+.6*r()))*16,(o.pos.y+o.pos.h*.35)*9]:[200+r()*1200,120+r()*260];
+    spawnBurst(x,y,hue,10,2.6);
   },
-  sparks(){ spawnBurst(200+Math.random()*1200, 120+Math.random()*260,
-                       (ACTIVE.flare&&ACTIVE.flare.hue)||[255,200,120], 10, 2.6); },
   surge(){   // whatever this room's reactive elements are, push them brighter
     document.querySelectorAll('#scene .surge').forEach(el=>{
-      el.classList.remove('lit'); void el.getBBox; el.classList.add('lit');
-      setTimeout(()=>el.classList.remove('lit'), 900);
+      el.classList.add('lit'); clearTimeout(el._lit); el._lit=setTimeout(()=>el.classList.remove('lit'), 900);
     });
   },
 };
-/* Lightning every ten seconds for forty-five minutes is a genuine hazard for
-   some people, not just a taste question, so the strongly flashing effects sit
-   out entirely for anyone who has asked for less motion. */
+/* Somebody who has asked for less motion is not thrown about by a wrong answer. */
 const CALM = (()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
-const HARSH = {flash:1, shake:1};
-function playRoomVfx(name){
-  if(S.isPhone) return;
-  if(CALM && HARSH[name]) return;
-  (ROOM_VFX[name]||(()=>{}))();
+function playRoomVfx(name,from){
+  if(S.isPhone || (CALM && name==='shake')) return;
+  if(ROOM_VFX[name]) ROOM_VFX[name](from);
 }
 
 /**
@@ -1440,6 +1451,11 @@ function playRoomVfx(name){
  *
  * And now and then, further apart, it is not the room. Every story has
  * something in it that is never shown; it is nearer in every room.
+ *
+ * A few of them can be seen as well (v): a lamp that buzzes goes dim. Only
+ * those, and only then. The picture used to go dark by itself now and then,
+ * jump at a noise next door, and be walked through once a minute, and what
+ * people saw was not a haunted house but a picture that kept catching.
  */
 const NEARNESS=[.12,.38,.62,.86];
 function startRoomEvents(idx){
@@ -1451,7 +1467,6 @@ function startRoomEvents(idx){
   const next=()=>{
     if(!S.finished){
       const k=pressure();
-      if(!S.isPhone && Math.random()<0.2+0.14*k) ROOM_VFX.dim();
       if(Date.now()>itAt && !beatShowing && !directorBusy){
         SOUND.it(NEARNESS[idx]||.5);
         itAt=Date.now()+(130+Math.random()*110)*1000*(1-0.4*k);
@@ -1461,7 +1476,7 @@ function startRoomEvents(idx){
         if(ev){
           recent.push(ev.s); if(recent.length>Math.max(1,things.length-3)) recent.shift();
           SOUND.play(ev.s,ev);
-          if(ev.v) playRoomVfx(ev.v);      // ...and let it be seen, not just heard
+          if(ev.v) playRoomVfx(ev.v,ev.on);      // ...and let it be seen, not just heard
         }
       }
     }
@@ -1791,13 +1806,6 @@ function cameraWide(){
 
 function fitStage(){ fitExamine(); applyCamera(false); }
 addEventListener('resize', fitStage); fitStage();
-addEventListener('mousemove', e=>{
-  const dx=(e.clientX/innerWidth-0.5), dy=(e.clientY/innerHeight-0.5);
-  document.querySelectorAll('#scene .plx').forEach(g=>{
-    const d=+g.dataset.depth||0;
-    g.setAttribute('transform',`translate(${(-dx*d).toFixed(1)} ${(-dy*d*0.6).toFixed(1)})`);
-  });
-});
 
 /* ---------- timer ---------- */
 /** Now, on the shared game's clock when there is one, so every device reads the same timer. */
@@ -1857,16 +1865,12 @@ const DIRECTOR={
     setTimeout(()=>{ playRoomVfx('surge'); done(); }, 1600);
   },
   tamper(done){
-    // a clue you had already settled, found disturbed — on the scene art
-    // rather than the hotspot, which any team-mate's update would rebuild
+    // something you had already settled, and somebody else is at it
     const had=currentRoom().objects.filter(o=>S.solved.has(o.id));
     const o=had[Math.floor(Math.random()*had.length)];
-    const el=o&&document.getElementById('el-'+o.id);
-    if(el){ el.classList.remove('tampered'); void el.getBBox; el.classList.add('tampered');
-            setTimeout(()=>el.classList.remove('tampered'),2600); }
-    else playRoomVfx('sparks');
+    if(o){ const b=boxOf(o); $('shade').style.cssText=`left:${b.x-b.w*.35}px;top:${b.y-b.h*.35}px;width:${b.w*1.7}px;height:${b.h*1.7}px`; again($('shade'),'go'); }
     SOUND.it(.55,{at:o?panOf(o):0});    // where it is, not where you are
-    playRoomVfx('dim'); setTimeout(()=>playRoomVfx('dim'),420);
+    playRoomVfx('dim');
     setTimeout(done,1300);
   },
 };
@@ -1874,7 +1878,7 @@ const INTRUSION_FX={squeeze:'blackout', arrival:'passing', midroom:'tamper'};
 const INTRUSION_GAP=75*1000;         // never two on top of each other
 function directorCheck(){
   if(S.isPhone||!S.started||S.finished||S.overtime||directorBusy) return;
-  if(beatShowing) return;
+  if(beatShowing || $('room-card')) return;                    // still being told where they are
   if(!$('overlay').classList.contains('hidden')) return;      // someone is working
   if(!$('room-complete').classList.contains('hidden')) return; // the room is won
   const cues=(ACTIVE&&ACTIVE.intrusions)||{};
@@ -1900,18 +1904,20 @@ setInterval(()=>{
   directorCheck();
 },2500);
 
+/** Write it only if it is not what is there: what has not changed need not be drawn again. */
+const put=(el,text)=>{ if(el.textContent!==text) el.textContent=text; };
 function tick(){
   if(!S.started||S.finished) return;
   const used=elapsedSec()+S.penaltySec, remaining=START_SECONDS-used, t=$('timer');
   if(!S.overtime && remaining<=0){ t.textContent='0:00'; return gameOver(); }
   if(!S.overtime){
-    t.textContent=fmt(remaining);
+    put(t,fmt(remaining));
     t.classList.toggle('low',remaining<=300);
     const k=pressure();
     $('vignette').style.setProperty('--tight',k.toFixed(3));
     $('vignette').classList.toggle('pulse',k>=0.93);   // the last couple of minutes
   } else {
-    t.textContent='+'+fmt(used-START_SECONDS); t.classList.add('overtime'); t.classList.remove('low');
+    put(t,'+'+fmt(used-START_SECONDS)); t.classList.add('overtime'); t.classList.remove('low');
     // Press On and the deadline is gone — so let the alarm go with it. The red
     // pulse and the heartbeat used to switch on at 5:00 and then had no code
     // path to ever switch off again, so a team playing past time sat under a
@@ -1921,8 +1927,9 @@ function tick(){
     SOUND.stopHeart();
   }
   const h=$('stat-hints'), pen=$('stat-pen');            // nothing taken and nothing wrong is nothing to say
-  h.innerHTML=`<b>${S.hintsUsed}</b> hint${S.hintsUsed===1?'':'s'}`; h.classList.toggle('nil',!S.hintsUsed);
-  pen.textContent='+'+fmt(S.penaltySec); pen.parentElement.classList.toggle('nil',!S.penaltySec);
+  if(h.textContent!==`${S.hintsUsed} hint${S.hintsUsed===1?'':'s'}`) h.innerHTML=`<b>${S.hintsUsed}</b> hint${S.hintsUsed===1?'':'s'}`;
+  h.classList.toggle('nil',!S.hintsUsed);
+  put(pen,'+'+fmt(S.penaltySec)); pen.parentElement.classList.toggle('nil',!S.penaltySec);
 }
 setInterval(tick,250);
 
@@ -2183,24 +2190,39 @@ function phoneSolveEcho(){
 
 /** One end of it is manned and the other is not. */
 const wantsHands=o=>!!(window.PAIR && PAIR.wants(o));
+/**
+ * A ring round everything that can be looked at. This runs whenever any device
+ * says anything at all, which with a crew is every few seconds, so a ring that
+ * is there stays there and is only told what has changed about it. They used
+ * to be thrown away and made again, and every one of them jumped back to the
+ * start of its glow; one that went under a finger took the tap with it.
+ */
 function renderHotspots(){
-  const layer=$('hotspots'); layer.innerHTML='';
-  const room=currentRoom();
+  const layer=$('hotspots'), room=currentRoom(), seen=room.objects.filter(objVisible), had={};
   lurk($('scene'),room);
-  room.objects.forEach(o=>{
-    touchUp(o);
-    if(!objVisible(o)) return;
-    const b=document.createElement('button');
-    b.className='hotspot'+(S.solved.has(o.id)?' done':'')+(o.hiddenUntil&&!S.solved.has(o.id)?' new':'')
-      +(S.urged===o.id?' urged':'')+(wantsHands(o)?' wanted':'');
-    b.dataset.obj=o.id;
-    b.style.cssText=`left:${o.pos.x}%;top:${o.pos.y}%;width:${o.pos.w}%;height:${o.pos.h}%`;
-    // The ring sits in the middle of a thing unless the middle is the very part
-    // you are meant to read (a star field): then the object says where it goes.
-    if(o.ringAt){ b.style.setProperty('--rx',o.ringAt[0]+'%'); b.style.setProperty('--ry',o.ringAt[1]+'%'); }
-    b.innerHTML=`<span class="ring"></span><span class="tag">${esc(o.name)}${wantsHands(o)?': one more needed':''}</span>`;
-    b.onclick=()=>openModal(o.id);
-    layer.appendChild(b);
+  room.objects.forEach(touchUp);
+  [...layer.children].forEach(b=>{
+    if(layer.dataset.room===room.id && seen.some(o=>o.id===b.dataset.obj)) had[b.dataset.obj]=b; else b.remove();
+  });
+  layer.dataset.room=room.id;
+  seen.forEach((o,i)=>{
+    const wanted=wantsHands(o), name=o.name+(wanted?': one more needed':'');
+    let b=had[o.id];
+    if(!b){
+      b=document.createElement('button');
+      b.dataset.obj=o.id;
+      b.style.cssText=`left:${o.pos.x}%;top:${o.pos.y}%;width:${o.pos.w}%;height:${o.pos.h}%`;
+      // The ring sits in the middle of a thing unless the middle is the very part
+      // you are meant to read (a star field): then the object says where it goes.
+      if(o.ringAt){ b.style.setProperty('--rx',o.ringAt[0]+'%'); b.style.setProperty('--ry',o.ringAt[1]+'%'); }
+      b.innerHTML='<span class="ring"></span><span class="tag"></span>';
+      b.onclick=()=>openModal(o.id);
+      layer.insertBefore(b,layer.children[i]||null);
+    }
+    const cls='hotspot'+(S.solved.has(o.id)?' done':'')+(o.hiddenUntil&&!S.solved.has(o.id)?' new':'')
+      +(S.urged===o.id?' urged':'')+(wanted?' wanted':'');
+    if(b.className!==cls) b.className=cls;
+    put(b.lastChild,name);
   });
   const done=room.objects.filter(o=>o.puzzle).every(o=>S.solved.has(o.id));
   if(done && !S.celebrated) S.celebrated={};
@@ -2396,9 +2418,8 @@ function offerNudge(){
   const b=(ACTIVE.nudges&&ACTIVE.nudges[S.roomIndex])||'Something here has not been looked at properly.';
   showBeat(b.replace('{it}', o.name), null);
   // Mark it on the board so the words have somewhere to land. This lives in
-  // state rather than on the element: any team-mate's update re-renders the
-  // hotspots, and a class pinned straight onto the button was being wiped
-  // seconds later by somebody else's keep-alive.
+  // state rather than on the element: renderHotspots says how a ring looks,
+  // and takes off whatever it knows nothing of at a team-mate's next word.
   S.urged=o.id;
   setTimeout(()=>{ if(S.urged===o.id){ S.urged=null; renderHotspots(); } }, 22000);
   renderHotspots();

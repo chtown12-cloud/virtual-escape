@@ -37,6 +37,7 @@ these also take a path as a string.
 | `slab(points, dx, dy, lit, face)` | the one that does most of the work: a face, and its side dragged back by `dx, dy`. `side` and `face` are its two halves |
 | `fade`, `across`, `glow` | colours by name, for `<defs>`: downwards, sideways, round a light |
 | `lit(id, x, y, r)` | a pool of lamplight, which flickers a little |
+| `surge(room, x, y, rx, ry, colour)` | light that falls on the room for a moment, when something in it says so |
 | `planks`, `bricks`, `plates`, `boards`, `truss` | what a face is made of |
 | `ridge`, `crowns`, `stars`, `palm`, `fronds` | hills, tree tops, and the rest of the outdoors |
 | `hall(l, t, r, b)` | the inside of a room seen from its end: back wall, sides, floor, ceiling |
@@ -74,10 +75,22 @@ a window, is its `stir`, drawn to the same place and laid over the room with the
 air.
 
 **A room can sway**, all of it together: `stageFx` on the room is `rocking` (a
-train), `swell` (a beach), `shudder`, `gust` or `drift`. Where there is no
-graphics card that is the dearest thing in the game, so the game times itself.
-Below twenty-two pictures a second it lets the room come to rest and leaves it
-there. Nothing may depend on the swaying being seen.
+train), `swell` (a beach), `gust` or `drift`. Slowly, and all the way round. The
+castle used to hold still for eleven seconds and then twitch, and nobody took
+that for old stone in a storm: it looked as if the picture had caught. Where
+there is no graphics card this is the dearest thing in the game, so the game
+times itself. Below twenty-two pictures a second it lets the room come to rest
+and leaves it there. Nothing may depend on the swaying being seen.
+
+**What is heard can be seen**, if the thing that makes the noise is in the
+picture. One of a room's `events` may have a `v`: `dim`, a lamp that fails and
+finds itself again; `sparks`, out of the object or the point it names as `on`;
+`surge`, a light that falls on the room for a moment. Nothing else ever happens
+to the picture by itself. It used to go dark at nothing, jump at noises next
+door and be walked through once a minute, and that was not a haunted house, it
+was a picture with the hiccups. A `surge` goes in `air` and is soft because its
+colour runs out. It was a blur once, and a blur is worked out again for every
+picture: on a computer without a graphics card one glow kept a whole core busy.
 
 **What is watching you.** `<g class="lurk" data-at="3">` is there once three
 locks in this room are open. Only the last of them is ever shown, so it is not

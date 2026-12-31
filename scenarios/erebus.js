@@ -13,7 +13,7 @@
 const SCENES={};
 
 /* ---------- what the station stands in, and what is walking round it ---------- */
-const { n1, some, seeded, rect, arc, line, face, side, slab, fade, across, glow, dots, inkline, planks, plates, truss, ridge, bend, stars, boards } = ART.paint;
+const { n1, some, seeded, rect, arc, line, face, side, slab, fade, across, glow, surge, dots, inkline, planks, plates, truss, ridge, bend, stars, boards } = ART.paint;
 const DARK = '#0b1026', LAMP = '#ffc56a', WARM = '#ffd0b0', FROST = '#cfeaff', DEEP = '#1a2352', IT = '#090c1c';
 /** Snow lying along the top of something, from x0 to x1: `y` is the edge it lies on and `d` how deep it is. */
 const cap = (x0, x1, y, d, seed, top = '#fff1e6', under = '#9aa3dc') => {
@@ -102,7 +102,7 @@ SCENES.perimeter = () => {
     + `<g class="aurora" style="filter:none">${[[900, 60, 130, 250], [1010, 34, 120, 280], [1120, 70, 130, 230], [1236, 40, 140, 260], [1370, 66, 130, 240]].map(([x, y, w, h]) => `<ellipse cx="${x + w / 2}" cy="${n1(y + h * 0.62)}" rx="${n1(w * 0.72)}" ry="${n1(h * 0.62)}" fill="url(#ep-c)"/>`).join('')}</g>`
     + [[430, 60], [700, 34], [880, 96], [1040, 30], [1210, 84], [1420, 40], [1560, 120], [330, 130]].map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="${1.6 + (i % 3) * 0.5}" fill="#fff6dc" style="animation-delay:${n1(i * 0.55)}s"/>`).join('')
     + `<circle class="slowblink" cx="520" cy="54" r="44" fill="url(#ep-b)"/><circle class="slowblink" cx="520" cy="54" r="6" fill="#ffb0a0"/>`
-    + `<circle class="flick" cx="1487" cy="402" r="96" fill="url(#ep-m)" opacity=".6"/><ellipse id="rl-perimeter" cx="1487" cy="560" rx="300" ry="150" fill="url(#ep-m)" opacity=".12"/><ellipse id="rx-perimeter" class="surge" cx="980" cy="170" rx="560" ry="150" fill="#7fffd0" opacity="0"/>`
+    + `<circle class="flick" cx="1487" cy="402" r="96" fill="url(#ep-m)" opacity=".6"/><ellipse id="rl-perimeter" cx="1487" cy="560" rx="300" ry="150" fill="url(#ep-m)" opacity=".12"/>${surge('perimeter', 980, 170, 560, 150, '#7fffd0')}`
     + `<path class="steam" d="M1560 186q-16 -16 0 -32t0 -32M1574 178q-12 -14 2 -28t0 -26" fill="none" stroke="#ffe6dc" stroke-width="8" stroke-linecap="round" opacity=".45"/>`
     + [[620, 300, 612, 3.4, ''], [716, 240, 710, 2.8, ' g2'], [790, 340, 784, 3.8, ' g3']].map(([y, x2, y2, w, k]) => `<line class="gust${k}" x1="0" y1="${y}" x2="${x2}" y2="${y2}" stroke="#fff0e6" stroke-width="${w}" opacity=".55" stroke-linecap="round"/>`).join('')
     + [[744, 40, 5], [790, 62, 6], [838, 84, 7], [860, 46, 5.5]].map(([y, r, d], i) => `<ellipse class="spindrift" cx="1560" cy="${y}" rx="${r}" ry="3" fill="#fff" opacity=".34" style="animation-delay:${n1(i * 1.3)}s;animation-duration:${d}s"/>`).join('');
@@ -193,7 +193,7 @@ SCENES.quarters = () => {
     // outside: the light on the mast, what waits by the flags, and what goes past the glass
     + `<circle id="rl-quarters" cx="281" cy="152" r="20" fill="url(#eq-t)" opacity=".12"/><circle class="slowblink" cx="281" cy="152" r="3.400" fill="#ffb0a0"/><g clip-path="url(#eq-x)"><g class="lurk" data-at="0">${it(170, 338, 118, { rim: '#ffb98a', c: '#17123a', ice: '' })}</g><g class="win-shadow" opacity="0">${it(118, 420, 330, { rim: '', c: '#0d0a26', ice: '' })}</g></g>`
     // the lamp the battery can only just manage
-    + `<g class="lampswing"><path d="M628 60V128" stroke="#1e0e22" stroke-width="4"/><path d="M584 162L608 130H648L672 162Z" fill="#1f5a70"/><path d="M584 162L608 130H620L602 162Z" fill="#a8ecdc"/><path d="M604 122h48v9h-48Z" fill="#163c5c"/></g><g class="flick"><ellipse cx="628" cy="163" rx="26" ry="6" fill="#fff3c4"/><circle cx="628" cy="172" r="170" fill="url(#eq-g)" opacity=".62"/></g><ellipse id="rx-quarters" class="surge" cx="628" cy="200" rx="480" ry="230" fill="url(#eq-g)" opacity="0"/>`
+    + `<g class="lampswing"><path d="M628 60V128" stroke="#1e0e22" stroke-width="4"/><path d="M584 162L608 130H648L672 162Z" fill="#1f5a70"/><path d="M584 162L608 130H620L602 162Z" fill="#a8ecdc"/><path d="M604 122h48v9h-48Z" fill="#163c5c"/></g><g class="flick"><ellipse cx="628" cy="163" rx="26" ry="6" fill="#fff3c4"/><circle cx="628" cy="172" r="170" fill="url(#eq-g)" opacity=".62"/></g>${surge('quarters', 628, 200, 480, 230, LAMP)}`
     + `<circle class="flick" cx="411" cy="566" r="120" fill="url(#eq-o)" opacity=".5" style="animation-delay:.9s"/><path class="flame" d="M398 588Q394 572 405 561Q405 572 411 566Q414 554 420 549Q419 562 426 568Q431 578 426 588Z" fill="#fff0b0" opacity=".8"/>` + inkline('M399 532V590M411 528V590M423 532V590', '#160c22', 4.6)
     + `<path class="steam" d="M362 448q-14 -14 0 -28t0 -28M374 446q-10 -12 2 -24t0 -22" fill="none" stroke="#ffe9dc" stroke-width="7" stroke-linecap="round" opacity=".4"/>`
     // the sixth peg
@@ -253,7 +253,7 @@ SCENES.corelab = () => {
   const out = (k, t) => { const [x, y, X, Y] = far(k), [u, v, U, V] = far(k + 1); return `<path style="animation:cardin .08s ${t}s both" fill-rule="evenodd" d="M${x} ${y}H${X}V${Y}H${x}Z${k < 3 ? `M${u} ${v}V${V}H${U}V${v}Z` : ''}" fill="#050818"/>`; };
   const step = (s, h, t0, t1, o) => { const y = 200 + 188 + 218 * s, x = 820 + 84, one = it(n1(x), n1(y), h, { rim: '#ffcf9a', c: '#0a1030', ice: '', ...o }); return t1 ? `<g opacity="0" style="animation:cardin .05s ${t0}s both"><g style="animation:cardin .05s ${t1}s reverse both">${one}</g></g>` : `<g style="animation:cardin .05s ${t0}s both">${one}</g>`; };
   const air = `<defs>${glow('ec-m', '#8ff4ff', 0.8)}${glow('ec-n', '#ff5a4a', 0.95)}${glow('ec-g', LAMP, 0.95)}${glow('ec-h', '#d8fbff', 0.5)}</defs>`
-    + `<circle id="rl-corelab" cx="900" cy="128" r="120" fill="url(#ec-n)" opacity=".12"/><circle class="slowblink" cx="900" cy="130" r="8" fill="#ffd0c0"/><ellipse id="rx-corelab" class="surge" cx="${BORE}" cy="620" rx="420" ry="420" fill="url(#ec-m)" opacity="0"/>`
+    + `<circle id="rl-corelab" cx="900" cy="128" r="120" fill="url(#ec-n)" opacity=".12"/><circle class="slowblink" cx="900" cy="130" r="8" fill="#ffd0c0"/>${surge('corelab', BORE, 620, 420, 420, '#8ff4ff')}`
     // the one warm thing in it
     + `<g class="lampswing"><path d="M1130 64V196" stroke="#0a1233" stroke-width="4"/><path d="M1112 212Q1112 196 1130 196T1148 212Z" fill="${POST}"/><path d="M1112 212Q1112 196 1130 196" fill="none" stroke="${RIM}" stroke-width="2.600"/><circle cx="1130" cy="226" r="17" fill="#fff0c4"/><path d="M1114 212V244M1130 212V248M1146 212V244M1112 230H1148" stroke="${POST}" stroke-width="2.600"/></g><circle class="flick" cx="1130" cy="228" r="130" fill="url(#ec-g)" opacity=".6"/>`
     + `<ellipse class="fogdrift" cx="1240" cy="742" rx="400" ry="44" fill="url(#ec-h)" opacity=".7"/><ellipse class="fogdrift" cx="540" cy="820" rx="480" ry="40" fill="url(#ec-h)" opacity=".45" style="animation-delay:-9s"/><path class="steam" d="M1322 660q-18 -20 0 -42t0 -40M1366 664q-14 -18 4 -38t0 -36" fill="none" stroke="#dff8fa" stroke-width="9" stroke-linecap="round" opacity=".4"/>`
@@ -321,7 +321,7 @@ SCENES.radiotower = () => {
   const air = `<defs>${glow('et-b', '#ff5a4a', 0.95)}${glow('et-m', LAMP, 0.9)}${glow('et-f', '#ff9a3c', 0.8)}${glow('et-p', '#ffe9b0', 0.9)}${glow('et-k', '#8ff4cc', 0.34)}</defs>`
     + `<g class="aurora" style="filter:none">${[[150, 60, 150, 300], [300, 20, 130, 330], [440, 70, 150, 270], [980, 40, 130, 290], [1120, 16, 150, 320], [1290, 60, 140, 290]].map(([x, y, w, h]) => `<ellipse cx="${x + w / 2}" cy="${n1(y + h * 0.62)}" rx="${n1(w * 0.72)}" ry="${n1(h * 0.62)}" fill="url(#et-k)"/>`).join('')}</g>`
     + [[80, 60], [260, 34], [430, 110], [600, 40], [930, 70], [1240, 40], [1400, 130], [1540, 60]].map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="${1.6 + (i % 3) * 0.5}" fill="#f0fff8" style="animation-delay:${n1(i * 0.55)}s"/>`).join('')
-    + `<circle id="rl-radiotower" cx="800" cy="40" r="90" fill="url(#et-b)" opacity=".12"/><circle class="slowblink" cx="800" cy="40" r="6" fill="#ffd0c0"/><circle class="slowblink" cx="800" cy="385" r="34" fill="url(#et-b)" style="animation-delay:-1.1s"/><ellipse id="rx-radiotower" class="surge" cx="700" cy="250" rx="820" ry="210" fill="#7fffd0" opacity="0"/>`
+    + `<circle id="rl-radiotower" cx="800" cy="40" r="90" fill="url(#et-b)" opacity=".12"/><circle class="slowblink" cx="800" cy="40" r="6" fill="#ffd0c0"/><circle class="slowblink" cx="800" cy="385" r="34" fill="url(#et-b)" style="animation-delay:-1.1s"/>${surge('radiotower', 700, 250, 820, 210, '#7fffd0')}`
     + `<path class="steam" d="M1489 316q-18 -18 0 -36t0 -36M1503 308q-14 -16 2 -32t0 -30" fill="none" stroke="#dffff4" stroke-width="8" stroke-linecap="round" opacity=".45"/>`
     + [[640, 300, 632, 3.4, ''], [728, 260, 721, 2.8, ' g2'], [806, 340, 799, 3.8, ' g3']].map(([y, x2, y2, w, k]) => `<line class="gust${k}" x1="0" y1="${y}" x2="${x2}" y2="${y2}" stroke="#eafff8" stroke-width="${w}" opacity=".55" stroke-linecap="round"/>`).join('')
     // the far end of one of the wires, and what is trying it
@@ -1314,10 +1314,10 @@ registerScenario({
   fx:['snow','ash','drips','snow'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'gust',w:3,far:.2},{s:'flagline',w:2,at:-.5,far:.35},{s:'snowhiss',w:2,far:.1},{s:'icegroan',w:1,far:.8,v:'shake'},{s:'stovetick',w:1,at:.4,far:.25},{s:'creak',w:1,at:.7,far:.4,v:'shadow'}],
-    [{s:'creak',w:2,far:.3,v:'shadow'},{s:'stovetick',w:2,at:-.3,far:.15},{s:'shutter',w:1,at:.8,far:.4},{s:'tinping',w:2,far:.3},{s:'gust',w:2,far:.7},{s:'buzz',w:1,at:0,far:.3,v:'dim'}],
-    [{s:'icecrack',w:3,far:.35},{s:'geiger',w:2,at:.3,far:.2,v:'sparks'},{s:'drip',w:2,far:.3},{s:'compressor',w:1,at:-.7,far:.35,v:'dim'},{s:'glass',w:1,far:.25},{s:'icegroan',w:1,far:.6}],
-    [{s:'guywire',w:3,far:.3},{s:'gust',w:2,far:.15},{s:'plane',w:2,at:-.9,to:.9,over:7,far:.7},{s:'flagline',w:1,at:.6,far:.3},{s:'clank',w:1,far:.45,v:'shake'},{s:'creak',w:1,far:.35,v:'shadow'}]
+    [{s:'gust',w:3,far:.2},{s:'flagline',w:2,at:-.5,far:.35},{s:'snowhiss',w:2,far:.1},{s:'icegroan',w:1,far:.8},{s:'stovetick',w:1,at:.4,far:.25},{s:'creak',w:1,at:.7,far:.4}],
+    [{s:'creak',w:2,far:.3},{s:'stovetick',w:2,at:-.3,far:.15},{s:'shutter',w:1,at:.8,far:.4},{s:'tinping',w:2,far:.3},{s:'gust',w:2,far:.7},{s:'buzz',w:1,at:0,far:.3,v:'dim'}],
+    [{s:'icecrack',w:3,far:.35},{s:'geiger',w:2,at:.3,far:.2},{s:'drip',w:2,far:.3},{s:'compressor',w:1,at:-.7,far:.35,v:'dim'},{s:'glass',w:1,far:.25},{s:'icegroan',w:1,far:.6}],
+    [{s:'guywire',w:3,far:.3},{s:'gust',w:2,far:.15},{s:'plane',w:2,at:-.9,to:.9,over:7,far:.7},{s:'flagline',w:1,at:.6,far:.3},{s:'clank',w:1,far:.45},{s:'creak',w:1,far:.35}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[

@@ -15,7 +15,7 @@ node tests/onescreen.js             # live: nothing scrolls, at three window sha
 node tests/loading.js               # live: a story is downloaded when it is opened, and not before
 node tests/sound.js                 # live: every sound rendered and measured, and who plays what
 node tests/ending.js                # live: the five endings, frame by frame and all the way through
-node tests/stage.js                 # live: what moves in a room when nobody touches it, and what a slow computer is let off
+node tests/stage.js                 # live: a steady picture, what moves in a room by itself, and what a slow computer is let off
 ```
 
 They can run side by side: give each its own server and say where it is.
@@ -127,17 +127,27 @@ room, everybody who joined is in it, the phones leave the sound to the screen,
 a press skips it, somebody who has asked for less movement is given stills, and
 a film that never arrives leaves a score card that tells the story in words.
 
-**`stage.js`** is about what a room does by itself. In the last room somebody
-walks across in front of the crew, and for some weeks nobody could see them:
-the film of it had been given the name of another. So it takes the picture with
-them in it and without, and asks where it got darker. What stirs of a thing has to stir
-when it should, over the room and not in it. And it plays at being a computer
-that is too slow, with made-up times: at sixty, thirty and twenty-four pictures
-a second a room that sways goes on swaying, at sixteen it comes to rest, from
-where it was and without a jump, and the next one never starts. Somebody who
-has asked for less movement gets none of it. And what a crew has not found yet
-is not to be seen, on the big screen or behind the words on a phone that is
-still typing its name.
+**`stage.js`** is about what a room does by itself, and first of all about the
+picture being steady. A player said that it seemed to catch now and then, and it
+did: the castle twitched every thirteen seconds, every room went dark at nothing
+now and then, and whenever a phone said anything, which with a crew is every few
+seconds, all the rings were made again and started their glow over. So it
+measures how fast each room moves and how soon it turns round. It leaves every
+room alone for eleven minutes, on a clock that is hurried, and asks of
+everything that is seen whether it was heard, and in the same place. It holds on
+to the rings while reports come in, and taps one in the middle of a report.
+
+In the last room somebody walks across in front of the crew, and for some weeks
+nobody could see them: the film of it had been given the name of another. So it
+takes the picture with them in it and without, and asks where it got darker; and
+it makes sure that they wait until the crew has read where it is. What stirs of
+a thing has to stir when it should, over the room and not in it. And it plays at
+being a computer that is too slow, with made-up times: at sixty, thirty and
+twenty-four pictures a second a room that sways goes on swaying, at sixteen it
+comes to rest, from where it was and without a jump, and the next one never
+starts. Somebody who has asked for less movement gets none of it. And what a
+crew has not found yet is not to be seen, on the big screen or behind the words
+on a phone that is still typing its name.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked
 *wrong*. Wheels come back round, and what shows at the edges of a wheel's window

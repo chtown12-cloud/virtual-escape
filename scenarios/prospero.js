@@ -32,7 +32,7 @@ const spray = (x, y, n, l, seed, c, lit, o = {}) => { const { from = -168, to = 
 
 /* ---------- Room 1: The Cryo Bay ---------- */
 SCENES.cryobay = () => {
-  const { n1, some, seeded, rect, face, side, slab, fade, across, glow, lit, dots, inkline, plates, stars, boards, crowns } = ART.paint, ICE = '#e6f8ff';
+  const { n1, some, seeded, rect, face, side, slab, fade, across, glow, surge, lit, dots, inkline, plates, stars, boards, crowns } = ART.paint, ICE = '#e6f8ff';
   const pane = (x0, y0, x1, y1, k) => [[x0 + k, y0], [x1 - k, y0], [x1, y0 + k], [x1, y1 - k], [x1 - k, y1], [x0 + k, y1], [x0, y1 - k], [x0, y0 + k]], WL = pane(42, 46, 316, 286, 26), WR = pane(690, 36, 1058, 292, 34);
   let b = `<defs>${fade('c-w', [0, '#213a50'], [0.16, '#40657f'], [0.44, '#5587a6'], [0.7, '#355870'], [1, '#1a2c3e'])}${fade('c-s', [0, '#090c28'], [0.55, '#1c1a52'], [1, '#4c2f7c'])}${fade('c-f', [0, '#6fa0bd'], [0.1, '#3a5d78'], [0.5, '#182b3e'], [1, DARK])}${across('c-r', [0, '#1c3042'], [0.24, '#7fb0cc'], [0.5, '#456983'], [1, '#182838'])}${fade('c-sh', [0, '#08101c', 0.6], [0.4, '#08101c', 0], [1, '#08101c', 0.3])}${across('c-sd', [0, '#08101c', 0.6], [0.2, '#08101c', 0], [0.92, '#08101c', 0], [1, '#08101c', 0.4])}${fade('c-ry', [0, '#f0a0e0', 0.3], [0.6, '#d890f0', 0.1], [1, '#d890f0', 0])}${fade('c-hz', [0, '#08101c', 0], [1, '#08101c', 0.55])}`
     + `<radialGradient id="c-p" cx=".66" cy=".3" r=".8"><stop offset="0" stop-color="#fff0cc"/><stop offset=".3" stop-color="#ffb48a"/><stop offset=".62" stop-color="#e0607a"/><stop offset="1" stop-color="#5a2a68"/></radialGradient>${glow('c-ph', '#ff9a8a', 0.6)}${glow('c-i', '#7fe6ff', 0.75)}${glow('c-l', AMBER, 0.8)}<clipPath id="c-wl"><path d="${ART.paint.line(WL)}Z"/></clipPath><clipPath id="c-wr"><path d="${ART.paint.line(WR)}Z"/></clipPath><clipPath id="c-pc"><circle cx="900" cy="214" r="150"/></clipPath></defs>`;
@@ -79,7 +79,7 @@ SCENES.cryobay = () => {
     + `<path d="M-10 900V838Q60 816 120 842T250 856Q300 866 312 900Z" fill="${DARK}"/>${inkline('M-10 838Q60 816 120 842T250 856Q300 866 312 900', '#5f93b0', 3)}<g transform="translate(196 812) rotate(-16)"><path d="M-62 44Q-76 -58 0 -64Q76 -58 62 44L48 62H-48Z" fill="${DARK}"/><path d="M-38 -10Q-34 -40 0 -42Q42 -40 44 -6Q42 26 4 28Q-36 24 -38 -10Z" fill="#1d5470"/><path d="M-30 -14Q-24 -34 0 -35Q20 -34 30 -22L-22 10Q-30 2 -30 -14Z" fill="#7fe0ff" opacity=".75"/><path d="M-60 12Q-66 -56 0 -62Q40 -60 56 -30" fill="none" stroke="#a9e4ff" stroke-width="4" stroke-linecap="round"/><path d="M-50 62H50" stroke="#5f93b0" stroke-width="4"/></g>`
     + `<path d="M150 900Q196 858 262 872T366 900" fill="none" stroke="${DARK}" stroke-width="15"/><path d="M152 893Q198 850 264 864T366 893" fill="none" stroke="#4f7f9c" stroke-width="2.6"/>`;
   const air = `<defs>${glow('c-vp', '#dff8ff', 0.5)}${glow('c-pl', '#7fe6ff', 0.8)}${glow('c-gl', '#3fe08c', 0.34)}</defs>` + [[548, 634, 88, 22, 0], [604, 640, 74, 18, -1.6], [508, 646, 66, 16, -3.1], [650, 650, 80, 18, -4.4]].map(([x, y, w, h, l]) => `<ellipse class="steam" cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="url(#c-vp)" style="animation-delay:${l}s"/>`).join('')
-    + `<circle id="rl-cryobay" cx="570" cy="470" r="150" fill="url(#c-pl)" opacity=".12"/><ellipse id="rx-cryobay" class="surge" cx="1168" cy="150" rx="190" ry="130" fill="#8fd8ff" opacity="0"/><ellipse class="flick" cx="1050" cy="478" rx="130" ry="110" fill="url(#c-gl)" opacity=".5"/><circle class="slowblink" cx="1004" cy="361" r="4.4" fill="#ff6a54"/>`
+    + `<circle id="rl-cryobay" cx="570" cy="470" r="150" fill="url(#c-pl)" opacity=".12"/>${surge('cryobay', 1168, 150, 190, 130, '#8fd8ff')}<ellipse class="flick" cx="1050" cy="478" rx="130" ry="110" fill="url(#c-gl)" opacity=".5"/><circle class="slowblink" cx="1004" cy="361" r="4.4" fill="#ff6a54"/>`
     + `<g class="arcflick" style="animation-delay:5s"><path d="M362 112L380 124L370 131L392 146L386 158" stroke="#dff8ff" stroke-width="4" fill="none" stroke-linejoin="round"/></g><g class="arcflick a2" style="animation-delay:9s"><path d="M1260 232L1244 246L1256 254L1238 272" stroke="#dff8ff" stroke-width="3.4" fill="none" stroke-linejoin="round"/></g>`
     + `<g class="bob" style="animation-duration:19s"><g transform="translate(748 104) rotate(24)"><path d="M-19 5A19 19 0 1 1 19 5L15 18H-15Z" fill="#c4d2dc"/><path d="M-12 -3A12 10 0 0 1 13 -3Q13 8 0 8T-12 -3Z" fill="#141d26"/><path d="M-6 -7Q0 -11 7 -7" fill="none" stroke="#7fd4ff" stroke-width="2"/></g></g>`
     + some(9, (i) => `<circle class="sparkle" cx="${110 + (i * 197) % 1300}" cy="${330 + (i * 83) % 300}" r="2.2" fill="#dff8ff" style="animation-delay:${n1(-i * 0.7)}s"/>`) + `<circle class="dripdrop" cx="668" cy="322" r="3.4" fill="#bff0ff" opacity=".7" style="animation-delay:3s"/>`;
@@ -88,7 +88,7 @@ SCENES.cryobay = () => {
 
 /* ---------- Room 2: The Bridge ---------- */
 SCENES.bridge = () => {
-  const { n1, some, rect, face, side, slab, fade, across, glow, lit, dots, inkline, plates, stars, boards } = ART.paint, WARM = '#ffb79c', COOL = '#c8d2ff', INK = '#0b0f26';
+  const { n1, some, rect, face, side, slab, fade, across, glow, surge, lit, dots, inkline, plates, stars, boards } = ART.paint, WARM = '#ffb79c', COOL = '#c8d2ff', INK = '#0b0f26';
   const G = [[240, 50], [1360, 50], [1404, 94], [1404, 404], [1344, 474], [256, 474], [196, 404], [196, 94]], limbY = (x) => 370 + 2400 - Math.sqrt(2400 ** 2 - (x - 800) ** 2), arc = (d) => `M150 ${n1(limbY(150) + d)}A2400 2400 0 0 1 1450 ${n1(limbY(1450) + d)}`;
   let b = `<defs>${fade('d-s', [0, '#060820'], [0.42, '#151a56'], [0.68, '#38297e'], [0.85, '#8d3f88'], [1, '#e87a80'])}${fade('d-w', [0, '#1a2146'], [0.36, '#4a5ba2'], [0.72, '#2d386c'], [1, '#131838'])}${fade('d-f', [0, '#6a68b4'], [0.12, '#3a4284'], [0.55, '#171d42'], [1, DARK])}${fade('d-p', [0, '#fff2d4'], [0.07, '#ffc89c'], [0.32, '#f2727c'], [1, '#6a2a6c'])}${fade('d-c', [0, '#6474bc'], [0.4, '#3d4a88'], [1, '#1c2450'])}${fade('d-t', [0, '#ffb0a0'], [1, '#7a5aa0'])}${fade('d-i', [0, '#ffb8a4'], [0.5, '#b0709a'], [1, '#3a3266'])}${across('d-r', [0, '#1c2450'], [0.24, '#93a3e4'], [0.5, '#5464a8'], [1, '#1a2146'])}${across('d-sd', [0, '#080a1e', 0.66], [0.16, '#080a1e', 0], [0.84, '#080a1e', 0], [1, '#080a1e', 0.66])}`
     + `${glow('d-n', '#c05ab0', 0.4)}${glow('d-sun', '#fff0cc', 1)}${glow('d-w1', '#ff9a8a', 0.6)}${glow('d-l', AMBER, 0.85)}${glow('d-g', '#3fe08c', 0.5)}<clipPath id="d-win"><path d="${ART.paint.line(G)}Z"/></clipPath></defs>`;
@@ -133,7 +133,7 @@ SCENES.bridge = () => {
   const front = `<g class="lurk" data-at="4">${blank(186, 566, -6, 1.02, DARK, '<path d="M38 -44Q42 18 13 84" fill="none" stroke="#ff9f9a" stroke-width="3.400" opacity=".9"/><path d="M-6 -116Q-66 -108 -74 -44" fill="none" stroke="#8f9fe0" stroke-width="3" opacity=".7"/>')}</g><path d="${seat}" fill="${DARK}"/>${inkline('M166 642H204Q232 642 234 668V698L260 704Q302 712 306 752L320 900', '#ff9f9a', 3.6)}${inkline('M12 900L26 752Q30 712 72 704L98 698V668Q100 642 128 642H166', '#8f9fe0', 3)}${inkline('M116 716H216M78 760L70 900M254 760L262 900', '#2a2a58', 3)}<g class="lurk" data-at="4">${some(4, (i) => `<path d="M${214 + i * 17} ${636 + i * 9}Q${238 + i * 17} ${652 + i * 9} ${230 + i * 17} ${708 + i * 9}Q${250 + i * 16} ${660 + i * 9} ${232 + i * 17} ${638 + i * 9}Z" fill="#1a1730"/>`)}</g>`
     + `<path d="M1186 900Q1230 838 1330 826T1610 800V900Z" fill="${DARK}"/>` + inkline('M1186 900Q1230 838 1330 826T1610 800', '#6f7fc8', 3) + inkline('M1290 834V776M1470 812V752', DARK, 15) + inkline('M1282 834V776M1462 812V752', '#6f7fc8', 2.4) + inkline('M1220 792Q1280 772 1610 734', DARK, 17, 'stroke-linecap="round"') + inkline('M1222 784Q1280 764 1610 726', '#ff9f9a', 2.8);
   const air = `<defs>${glow('d-pl', '#ffb35c', 0.9)}${glow('d-fl', '#fff0cc', 0.6)}</defs><circle class="slowblink" cx="1136" cy="${n1(limbY(1136))}" r="120" fill="url(#d-fl)" style="animation-duration:9s"/>`
-    + `<circle id="rl-bridge" cx="1500" cy="378" r="86" fill="url(#d-pl)" opacity=".12"/><ellipse id="rx-bridge" class="surge" cx="800" cy="300" rx="520" ry="170" fill="#b8a8ff" opacity="0"/>`
+    + `<circle id="rl-bridge" cx="1500" cy="378" r="86" fill="url(#d-pl)" opacity=".12"/>${surge('bridge', 800, 300, 520, 170, '#b8a8ff')}`
     + `<circle class="flick" cx="436" cy="512" r="84" fill="url(#d-pl)" opacity=".35"/>` + [[272, 618, '#5fe09a', 0], [440, 649, '#ff7a6a', -1.4], [1199, 675, '#ffb35c', -2.2], [662, 14, '#ffb35c', -0.6]].map(([x, y, c, l]) => `<circle class="slowblink" cx="${x}" cy="${y}" r="4.6" fill="${c}" style="animation-delay:${l}s"/>`).join('')
     + some(8, (i) => `<circle class="tw" cx="${230 + (i * 167) % 1140}" cy="${64 + (i * 29) % 54}" r="${n1(1.4 + (i % 3) * 0.5)}" fill="#e8ecff" style="animation-delay:${n1(-i * 0.6)}s"/>`) + some(9, (i) => `<circle class="sparkle" cx="${140 + (i * 211) % 1320}" cy="${500 + (i * 71) % 260}" r="2.2" fill="#ffd8c8" style="animation-delay:${n1(-i * 0.7)}s"/>`);
   return { back: b, front, air };
@@ -141,7 +141,7 @@ SCENES.bridge = () => {
 
 /* ---------- Room 3: Hydroponics ---------- */
 SCENES.hydro = () => {
-  const { n1, some, seeded, rect, face, side, slab, fade, across, glow, lit, dots, inkline, plates, stars, crowns } = ART.paint, PINK = '#ff9ad2', MINT = '#a8ffe0', INK = '#061418', VX = 700, VY = 430, r = seeded(41);
+  const { n1, some, seeded, rect, face, side, slab, fade, across, glow, surge, lit, dots, inkline, plates, stars, crowns } = ART.paint, PINK = '#ff9ad2', MINT = '#a8ffe0', INK = '#061418', VX = 700, VY = 430, r = seeded(41);
   const at = (s, u, v) => [n1(VX + u * s), n1(VY + v * s)], arch = (s) => { const [l, y] = at(s, -760, -60), [, b] = at(s, 0, 360), w = n1(760 * s), h = n1(540 * s); return `M${l} ${b}V${y}A${w} ${h} 0 0 1 ${n1(l + 2 * 760 * s)} ${y}V${b}`; };
   let b = `<defs>${fade('h-s', [0, '#070a28'], [0.5, '#241c62'], [1, '#7a3a86'])}${fade('h-end', [0, '#fff0cc'], [0.5, '#ffb08a'], [1, '#e0608a'])}${fade('h-f', [0, '#c8648c'], [0.2, '#3a3a5c'], [0.6, '#10262e'], [1, INK])}${fade('h-w', [0, '#1f4a56'], [0.4, '#3f8088'], [0.75, '#23505c'], [1, '#0c2028'])}${fade('h-bed', [0, '#2f6a70'], [1, '#0a1c24'])}${fade('h-duct', [0, '#5f9aa4'], [0.5, '#35666f'], [1, '#163038'])}${fade('h-t', [0, '#37707a'], [0.4, '#1c424c'], [1, INK])}${fade('h-beam', [0, '#ff8ad0', 0.5], [0.6, '#ff8ad0', 0.12], [1, '#ff8ad0', 0])}${across('h-sd', [0, INK, 0.62], [0.14, INK, 0], [0.86, INK, 0], [1, INK, 0.5])}`
     + `<radialGradient id="h-p" cx=".62" cy=".3" r=".85"><stop offset="0" stop-color="#fff0cc"/><stop offset=".3" stop-color="#ffb48a"/><stop offset=".64" stop-color="#e0607a"/><stop offset="1" stop-color="#5a2a68"/></radialGradient>${glow('h-ph', '#ff9a8a', 0.55)}${glow('h-pk', '#ff5cb8', 0.8)}${glow('h-e', '#ffb08a', 0.9)}${glow('h-g', '#5fffc0', 0.4)}${glow('h-v', '#b478ff', 0.6)}<clipPath id="h-bc"><path d="M-10 -10H1310V606L808 501L764 490H640L592 501L-10 614Z"/></clipPath></defs>`;
@@ -188,7 +188,7 @@ SCENES.hydro = () => {
   const F = (x, y, l, a, w) => leaf(x, y, l, a, w, '#050f16', '#0c2a34') + `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M${n1(l * 0.04)} ${n1(-w * 0.12)}Q${n1(l * 0.36)} ${n1(-w)} ${l} 0" fill="none" stroke="#e06ab0" stroke-width="2.600" opacity=".85"/></g>`;
   const front = F(-30, 910, 300, -84, 46) + F(-20, 930, 270, -58, 42) + F(10, 940, 250, -34, 40) + F(1630, 920, 290, -100, 46) + F(1620, 930, 280, -126, 44) + F(1590, 950, 260, -150, 40) + F(1640, 860, 220, -168, 34) + F(-30, -30, 230, 38, 36) + F(-40, 10, 210, 66, 34);
   const air = `<defs>${glow('h-pl', '#ff8ad0', 0.9)}${glow('h-m', '#ffc0e0', 0.3)}</defs>` + [[640, 560, 230, 34, 0], [760, 640, 260, 40, -9], [420, 700, 240, 34, -17]].map(([x, y, w, h, l]) => `<ellipse class="fogdrift" cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="url(#h-m)" style="animation-delay:${l}s"/>`).join('')
-    + `<ellipse class="flick" cx="542" cy="330" rx="104" ry="58" fill="url(#h-pl)" opacity=".5"/><circle id="rl-hydro" cx="861" cy="330" r="110" fill="url(#h-pl)" opacity=".12"/><ellipse id="rx-hydro" class="surge" cx="974" cy="86" rx="210" ry="130" fill="#ffb0e0" opacity="0"/>`
+    + `<ellipse class="flick" cx="542" cy="330" rx="104" ry="58" fill="url(#h-pl)" opacity=".5"/><circle id="rl-hydro" cx="861" cy="330" r="110" fill="url(#h-pl)" opacity=".12"/>${surge('hydro', 974, 86, 210, 130, '#ffb0e0')}`
     + [[96, 636, 2], [286, 598, 4.6], [1180, 616, 1.2], [470, 562, 6]].map(([x, y, l]) => `<circle class="dripdrop" cx="${x}" cy="${y}" r="3.6" fill="#c8fff0" opacity=".7" style="animation-delay:${l}s"/>`).join('')
     + some(14, (i) => `<circle class="sparkle" cx="${90 + (i * 173) % 1180}" cy="${250 + (i * 97) % 480}" r="${n1(1.8 + (i % 3) * 0.6)}" fill="${i % 2 ? '#ffc8e8' : '#c8ffe0'}" style="animation-delay:${n1(-i * 0.6)}s"/>`);
   return { back: b, front, air };
@@ -207,7 +207,7 @@ BAY.leaf = (() => {
 BAY.doors = (open) => `<g clip-path="url(#p-dc)"><g transform="translate(${-open} 0)">${BAY.leaf}</g><g transform="translate(${1620 + open} 0) scale(-1 1)">${BAY.leaf}</g></g>`;
 
 SCENES.podbay = () => {
-  const { n1, some, rect, face, side, slab, fade, across, glow, dots, inkline, plates, stars } = ART.paint, INK = BAY.ink, HOT = BAY.hot, D = '#0a0512', VX = 810, VY = 330;
+  const { n1, some, rect, face, side, slab, fade, across, glow, surge, dots, inkline, plates, stars } = ART.paint, INK = BAY.ink, HOT = BAY.hot, D = '#0a0512', VX = 810, VY = 330;
   const RIM = '<path d="M38 -44Q42 18 13 84" fill="none" stroke="#ffb070" stroke-width="4.400" opacity=".95"/><path d="M-6 -116Q34 -108 42 -46" fill="none" stroke="#ffb070" stroke-width="4.400" opacity=".95"/>', RIML = '<path d="M-68 -44Q-72 20 -42 86" fill="none" stroke="#ffb070" stroke-width="4.400" opacity=".95"/><path d="M-6 -116Q-60 -108 -68 -44" fill="none" stroke="#ffb070" stroke-width="4.400" opacity=".95"/>';
   let b = `<defs>${BAY.defs}${fade('p-w', [0, '#23122c'], [0.42, '#6e3252'], [0.7, '#4c2346'], [1, '#2a1432'])}${fade('p-f', [0, '#d8786a'], [0.14, '#7a3850'], [0.5, '#381b3e'], [1, INK])}${fade('p-fr', [0, '#eea080'], [0.5, '#96505e'], [1, '#48224a'])}${fade('p-sk', [0, '#0a0d30'], [0.6, '#33246e'], [1, '#a84a86'])}${fade('p-b', [0, '#8a4a5c'], [1, '#3c1c3e'])}${fade('p-sp', [0, '#ffe0b0', 0.7], [1, '#ff9a6a', 0])}${across('p-sd', [0, INK, 0.7], [0.15, INK, 0], [0.86, INK, 0], [1, INK, 0.62])}`
     + `<radialGradient id="p-p" cx=".62" cy=".3" r=".85"><stop offset="0" stop-color="#fff0cc"/><stop offset=".3" stop-color="#ffb48a"/><stop offset=".64" stop-color="#e0607a"/><stop offset="1" stop-color="#5a2a68"/></radialGradient>${glow('p-a', '#ff9a4a', 0.62)}${glow('p-s', '#ffd8a8', 0.95)}${glow('p-r', '#ff4a3c', 0.6)}<clipPath id="p-c"><circle cx="198" cy="184" r="94"/></clipPath></defs>`;
@@ -247,7 +247,7 @@ SCENES.podbay = () => {
   front += `<g class="lurk" data-at="4">${BAY.it}</g>`;
   const airy = `<defs>${glow('p-pl', '#ffb060', 0.9)}${glow('p-rl', '#ff3a34', 0.75)}${glow('p-m', '#ffc8a8', 0.34)}</defs>` + [[640, 838, 270, 34, 0], [1000, 862, 300, 36, -11]].map(([x, y, w, h, l]) => `<ellipse class="fogdrift" cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="url(#p-m)" style="animation-delay:${l}s"/>`).join('')
     + [[436, 58, 0], [1184, 58, 1]].map(([x, y, d]) => slab(rect(x - 15, y - 26, 30, 12), 0, -3, HOT, '#5a2a48') + `<path d="M${x - 12} ${y - 14}h24v14q0 10 -12 10t-12 -10z" fill="#ff5a44"/><path d="M${x - 8} ${y - 12}v12" stroke="#ffd0b0" stroke-width="3"/><ellipse class="slowblink" cx="${x}" cy="${y}" rx="210" ry="150" fill="url(#p-rl)" style="animation-delay:${d}s"/>`).join('')
-    + `<circle id="rl-podbay" cx="1222" cy="120" r="120" fill="url(#p-pl)" opacity=".12"/><ellipse id="rx-podbay" class="surge" cx="810" cy="330" rx="420" ry="280" fill="#ffd8b0" opacity="0"/>`
+    + `<circle id="rl-podbay" cx="1222" cy="120" r="120" fill="url(#p-pl)" opacity=".12"/>${surge('podbay', 810, 330, 420, 280, '#ffd8b0')}`
     + `<ellipse class="steam" cx="1150" cy="566" rx="90" ry="34" fill="url(#p-m)"/><ellipse class="steam" cx="1118" cy="556" rx="64" ry="26" fill="url(#p-m)" style="animation-delay:2.4s"/>`
     + some(12, (i) => `<circle class="sparkle" cx="${120 + (i * 173) % 1360}" cy="${200 + (i * 97) % 560}" r="${n1(1.7 + (i % 3) * 0.6)}" fill="#ffd8b0" style="animation-delay:${n1(-i * 0.6)}s"/>`);
   return { back: b, front, air: airy };
@@ -282,7 +282,7 @@ const C = ART.COL, I = ART.INK, W = ART.words, GL = ART.glyph;
    ============================================================ */
 const P = { hull: '#1c2836', edge: '#31465c', dark: '#0a0e14', deep: '#05080d', plate: '#c2cad2', plateInk: '#27313a',
             steel: '#3d4d5b', amber: '#ffb45e', crt: '#3fd68c', ice: '#cfeeff', cyan: '#7fd4ff', warn: '#c94a3d' };
-const { n1, some, rect, arc, line, face, side, slab, fade, across, glow, dots, inkline, plates } = ART.paint;
+const { n1, some, rect, arc, line, face, side, slab, fade, across, glow, surge, dots, inkline, plates } = ART.paint;
 const PLATE = '#f2ead8', PLATE_INK = '#1c2b3b';
 /** Steel, painted once: lit at the top, night at the bottom. */
 const STEEL = fade('st', [0, '#7fb0cc'], [0.42, '#47708c'], [1, '#1f374b']), ROUND = fade('rd', [0, '#8fb8d0'], [0.2, '#eaf8ff'], [0.36, '#7fa6c0'], [0.72, '#3f627c'], [1, '#1c3042']);
@@ -1478,10 +1478,10 @@ registerScenario({
   fx:['mist','ash','spores','ash'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'hiss',w:2,far:.35},{s:'gurgle',w:2,at:-.6,far:.35},{s:'icecrack',w:2,far:.25},{s:'clank',w:1,far:.6,v:'shake'},{s:'servo',w:1,far:.45},{s:'hullgroan',w:1,far:.5,v:'dim'}],
-    [{s:'ping',w:2,far:.3,v:'sparks'},{s:'crackle',w:2,at:.5,far:.25,v:'sparks'},{s:'relay',w:2,far:.25},{s:'whistler',w:2,at:0,far:.3},{s:'servo',w:1,at:-.6,far:.4},{s:'hullgroan',w:1,far:.6}],
-    [{s:'drip',w:3,far:.25},{s:'gurgle',w:2,far:.3},{s:'leaves',w:2,far:.25,v:'shadow'},{s:'hiss',w:2,far:.4},{s:'buzz',w:1,at:0,far:.35,v:'dim'},{s:'servo',w:1,far:.5}],
-    [{s:'clank',w:2,far:.45,v:'shake'},{s:'hiss',w:2,far:.35},{s:'hullgroan',w:2,far:.5},{s:'chain',w:1,at:.6,far:.4},{s:'servo',w:1,far:.45},{s:'relay',w:1,at:.8,far:.3,v:'sparks'}]
+    [{s:'hiss',w:2,far:.35},{s:'gurgle',w:2,at:-.6,far:.35},{s:'icecrack',w:2,far:.25},{s:'clank',w:1,far:.6},{s:'servo',w:1,far:.45},{s:'hullgroan',w:1,far:.5,v:'dim'}],
+    [{s:'ping',w:2,far:.3},{s:'crackle',w:2,at:-.5,far:.25,v:'sparks',on:[392,30]},{s:'relay',w:2,far:.25},{s:'whistler',w:2,at:0,far:.3},{s:'servo',w:1,at:-.6,far:.4},{s:'hullgroan',w:1,far:.6}],
+    [{s:'drip',w:3,far:.25},{s:'gurgle',w:2,far:.3},{s:'leaves',w:2,far:.25},{s:'hiss',w:2,far:.4},{s:'buzz',w:1,at:0,far:.35,v:'dim'},{s:'servo',w:1,far:.5}],
+    [{s:'clank',w:2,far:.45},{s:'hiss',w:2,far:.35},{s:'hullgroan',w:2,far:.5},{s:'chain',w:1,at:.6,far:.4},{s:'servo',w:1,far:.45},{s:'relay',w:1,at:.8,far:.3}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
