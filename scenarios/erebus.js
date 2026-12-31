@@ -461,7 +461,6 @@ function snowcatBody(st) {
   if (!on) b += cap(40, 160, 38, 13, 5) + cap(30, 124, 112, 8, 9);
   // the drift it has stood in for nine days
   b += on ? `<path d="M-6 222Q40 206 96 214T220 212T344 222Q250 236 160 234T-6 222Z" fill="url(#sc-n)"/>` : `<path d="M-14 226Q8 158 74 176T186 200T300 196T352 226Q250 240 160 238T-14 226Z" fill="url(#sc-n)"/><path d="M-10 218Q10 160 74 176T186 200" fill="none" stroke="#fffaf4" stroke-width="4" stroke-linecap="round"/>`;
-  if (on) b += `<path class="steam" d="M238 54q-14 -14 0 -28t0 -28M250 50q-10 -12 2 -24t0 -22" fill="none" stroke="#ffe6dc" stroke-width="8" stroke-linecap="round" opacity=".5"/>`;
   return b;
 }
 
@@ -558,6 +557,7 @@ const ROOM1 = {
       deadDesc:"Half-buried and locked, with its key nowhere near it. Someone signs it out, somewhere.",
       deadFigure:st=>ART.svg(340, 240, snowcatBody(st)),
       sprite:st=>ART.sprite(POS1.snowcat, 340, 236, snowcatBody(st)),
+      stir:st=>st.solved ? ART.sprite(POS1.snowcat, 340, 236, `<path class="steam" d="M238 54q-14 -14 0 -28t0 -28M250 50q-10 -12 2 -24t0 -22" fill="none" stroke="#ffe6dc" stroke-width="8" stroke-linecap="round" opacity=".5"/>`) : '',
       puzzle:{ type:'keypad', made:'red', opens:'engine', feel:'panel', from:['drums'], answer:SNOWCAT_CODE,
         miss:"The pump coughs on air and stops. One of those was empty.",
         hints:[

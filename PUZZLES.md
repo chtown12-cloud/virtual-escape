@@ -335,8 +335,9 @@ A clue and the lock it opens:
 A `sprite` that is a function is told how things stand: `solved`, `live` (what
 it needs is open), `open` (which of the others are, by id) and `alone` (it is
 being drawn by itself, in the list on a phone, so whatever it changes elsewhere
-in the room has to stay out of it). What to draw it with, and how it ought to
-look, is in [DRAWING.md](DRAWING.md).
+in the room has to stay out of it). If a part of it moves, that part is not in
+the sprite but in a `stir`, which can be a function of the same things. What to
+draw it with, and how it ought to look, is in [DRAWING.md](DRAWING.md).
 
 `room.chain` is the whole room in one sentence per lock, and is shown to
 players on the end card. It is the only place the full solution is written

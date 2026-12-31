@@ -324,10 +324,12 @@ function auditDrawings(s) {
     // shut, live and open; with nothing else in the room opened, and with everything it follows opened
     const open = (yes) => Object.fromEntries([].concat(o.needs || [], o.watches || []).map(id => [id, yes]));
     for (const st of [[0, 0, 0], [0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 1, 1, 1]].map(([solved, live, others, alone]) => ({ solved: !!solved, live: !!live, open: open(!!others), alone: !!alone }))) {
-      if (typeof o.sprite === 'function') whole(at, `the thing in the room (${JSON.stringify(st)})`, o.sprite(st));
+      if (typeof o.sprite === 'function') { const d = o.sprite(st); whole(at, `the thing in the room (${JSON.stringify(st)})`, d); still(at, `the thing in the room (${JSON.stringify(st)})`, d, '`stir`'); }
+      if (typeof o.stir === 'function') whole(at, `what moves of it (${JSON.stringify(st)})`, o.stir(st));
       if (typeof o.deadFigure === 'function') whole(at, 'the close-up before it is live', o.deadFigure(st));
     }
-    whole(at, 'the thing in the room', typeof o.sprite === 'string' && o.sprite);
+    if (typeof o.sprite === 'string') { whole(at, 'the thing in the room', o.sprite); still(at, 'the thing in the room', o.sprite, '`stir`'); }
+    whole(at, 'what moves of it', typeof o.stir === 'string' && o.stir);
     whole(at, 'the close-up before it is live', typeof o.deadFigure === 'string' && o.deadFigure);
     for (const [what, d] of [['the close-up', o.figure], ['the lock', p.figure], ['its plate', p.plate], ['what is inside', p.inside && p.inside.figure]]) whole(at, what, d);
     const two = p.type === 'pair' && PAIR.defs[`${s.id}/${o.id}`];
@@ -338,8 +340,11 @@ function auditDrawings(s) {
 /* 13 ── what is painted once stands still */
 const STYLE = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const MOVING = new Set([...STYLE.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /animation(-name)?\s*:\s*(?!none)/.test(m[2]))
-  .flatMap(m => m[1].split(',')).flatMap(one => [...one.trim().split(/[\s>]+/).pop().matchAll(/\.([a-zA-Z][\w-]*)/g)].map(c => c[1])));
+  .flatMap(m => m[1].split(',')).filter(one => !/#(hub-page|title-art)/.test(one)).flatMap(one => [...one.trim().split(/[\s>]+/).pop().matchAll(/\.([a-zA-Z][\w-]*)/g)].map(c => c[1])));
 if (!MOVING.has('flame') || !MOVING.has('fogdrift')) fail('index.html', 'could not be read for what moves');
+// and of two movements with one name only the second is ever seen, wherever the first was meant (what crosses the picture in the last room was invisible for weeks)
+const named = [...STYLE.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
+named.filter((n, i) => named.indexOf(n) !== i).forEach(n => fail('index.html', `has two movements called ${n}: only the last of them counts`));
 /** 14: the names a lock may be made of, out of the styles themselves. */
 const NAMES = { made: ['brass'], drum: [], skin: [] };
 for (const m of STYLE.matchAll(/\[data-(made|drum)="(\w+)"\]\s*\{/g)) NAMES[m[1]].push(m[2]);
@@ -348,9 +353,9 @@ if (NAMES.made.length < 5 || !NAMES.drum.length || !NAMES.skin.includes('padlock
 function checkMade(at, from, what = ['made', 'drum', 'skin']) {
   what.forEach(k => { if (from[k] && !NAMES[k].includes(from[k])) fail(at, `is ${k}:'${from[k]}', which the styles know nothing about (${[...new Set(NAMES[k])].join(', ')})`); });
 }
-function still(where, what, drawing) {
+function still(where, what, drawing, goes = '`air`') {
   const it = [...(drawing || '').matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(/\s+/)).find(c => MOVING.has(c)) || (/<animate|animation:/.exec(drawing || '') || [])[0];
-  if (it) fail(where, `${what} is painted once, and there is something in it that moves (${it}): it belongs in \`air\``);
+  if (it) fail(where, `${what} is painted once, and there is something in it that moves (${it}): it belongs in ${goes}`);
 }
 
 /* 12 ── an arrow goes the way it says */

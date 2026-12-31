@@ -849,20 +849,22 @@ function cabinetBody(st) {
 
 /* ---- the window, and the station that keeps going past it ---- */
 const GHOST_TIME = '3:10';
-const windowBody = (() => {
-  const pane = 'M20 46Q20 20 46 20H554Q580 20 580 46V296H20Z';
-  let b = `<defs><clipPath id="pane"><path d="${pane}"/></clipPath>${fade('wn', [0, '#0c1238'], [0.62, '#3a2f7c'], [1, '#a05590'])}${fade('wn-p', [0, '#b0706a'], [1, '#4a2440'])}${fade('wn-f', [0, '#b3604a'], [1, '#5a2a34'])}${glow('wn-l', LAMP, 0.9)}</defs>` + slab([[2, 320], [2, 34], [32, 6], [568, 6], [598, 34], [598, 320]], 0, -6, '#ffe2a4', 'url(#wn-f)') + `<path d="${pane}" fill="url(#wn)" stroke="#2c1428" stroke-width="7"/>` + stars(46, 28, 28, 544, 170, 5);
+const PANE = 'M20 46Q20 20 46 20H554Q580 20 580 46V296H20Z', platform = fade('wn-p', [0, '#b0706a'], [1, '#4a2440']) + glow('wn-l', LAMP, 0.9) + `<clipPath id="pane"><path d="${PANE}"/></clipPath>`;
+// it comes round again, and again: the lamps, the clock, somebody waiting
+const station = `<g class="passby"><ellipse cx="300" cy="170" rx="330" ry="150" fill="url(#wn-l)" opacity=".5"/>` + face(rect(-10, 12, 620, 34), '#2a1438') + `<path d="${some(31, (i) => `M${-10 + i * 20} 46h20l-10 13z`)}" fill="#2a1438"/>` + inkline('M-10 46H610', '#ffcf98', 2.6)
+  + [58, 542].map((x) => face(rect(x - 6, 46, 12, 190), '#2a1438') + inkline(`M${x - 5} 48V234`, '#ffcf98', 2.4) + `<path d="M${x - 34} 48Q${x - 8} 52 ${x - 6} 86M${x + 34} 48Q${x + 8} 52 ${x + 6} 86" fill="none" stroke="#2a1438" stroke-width="6"/>`).join('')
+  + [118, 482].map((x) => `<circle cx="${x}" cy="82" r="74" fill="url(#wn-l)"/>` + inkline(`M${x} 46V66`, '#2a1438', 4) + `<path d="M${x - 20} 80Q${x - 16} 64 ${x} 64T${x + 20} 80Z" fill="#a03c4c"/><path d="M${x - 10} 80a10 10 0 0 0 20 0z" fill="#fff6d8"/>`).join('')
+  + face(rect(294, 190, 12, 46), '#2a1438') + inkline('M295 192V236', '#ffcf98', 2.4) + `<circle cx="300" cy="128" r="76" fill="#2a1438"/><path d="M229 104A75 75 0 0 1 344 67" fill="none" stroke="#ffcf98" stroke-width="3.400"/>` + ART.clockFace(300, 128, 66, 3, 10, { face: '#fff6e0', ink: INKY, rim: '#8a4438' })
+  + face(rect(178, 190, 7, 46), '#2a1438') + `<circle cx="182" cy="162" r="34" fill="#2a1438"/><circle cx="181" cy="161" r="31" fill="#d8503e"/><circle cx="181" cy="161" r="23" fill="${CREAM}"/>` + GL('eye', 164, 144, 34, INKY)
+  + `<path d="M404 236Q402 196 408 176Q408 168 414 166Q408 160 409 150Q411 139 421 139T433 150Q434 160 428 166Q434 168 434 176Q440 196 438 236Z" fill="#1d0f2a"/><path d="M405 234Q403 196 409 176Q409 168 415 166" fill="none" stroke="#ffcf98" stroke-width="2.400"/><path d="M444 236V210H474V236ZM452 210v-7h14v7" fill="#1d0f2a" stroke="#1d0f2a" stroke-width="3"/>` + inkline('M444 211H474', '#ffcf98', 2.2)
+  + face(rect(-10, 236, 620, 70), 'url(#wn-p)') + face(rect(-10, 230, 620, 9), '#ffe6c4') + inkline('M-10 252H610', '#5a2a44', 2.4) + `</g>`;
+const stationPassing = `<defs>${platform}</defs><g clip-path="url(#pane)">${station}</g>`;         // by itself, for the room, where only the air may move
+const windowBody = (past) => {
+  let b = `<defs>${platform}${fade('wn', [0, '#0c1238'], [0.62, '#3a2f7c'], [1, '#a05590'])}${fade('wn-f', [0, '#b3604a'], [1, '#5a2a34'])}</defs>` + slab([[2, 320], [2, 34], [32, 6], [568, 6], [598, 34], [598, 320]], 0, -6, '#ffe2a4', 'url(#wn-f)') + `<path d="${PANE}" fill="url(#wn)" stroke="#2c1428" stroke-width="7"/>` + stars(46, 28, 28, 544, 170, 5);
   b += `<g clip-path="url(#pane)">` + ridge(20, 580, 256, 62, 62, '#33246a', 4, 300) + ridge(20, 580, 284, 30, 43, '#1b1442', 9, 300)
-    // it comes round again, and again: the lamps, the clock, somebody waiting
-    + `<g class="passby"><ellipse cx="300" cy="170" rx="330" ry="150" fill="url(#wn-l)" opacity=".5"/>` + face(rect(-10, 12, 620, 34), '#2a1438') + `<path d="${some(31, (i) => `M${-10 + i * 20} 46h20l-10 13z`)}" fill="#2a1438"/>` + inkline('M-10 46H610', '#ffcf98', 2.6)
-    + [58, 542].map((x) => face(rect(x - 6, 46, 12, 190), '#2a1438') + inkline(`M${x - 5} 48V234`, '#ffcf98', 2.4) + `<path d="M${x - 34} 48Q${x - 8} 52 ${x - 6} 86M${x + 34} 48Q${x + 8} 52 ${x + 6} 86" fill="none" stroke="#2a1438" stroke-width="6"/>`).join('')
-    + [118, 482].map((x) => `<circle cx="${x}" cy="82" r="74" fill="url(#wn-l)"/>` + inkline(`M${x} 46V66`, '#2a1438', 4) + `<path d="M${x - 20} 80Q${x - 16} 64 ${x} 64T${x + 20} 80Z" fill="#a03c4c"/><path d="M${x - 10} 80a10 10 0 0 0 20 0z" fill="#fff6d8"/>`).join('')
-    + face(rect(294, 190, 12, 46), '#2a1438') + inkline('M295 192V236', '#ffcf98', 2.4) + `<circle cx="300" cy="128" r="76" fill="#2a1438"/><path d="M229 104A75 75 0 0 1 344 67" fill="none" stroke="#ffcf98" stroke-width="3.400"/>` + ART.clockFace(300, 128, 66, 3, 10, { face: '#fff6e0', ink: INKY, rim: '#8a4438' })
-    + face(rect(178, 190, 7, 46), '#2a1438') + `<circle cx="182" cy="162" r="34" fill="#2a1438"/><circle cx="181" cy="161" r="31" fill="#d8503e"/><circle cx="181" cy="161" r="23" fill="${CREAM}"/>` + GL('eye', 164, 144, 34, INKY)
-    + `<path d="M404 236Q402 196 408 176Q408 168 414 166Q408 160 409 150Q411 139 421 139T433 150Q434 160 428 166Q434 168 434 176Q440 196 438 236Z" fill="#1d0f2a"/><path d="M405 234Q403 196 409 176Q409 168 415 166" fill="none" stroke="#ffcf98" stroke-width="2.400"/><path d="M444 236V210H474V236ZM452 210v-7h14v7" fill="#1d0f2a" stroke="#1d0f2a" stroke-width="3"/>` + inkline('M444 211H474', '#ffcf98', 2.2)
-    + face(rect(-10, 236, 620, 70), 'url(#wn-p)') + face(rect(-10, 230, 620, 9), '#ffe6c4') + inkline('M-10 252H610', '#5a2a44', 2.4) + `</g><path d="M120 296L250 20H330L200 296ZM400 296L530 20H548L418 296Z" fill="#dfe6ff" opacity=".08"/></g>`;
+    + `${past}<path d="M120 296L250 20H330L200 296ZM400 296L530 20H548L418 296Z" fill="#dfe6ff" opacity=".08"/></g>`;
   return b + slab(rect(10, 298, 580, 16), 0, -5, '#ffe2a4', '#8a4438');
-})();
+};
 
 /* ---- the vestibule door, and the clock over it ---- */
 /** The clock in its case: behind a brass door with a keyhole, or with that door hanging open. */
@@ -947,8 +949,8 @@ const ROOM3 = {
         inside:{ name:"The steward's key", figure:stewardKey } } },
     { id:'window', icon:'🪟', name:'The Window', pos:POS3.window,
       desc:"Night, and every so often a lit platform slides past: the same station every time. It is not on the line.",
-      figure:ART.svg(600, 320, windowBody),
-      sprite:ART.sprite(POS3.window, 600, 320, windowBody) },
+      figure:ART.svg(600, 320, windowBody(station)),
+      sprite:ART.sprite(POS3.window, 600, 320, windowBody('')), stir:ART.sprite(POS3.window, 600, 320, stationPassing) },
     { id:'vestibule', icon:'🚪', name:'Vestibule Door', pos:POS3.vestibule, needs:'cabinet',
       desc:"The steward's key is in the vestibule clock. The door opens only at the hour the clock is set to, and only if it is the right one.",
       deadDesc:"The door to the engine is bolted, and its clock is locked behind a little brass door with a keyhole.",
@@ -1045,7 +1047,7 @@ function whistleBody(st) {
   const arm = (X, Y) => inkline(`M159 222L${X} ${Y}`, '#150c1c', 17, 'stroke-linecap="round"') + inkline(`M159 222L${X} ${Y}`, '#8a7a9c', 11, 'stroke-linecap="round"') + inkline(`M162 222L${X + 3} ${Y + 2}`, '#f0e4f4', 2.6, 'stroke-linecap="round"') + `<circle cx="159" cy="222" r="12" fill="#150c1c"/><circle cx="159" cy="222" r="9" fill="${GILT}"/><circle cx="${X}" cy="${Y}" r="16" fill="#150c1c"/><circle cx="${X}" cy="${Y}" r="13.500" fill="#cc3e32"/><path d="M${X + 9} ${Y - 5}A10 10 0 0 1 ${X + 2} ${Y + 10}" fill="none" stroke="#ffb09a" stroke-width="3" stroke-linecap="round"/>`;
   // worked, the regulator is thrown wide and the whistle is blowing
   b += st.solved ? arm(102, 122) + inkline('M72 8Q100 16 96 74', '#e8d3a0', 3) + [[66, -26, 30, 15], [94, -48, 38, 19], [130, -68, 46, 23]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f4ecf4" opacity=".7"/>`).join('')
-    : arm(194, 112) + inkline('M72 8Q92 20 90 62', '#e8d3a0', 3) + face(rect(84, 60, 12, 20), '#cc3e32') + (st.live ? `<ellipse class="steam" cx="58" cy="-20" rx="20" ry="10" fill="#f4ecf4" opacity=".5"/>` : '');
+    : arm(194, 112) + inkline('M72 8Q92 20 90 62', '#e8d3a0', 3) + face(rect(84, 60, 12, 20), '#cc3e32');
   // the road book, open on its shelf
   return b + slab(rect(12, 226, 98, 8), 4, 3, '#ffc98a', '#54283a') + `<path d="M16 174Q42 162 62 174Q82 162 108 174V224Q82 214 62 224Q42 214 16 224Z" fill="#150c1c"/><path d="M20 172Q44 162 62 173V218Q44 209 20 218Z" fill="#fff6e0"/><path d="M104 172Q80 162 62 173V218Q80 209 104 218Z" fill="#e8d3a8"/><path d="M28 186H40L48 177M28 203H50M73 184H84L93 192M73 202H96" fill="none" stroke="${INKY}" stroke-width="2.800"/>`;
 }
@@ -1107,6 +1109,7 @@ const ROOM4 = {
       deadDesc:"The whistle and the regulator. Go now and the train takes whatever road the junction is set to.",
       deadFigure:whistleShut,
       sprite:st=>ART.sprite(POS4.whistle, 240, 260, whistleBody(st)),
+      stir:st=>st.live && !st.solved ? ART.sprite(POS4.whistle, 240, 260, `<ellipse class="steam" cx="58" cy="-20" rx="20" ry="10" fill="#f4ecf4" opacity=".5"/>`) : '',
       puzzle:{ type:'pair', opens:'points', ends:[{ id:'loco-regulator', label:'Regulator' }, { id:'loco-book', label:'Road book' }], road:LAST_MILE, book:ROAD_BOOK,
         gm:'three stones: full. Tree leaning right: shut. Scarecrow in a hat: half. Somebody on the platform: shut, and whistle. Scarecrow with no hat: full. Two stones: half. The signal with the crown: full, and whistle',
         hints:[

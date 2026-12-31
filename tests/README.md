@@ -1,6 +1,6 @@
 # Tests
 
-Ten checks, all run straight from the repo with no build step.
+Eleven checks, all run straight from the repo with no build step.
 
 ```sh
 node tests/audit.js                 # static: the puzzle standard, enforced
@@ -15,6 +15,7 @@ node tests/onescreen.js             # live: nothing scrolls, at three window sha
 node tests/loading.js               # live: a story is downloaded when it is opened, and not before
 node tests/sound.js                 # live: every sound rendered and measured, and who plays what
 node tests/ending.js                # live: the five endings, frame by frame and all the way through
+node tests/stage.js                 # live: what moves in a room when nobody touches it, and what a slow computer is let off
 ```
 
 They can run side by side: give each its own server and say where it is.
@@ -47,8 +48,9 @@ Baron's shape, that the two bearings share one mark and pass clear of every
 other, and that nothing in the road book is without a near-twin that wants
 something else. Then it draws everything there is, shut, live and open: no shape
 may have a hole in it where a sum went wrong, an arrow has to go round the way
-its answer says, and nothing that moves may be on a part of a room that is only
-painted once. What a lock is said to be made of has to be something the styles
+its answer says, and nothing that moves may be on a part of a room, or in a thing
+standing in it, that is only painted once. No two movements may have one name,
+because only the second of them would ever be seen. What a lock is said to be made of has to be something the styles
 know, or it would turn up in brass without a word. It needs nothing but node.
 
 **`playthrough.js`** drives a real browser through every scenario from the
@@ -124,6 +126,18 @@ game is played to its last button: a film is not downloaded before the last
 room, everybody who joined is in it, the phones leave the sound to the screen,
 a press skips it, somebody who has asked for less movement is given stills, and
 a film that never arrives leaves a score card that tells the story in words.
+
+**`stage.js`** is about what a room does by itself. In the last room somebody
+walks across in front of the crew, and for some weeks nobody could see them:
+the film of it had been given the name of another. So it takes the picture with
+them in it and without, and asks where it got darker. What stirs of a thing has to stir
+when it should, over the room and not in it. And it plays at being a computer
+that is too slow, with made-up times: at sixty, thirty and twenty-four pictures
+a second a room that sways goes on swaying, at sixteen it comes to rest, from
+where it was and without a jump, and the next one never starts. Somebody who
+has asked for less movement gets none of it. And what a crew has not found yet
+is not to be seen, on the big screen or behind the words on a phone that is
+still typing its name.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked
 *wrong*. Wheels come back round, and what shows at the edges of a wheel's window

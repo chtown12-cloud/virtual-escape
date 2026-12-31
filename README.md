@@ -16,17 +16,17 @@ and race the clock.
 | ❄️ **Station Erebus** | Silent Antarctic research station | Something that thawed out of core E-9 |
 | 🚂 **The Midnight Special** | A 1927 express that never arrives | The Conductor, punching tickets nobody bought |
 
-Every scenario: 4 rooms, 11 to 17 locks, illustrated animated scenes (parallax,
-fog, snow, fireflies), discoverable glowing hotspots, an unseen
-monster delivered through narrative beats, and a synthesized soundscape in which
-every room has its own echo and half a dozen things that can happen in it (surf,
-gulls and a halyard on the mast; coolant in the pipes of a steel hall; thunder
-rolling round a tower; wind on a guy-wire; the joints in the rails). The monster
-has a sound of its own, and it is nearer in every room. Then there is the way
-out: half a minute of film, drawn, different in every story and with a tune of
-its own, in which everybody who joined gets away as themselves — and in which
-you see, once, what it was. No image or audio files — everything is generated
-in the browser.
+Every scenario: 4 rooms, 11 to 17 locks, drawn, moving scenes (rain, fog,
+snow, fireflies), discoverable glowing hotspots, an unseen monster delivered
+through narrative beats, and a synthesized soundscape in which every room has
+its own echo and half a dozen things that can happen in it (surf, gulls and a
+halyard on the mast; coolant in the pipes of a steel hall; thunder rolling
+round a tower; wind on a guy-wire; the joints in the rails). The monster has a
+sound of its own, and it is nearer in every room. Then there is the way out:
+half a minute of film, drawn, different in every story and with a tune of its
+own, in which everybody who joined gets away as themselves — and in which you
+see, once, what it was. No image or audio files — everything is generated in
+the browser.
 
 **How the puzzles work.** Every scenario is built the way a physical escape room is: locks that look like
 locks, and whatever opens each one somewhere else in the room. A padlock with
@@ -68,14 +68,14 @@ scenario with `?s=eldermoor`, `?s=prospero`, `?s=vorstag`, `?s=erebus`, or
 
 ### Playing together on phones (recommended for groups)
 
-One person shares their screen as usual. Press **BEGIN** and it shows a **QR
-code**: everyone else scans it and waits on their phone while the crew gathers,
-with the clock stopped. When the screen presses **START** the clock starts for
-everyone at once, and each phone gets a condensed, playable view of the same
-room. Anyone can open a puzzle and solve it, and **the solve lands for the whole
-team instantly**. The shared screen becomes the room — the
-scene, the timer, the sound — and doubles as a dispatch board showing who is
-working on what.
+One person shares their screen as usual. The button on a story's opening page
+("Wash ashore", for the wreck) brings up a **QR code**: everyone else scans it
+and waits on their phone while the crew gathers, with the clock stopped. When
+the screen presses **Start the game** the clock starts for everyone at once,
+and each phone gets a condensed, playable view of the same room. Anyone can
+open a puzzle and solve it, and **the solve lands for the whole team
+instantly**. The shared screen becomes the room — the scene, the timer, the
+sound — and doubles as a dispatch board showing who is working on what.
 
 This fixes the biggest problem with virtual escape rooms: instead of five people
 reading one screen over someone's shoulder, the crew can fan out exactly like a
@@ -87,12 +87,13 @@ physical room.
   working on what and who has drifted off.
 - **Can't scan?** The hub has a code box — open the game's address and type the
   six characters shown on the screen. Same result as the QR.
-- Late arrivals are fine: anyone who joins after START goes straight into the
-  room the crew is in, on the same clock. The 📱 button brings the code back.
+- Late arrivals are fine: anyone who joins once the clock is running goes straight
+  into the room the crew is in, on the same clock. The little code at the top
+  right of the screen brings the QR code back.
 - If the host's screen closes, phones notice within a second and offer to take
   over — on that phone, or on a laptop by opening the address and entering the
   code. Progress and the clock carry across untouched (a game that had not
-  started yet is picked up still waiting for START), and the warning clears
+  started yet is picked up still waiting to be started), and the warning clears
   itself if the host was only reloading.
 - Nobody is ever locked out: any number of people can join the same puzzle, and
   one person **can** solve alone.
@@ -157,9 +158,8 @@ read:
 
 **3.** Click **Publish**. That's it — start a game and the QR code works.
 
-The panel that shows the QR code also shows the connection state, so you can
-confirm it at a glance: **● live — solves sync instantly** means Firebase is
-connected.
+While that works, the panel with the QR code says nothing about it. If it does
+not, a red note on the shared screen says what is wrong and how to mend it.
 
 **If sync is ever unavailable** — rules not published yet, no network, or the
 game opened straight off disk — it silently falls back: first to the bundled
@@ -266,7 +266,7 @@ Answers per scenario, in solve order. 👥 marks the lock that takes two people.
 | 3 · The Dining Car | till **295** (two soups, a fish, two pies, three teas) → spirits cabinet **NIGHT** (the cocktail card's bottles in pouring order: square, flask, stubby, long, slim) → vestibule clock **3:10** (the platform clock of the station that keeps going past) |
 | 4 · The Locomotive | ground frame levers **1, 2, 4 and 5** pulled (the entry signal, both points over, the home signal: the road to the crown) → the last mile 👥 three stones **full**; tree leaning right **shut**; scarecrow in a hat **half**; somebody on the platform **shut, whistle**; scarecrow with no hat **full**; two stones **half**; the signal with the crown **full, whistle** (one sees them out of the window, the other has the road book) |
 
-Room transitions hold on a title card until the team clicks ENTER.
+Every room opens on a title card, and waits there until somebody presses **Go in**.
 
 ## Scoring / ratings
 

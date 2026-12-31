@@ -638,12 +638,13 @@ function breakerBody(solved) {
   }
   return b + lampOn(82, 160, 5.500, solved);
 }
+const TRACE = 'M36 50h38l8 -12 10 24 8 -12h94';
 function receiverBody(live, found) {
   const on = live ? '#8fe0a0' : '#4d6a5c';
   let b = `<defs>${fade('rc-a', [0, '#4d7a68'], [0.45, '#2f5048'], [1, '#172a30'])}${glow('rc-g', '#8fe0a0', 0.6)}</defs>`;
   if (live) b += `<ellipse cx="116" cy="50" rx="190" ry="92" fill="url(#rc-g)" opacity=".7"/>`;
   b += slab(rect(24, 172, 40, 12), 0, 0, '#0a0a16', '#0a0a16') + slab(rect(376, 172, 40, 12), 0, 0, '#0a0a16', '#0a0a16') + slab(rect(10, 12, 420, 162), 0, -10, '#b8dcc0', 'url(#rc-a)') + inkline('M10 13H430', '#e6fff0', 2.4, 'opacity=".7"') + dots([[20, 23], [420, 23], [20, 163], [420, 163]], 3, '#0c1420');
-  b += face(rect(24, 26, 184, 48), '#0c1420') + face(rect(30, 32, 172, 36), live ? '#0f3a22' : '#0a1a16') + (live ? `<path d="M36 50h38l8 -12 10 24 8 -12h94" fill="none" stroke="#b8ffc4" stroke-width="3.400" class="flick"/>` : '') + `<path d="M36 64L62 34" stroke="#fff" stroke-width="5" opacity=".1"/>`;
+  b += face(rect(24, 26, 184, 48), '#0c1420') + face(rect(30, 32, 172, 36), live ? '#0f3a22' : '#0a1a16') + (live ? `<path d="${TRACE}" fill="none" stroke="#b8ffc4" stroke-width="3.400" opacity=".45"/>` : '') + `<path d="M36 64L62 34" stroke="#fff" stroke-width="5" opacity=".1"/>`;
   b += some(5, (i) => `<path d="M222 ${32 + i * 11}h44" stroke="#0c1420" stroke-width="5"/>`);
   b += `<circle cx="86" cy="124" r="37" fill="#0c1420"/><circle cx="86" cy="122" r="31" fill="#8a6a34"/><path d="M57 114A31 31 0 0 1 108 101" fill="none" stroke="#ffe6a8" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="122" r="20" fill="#5a4420"/><path d="M86 122L${found ? 104 : 70} ${found ? 98 : 102}" stroke="${live ? '#fff6dc' : '#c9b48c'}" stroke-width="5" stroke-linecap="round"/>`;
   b += face(rect(284, 28, 134, 66), '#0c1420') + [0, 1, 2, 3, 4, 5].map(i => { const h = live ? (i < (found ? 6 : 2) ? 44 : 9) : 6; return `<rect x="${294 + i * 20}" y="${86 - h}" width="13" height="${h}" fill="${live ? (i < (found ? 6 : 2) ? '#8fe0a0' : '#3f7a56') : '#24403a'}"/>`; }).join('');
@@ -718,6 +719,7 @@ const ROOM2 = {
       desc:"The receiver, warm now, hissing like rain. Somewhere along the dial there is something that is not rain.",
       deadDesc:"The receiver. Cold, dark, and not connected to anything that is on.",
       sprite:st=>ART.sprite(POS2.receiver, 440, 196, receiverBody(st.live, st.solved)),
+      stir:st=>st.live ? ART.sprite(POS2.receiver, 440, 196, `<path class="flick" d="${TRACE}" fill="none" stroke="#b8ffc4" stroke-width="3.400"/>`) : '',
       puzzle:{ type:'tune', made:'green', opens:'printer', min:80, max:120, step:0.1, at:103.7, tol:0.3, start:86.2, unit:'kc',
         hints:[
           "There is no number to look up. Move the dial slowly and watch the row of lamps climb.",
