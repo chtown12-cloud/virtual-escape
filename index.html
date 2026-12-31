@@ -841,8 +841,8 @@ svg.glyph{display:block}
   background:linear-gradient(var(--drum-lo) 0 15%,var(--drum) 15% 85%,var(--drum-lo) 85%);color:var(--fig);
   font-family:var(--font-num);font-variant-numeric:lining-nums tabular-nums;font-weight:700;font-size:2.1rem;line-height:1}
 .lk-face::before,.lk-face::after{position:absolute;left:0;right:0;text-align:center;opacity:.5}
-.lk-face::before{content:attr(data-over);bottom:calc(85% + .02em)}
-.lk-face::after{content:attr(data-under);top:calc(85% + .02em)}
+.lk-face::before{content:attr(data-over);content:attr(data-over)/"";bottom:calc(85% + .02em)}      /* to be seen, and not read out */
+.lk-face::after{content:attr(data-under);content:attr(data-under)/"";top:calc(85% + .02em)}
 .lk-face>*{position:relative;filter:none}
 .lk-wheel.ringed .lk-face{box-shadow:inset 3px 3px 0 rgba(0,0,0,.45),0 0 0 4px var(--ring),0 0 0 5.5px rgba(0,0,0,.35)}
 .lk-wheel.ringed{gap:10px}
