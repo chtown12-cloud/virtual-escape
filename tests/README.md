@@ -152,12 +152,21 @@ room alone for eleven minutes, on a clock that is hurried, and asks of
 everything that is seen whether it was heard, and in the same place. It holds on
 to the rings while reports come in, and taps one in the middle of a report.
 
-In the last room somebody walks across in front of the crew, and for some weeks
-nobody could see them: the film of it had been given the name of another. So it
-takes the picture with them in it and without, and asks where it got darker; and
-it makes sure that they wait until the crew has read where it is. What stirs of
-a thing has to stir when it should, over the room and not in it. And it plays at
-being a computer that is too slow, with made-up times: at sixty, thirty and
+A room is empty when you look at it, and somebody is in it for one flash after
+something has been found. So it opens every lock in every room, on the hurried
+clock and with three kinds of luck, and asks of every flash: was there nobody
+before it, are they in the light of it, are they gone with the next, was it
+heard, is it over in the end, and were there ever more than three in a second.
+They wait while anybody is reading, and whatever is being opened stops them; the
+line about them is only told to a crew that has seen them; and the button to the
+next room comes after the last of it, but it always comes. Then it takes the
+picture of every place they are drawn in, with them and without, and counts what
+is not the same, because for some weeks somebody walked across the last room and
+could not be seen, and nothing here noticed. And it has the browser say what it
+painted: each light once, and the room not at all, nor anything large for the
+dark that closes in as the hour runs out. Phones never show anybody. What stirs
+of a thing has to stir when it should, over the room and not in it. And it plays
+at being a computer that is too slow, with made-up times: at sixty, thirty and
 twenty-four pictures a second a room that sways goes on swaying, at sixteen it
 comes to rest, from where it was and without a jump, and the next one never
 starts. Somebody who has asked for less movement gets none of it. And what a
@@ -208,7 +217,8 @@ beside the lock when there is no room under it, so that nothing has to be made
 small; a lock with two ends is tried with one of them showing and with both),
 and a story beat raised mid-puzzle, which has to wait rather than land on top of
 the clue. The words at the end of a room wait in the same way: the last lock is
-still in front of everybody when they are ready.
+still in front of everybody when they are ready, and when it is out of the way
+there is somebody to be seen first.
 A phone is the exception: it is in somebody's hand, so what does not fit may be
 scrolled to, and has to be reachable.
 One check there is not about scrolling but about the same layer: two rooms

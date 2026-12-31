@@ -103,6 +103,7 @@ button{font-family:var(--font-body);cursor:pointer}
 @keyframes shakeS{0%,100%{translate:0}20%{translate:-14px}40%{translate:12px}60%{translate:-9px}80%{translate:7px}}
 #scene, #scene svg{position:absolute;inset:0;width:100%;height:100%}
 #scene>.still,#scene>.air{will-change:transform}      /* a sheet each: what moves is painted without the room behind it */
+#scene{isolation:isolate}      /* light that falls in here stays in here: without it the rings and the words above are painted again for every flash */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #hotspots{position:absolute;inset:0;z-index:6}
 
@@ -144,7 +145,8 @@ button{font-family:var(--font-body);cursor:pointer}
    game, instead of the red snapping on at five minutes and never moving again. */
 #vignette::after{content:"";position:absolute;inset:0;
   background:radial-gradient(ellipse at 50% 46%, transparent 38%, rgba(10,0,0,.82) 100%);
-  opacity:var(--tight,0);transition:opacity 2.4s linear}
+  opacity:var(--tight,0);transition:opacity 2.4s linear;
+  will-change:opacity}      /* it moves in a little every few seconds: without a layer to itself, everything around the picture is painted again every time it starts and stops */
 #vignette.pulse{animation:vigpulse 1.05s ease-in-out infinite}
 @keyframes vigpulse{0%,100%{opacity:.85}50%{opacity:1}}
 #redflash{position:fixed;inset:0;pointer-events:none;z-index:31;background:radial-gradient(ellipse at center, rgba(160,30,10,.28), rgba(90,10,0,.5));opacity:0;transition:opacity .5s}
@@ -541,7 +543,7 @@ body.film-over #film-bars::before,body.film-over #film-bars::after{height:0}
 #film-skip{position:fixed;right:22px;bottom:calc(3.5vh - 14px);z-index:76;opacity:0;pointer-events:none;transition:opacity .5s}
 body.film:not(.film-over) #film-skip{opacity:.75;pointer-events:auto}
 #film-skip:hover,#film-skip:focus-visible{opacity:1 !important}
-body.film :is(#hotspots,#players,#objective,#credits,#passing){display:none}
+body.film :is(#hotspots,#players,#objective,#credits){display:none}
 #room-complete.leaving{opacity:0;pointer-events:none;animation:none;transition:opacity .7s}      /* the words and the button go out; the picture behind them stays */
 body.film #hud{background:none;pointer-events:none;z-index:75}
 body.film #hud>*{visibility:hidden}
@@ -568,14 +570,26 @@ body.phone.film #phone-scene{width:100%;height:100%}
   background:linear-gradient(0deg,rgba(0,0,0,.94) 46%,rgba(0,0,0,.7) 72%,transparent);animation:cardin .6s ease-out}
 #room-complete p{margin-bottom:.9em;font-size:clamp(1.1rem,1.5vw,1.4rem);line-height:1.42;color:#f9efd9;text-wrap:balance}
 #room-complete .big-btn{pointer-events:auto}
-body.looking #room-complete{visibility:hidden;animation:none}      /* the last lock is still in front of them: this waits until they look up */
+body:is(.looking,.holding) #room-complete{visibility:hidden;animation:none}      /* the last lock is still in front of them, or somebody is about to be seen: this waits */
 
-/* Somebody is standing in every room. Open a lock, and they are standing
-   somewhere else. They do not fade out of one place and into the next: you look
-   up and it has happened, in the same painting of the room as the lock itself.
-   The fade cost a second painting of all of it, a second and a half after every
-   lock, when nothing at all was going on. */
-:is(#scene,#phone-scene) .lurk:not(.here){display:none}
+/* Somebody is in every room, and is never seen standing in it. They are in the
+   drawing (.lurk), hidden, in a different place for every lock; what is seen of
+   them is seen by a flash of light, and is gone at the next (SIGHT, below).
+   .since is anything else that is only there once so many locks are open. */
+#scene .lurk{visibility:hidden}
+#scene .lurk clipPath *{visibility:visible}      /* or it would clip to nothing */
+#phone-scene .lurk,:is(#scene,#phone-scene) .since:not(.here){display:none}
+body.looking .since *{animation-play-state:paused !important}      /* what happens when a lock opens can wait until somebody is watching */
+/* The light of the flash, and whoever it finds. Each is a sheet of its own over
+   the picture, painted beforehand at next to no strength; after that only how
+   much there is of it changes, and the room itself is never painted again.
+   Light put on this way leaves what is black black. */
+#scene>.still{will-change:opacity}      /* a layer to itself, always: or hanging the light in front of it, and taking it down, has all of it painted again */
+#scene>.glare,#scene>.found{position:absolute;opacity:.004;will-change:opacity;pointer-events:none}
+#scene>.glare{inset:0;overflow:hidden;mix-blend-mode:color-dodge}
+#scene>.glare i{position:absolute;inset:0;will-change:transform}
+#scene>.found:not(.late) .them{filter:brightness(.45)}      /* they are a hole in the light, not something it falls on */
+#scene>.found *{animation:none !important}
 /* ---------- shared SVG scene animation classes ---------- */
 .wave{transform-box:fill-box}
 .w1{animation:waveX 8s ease-in-out infinite alternate}
@@ -587,8 +601,6 @@ body.looking #room-complete{visibility:hidden;animation:none}      /* the last l
 @keyframes swing{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 .flick{animation:dialflick 3.4s infinite}
 @keyframes dialflick{0%,100%{opacity:1}71%{opacity:1}73%{opacity:.3}75%{opacity:1}82%{opacity:.55}84%{opacity:1}}
-.win-shadow{animation:winshadow 47s linear infinite}
-@keyframes winshadow{0%,91%{transform:translateX(-90px);opacity:0}92.5%{opacity:.85}95%{transform:translateX(300px);opacity:.85}96%,100%{transform:translateX(300px);opacity:0}}
 .eyes{animation:eyeblink 53s linear infinite}
 @keyframes eyeblink{0%,93%{opacity:0}94%{opacity:.75}95.5%{opacity:.75}96%{opacity:0}97%{opacity:.6}98%,100%{opacity:0}}
 @keyframes fogdrift{from{transform:translateX(-120px)}to{transform:translateX(120px)}}
@@ -681,22 +693,6 @@ body.at-rest #stage #scene,body.at-rest #stage #hotspots{animation:none}
 .ptoken.shown{opacity:1}
 .ptoken .pe{font-size:20px}
 .ptoken.idle{opacity:.5;filter:saturate(.5)}
-/* Somebody crossing between you and the room, too near to be seen sharp: a
-   head, and shoulders under it. Sits above the scene and the particles but
-   below the hotspots, and never takes a click. */
-#passing{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0}
-#passing.go{animation:crossing 2.6s ease-in-out}
-#passing::before{content:"";position:absolute;top:0;left:0;width:30%;height:112%;transform:skewX(-3deg);
-  background:radial-gradient(closest-side,rgba(10,7,22,.9) 40%,rgba(10,7,22,0)) 50% 12%/36% 27% no-repeat,
-    radial-gradient(closest-side,rgba(10,7,22,.9) 52%,rgba(10,7,22,0)) 50% 0/100% 190% no-repeat}
-@keyframes crossing{0%{opacity:0;transform:translateX(-22%)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(118%)}}
-/* Somebody bends over a thing you had finished with. The thing itself used to
-   go and come back, three times in two seconds, and that is what a picture
-   does that is broken. A shadow is not in the picture: it is in the room. */
-#shade{position:absolute;pointer-events:none;z-index:5;opacity:0;background:radial-gradient(closest-side,rgba(7,5,18,.96) 30%,rgba(7,5,18,.62) 60%,rgba(7,5,18,0))}
-#shade.go{animation:bendover 2.4s ease-in-out}
-@keyframes bendover{0%{opacity:0;transform:translate(-9%,-26%)}34%,60%{opacity:1;transform:none}100%{opacity:0;transform:translate(7%,-20%)}}
-@media (prefers-reduced-motion: reduce){ #shade.go{animation-name:slowdip} }
 /* The lights fail for a moment and find themselves again. Twice, and then
    slowly up: once is what a picture does when it has caught, and a lamp never
    does it only once. A dark sheet that comes and goes, so nothing is painted. */
@@ -763,9 +759,7 @@ body.at-rest #stage #scene,body.at-rest #stage #hotspots{animation:none}
   /* the whole stage holds still too — this is the motion most likely to
      actually make somebody feel unwell over a 45-minute game */
   [class*="motion-"] #scene,[class*="motion-"] #hotspots{animation:none !important}
-  #passing.go{animation-name:inplace}       /* and nobody walks across it: they are there, and then they are not */
 }
-@keyframes inplace{0%,100%{opacity:0;transform:translateX(34%)}30%,60%{opacity:.8;transform:translateX(34%)}}
 
 /* ---------- gathering ----------
    The room is already built behind this, so it shows: watching the crew come
@@ -1299,8 +1293,6 @@ b.bad{color:var(--bad);font-weight:inherit}
   <div id="stage">
     <div id="scene"></div>
     <canvas id="fx" width="1600" height="900"></canvas>
-    <div id="passing"></div>
-    <div id="shade"></div>
     <div id="dip"></div>
     <div id="hotspots"></div>
     <div id="players"></div>
@@ -1439,9 +1431,16 @@ let roomEventTimer=null;
 /** Do it again from the start, even if it is still at it. */
 const again=(el,cls)=>{ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const ROOM_VFX = {
-  dim(){ again($('dip'),'go'); },
+  dim(){ SIGHT.lit=Date.now(); again($('dip'),'go'); },
   shake(){ again($('stage'),'jolt'); },
-  shadow(){ again($('passing'),'go'); },
+  /** Somebody is about, and will be seen before long. */
+  shadow(){ SIGHT.nobody=true; expect(); },
+  /** A flash with nobody in it. It is only weather. */
+  strike(){
+    if(SIGHT.run || !inView() || Date.now()-SIGHT.lit<1000) return;
+    const l=lightHere(), g=glare([800,200],l,.55); SIGHT.lit=Date.now()+LEAD;
+    setTimeout(()=>{ if(g.isConnected) flash(l,g,null,null,.5); },LEAD);
+  },
   /** Out of the thing that is sparking: an object of the room, or a point in its picture. Otherwise somewhere up in the wiring. */
   sparks(on){
     const o=typeof on==='string'&&currentRoom().objects.find(x=>x.id===on), hue=(ACTIVE.flare&&ACTIVE.flare.hue)||[255,200,120], r=Math.random;
@@ -1486,9 +1485,9 @@ function startRoomEvents(idx){
   let itAt=Date.now()+(80+Math.random()*70)*1000;
   const gap=()=>(5600+Math.random()*6200)*(1-0.36*pressure());
   const next=()=>{
-    if(!S.finished){
+    if(!S.finished && !SIGHT.run){                         // while there is somebody in it, the room holds its breath
       const k=pressure();
-      if(Date.now()>itAt && !beatShowing && !directorBusy){
+      if(Date.now()>itAt && !beatShowing && !directorBusy && Date.now()-SIGHT.heard>60000){
         SOUND.it(NEARNESS[idx]||.5);
         itAt=Date.now()+(130+Math.random()*110)*1000*(1-0.4*k);
       } else {
@@ -1496,8 +1495,8 @@ function startRoomEvents(idx){
         let at=Math.random()*all; const ev=from.find(x=>(at-=x.w||1)<0);
         if(ev){
           recent.push(ev.s); if(recent.length>Math.max(1,things.length-3)) recent.shift();
-          SOUND.play(ev.s,ev);
-          if(ev.v) playRoomVfx(ev.v,ev.on);      // ...and let it be seen, not just heard
+          if(ev.v) playRoomVfx(ev.v,ev.on);      // let it be seen, not just heard...
+          setTimeout(()=>SOUND.play(ev.s,ev), ev.v==='strike'?LEAD+80+900*ev.far:0);      // ...and lightning is seen first
         }
       }
     }
@@ -1865,9 +1864,9 @@ function pressure(){
 /* ---------- the director: things that happen TO you ----------
    The threat in all five of these stories used to be pure implication for
    forty-five minutes. Three times a game, something intrudes: the lights
-   fail, something crosses the room, or a clue you had already settled is
-   found disturbed. Each is a composite of effects the game already had,
-   plus a line in the scenario's own voice. */
+   fail, somebody is seen who is not there a moment later, or a clue you had
+   already settled is found disturbed. Each is a composite of effects the
+   game already had, plus a line in the scenario's own voice. */
 let directorBusy=false;
 const DIRECTOR={
   blackout(done){
@@ -1880,17 +1879,14 @@ const DIRECTOR={
       done();
     }, CALM?900:2300);
   },
-  passing(done){
-    playRoomVfx('shadow');
-    SOUND.it(.8,{cross:true});          // from one side of the room to the other
-    setTimeout(()=>{ playRoomVfx('surge'); done(); }, 1600);
+  passing(done){                        // seen going by, before anybody has touched anything
+    SIGHT.finds=1; appear([[placeAt(opened(currentRoom()))],null],seen=>{ if(!seen) SIGHT.due=0; done(seen); });
   },
   tamper(done){
-    // something you had already settled, and somebody else is at it
+    // something you had already settled, and somebody else has been at it: heard there, and nobody to be seen
     const had=currentRoom().objects.filter(o=>S.solved.has(o.id));
     const o=had[Math.floor(Math.random()*had.length)];
-    if(o){ const b=boxOf(o); $('shade').style.cssText=`left:${b.x-b.w*.35}px;top:${b.y-b.h*.35}px;width:${b.w*1.7}px;height:${b.h*1.7}px`; again($('shade'),'go'); }
-    SOUND.it(.55,{at:o?panOf(o):0});    // where it is, not where you are
+    SOUND.it(.55,{at:o?panOf(o):0}); SIGHT.heard=Date.now();
     playRoomVfx('dim');
     setTimeout(done,1300);
   },
@@ -1898,7 +1894,7 @@ const DIRECTOR={
 const INTRUSION_FX={squeeze:'blackout', arrival:'passing', midroom:'tamper'};
 const INTRUSION_GAP=75*1000;         // never two on top of each other
 function directorCheck(){
-  if(S.isPhone||!S.started||S.finished||S.overtime||directorBusy) return;
+  if(S.isPhone||!S.started||S.finished||S.overtime||directorBusy||SIGHT.run) return;
   if(beatShowing || $('room-card')) return;                    // still being told where they are
   if(!$('overlay').classList.contains('hidden')) return;      // someone is working
   if(!$('room-complete').classList.contains('hidden')) return; // the room is won
@@ -1914,7 +1910,195 @@ function directorCheck(){
   else if(!S.staged.midroom && S.roomIndex>0 && doneHere>=Math.ceil(puz.length/2)) cue='midroom';
   if(!cue||!cues[cue]) return;
   S.staged[cue]=true; S.lastIntrusion=Date.now(); directorBusy=true;
-  DIRECTOR[INTRUSION_FX[cue]](()=>{ directorBusy=false; showBeat(cues[cue],null); });
+  DIRECTOR[INTRUSION_FX[cue]](seen=>{
+    directorBusy=false;
+    if(seen===false){ S.staged[cue]=false; S.lastIntrusion=0; }      // somebody turned away before there was anything to be seen: another time
+    else showBeat(cues[cue],null);
+  });
+}
+
+/* ---------- somebody is in here ----------
+   There used to be somebody standing in every room, in plain sight, for as
+   long as the crew was in it. That is a portrait. It is frightening once.
+
+   Now a room is empty when you look at it. Find something, and a few seconds
+   after you have looked up the light goes: lightning, a lamp beside the line,
+   the power. For as long as that lasts there is somebody in it, and where you
+   had been looking all along. Then it is dark, and you could not swear to it.
+   The next flash shows the same place with nobody there.
+
+   Not every flash finds somebody, so that nobody can count on it. The last lock
+   of a room always does, and there they come nearer from one to the next.
+
+   They are drawn in with the room (`.lurk`, by how many locks are open) and
+   never shown there: showing them would have the browser paint all of it again,
+   and the picture would catch. They are cut out of it instead. */
+const TRACE=.1;                      // how much of them is left when the light has gone: enough to wonder about
+/* What each kind of light does, as [ms, how much]. `glare` is the light. `dark`
+   is what an eye sees after it, or the power being off. `who` is how much there
+   is to be seen of whoever is there. `gap` is how long it is to the next one: so
+   long, and up to so much longer. Never more than three flashes in a second:
+   past that it is dangerous to some people, and tests/stage.js counts them. */
+const LIGHTS={
+  // lightning: twice in a quarter of a second, and then you are blind
+  bolt:{ glare:[[0,0],[40,1],[130,.22],[200,.95],[340,.7],[950,0]], dark:[[0,0],[340,0],[800,.5],[1400,.42],[2700,0]], who:[[0,1],[420,1],[1200,TRACE]], gap:[2700,1900] },
+  // the sky, when it flares: up in no time, and a good while going down
+  sky:{ glare:[[0,0],[110,.9],[260,.5],[430,1],[900,.7],[1900,0]], dark:[[0,0],[800,0],[1700,.4],[3000,0]], who:[[0,1],[1000,1],[1750,TRACE]], gap:[3000,1700] },
+  // the lamps in the carriage go down, and the ones beside the line come by: in at one end, and out at the other
+  lamp:{ out:[[0,0],[90,.6],[190,.35],[320,.86],[1200,.86]], slide:820, glare:[[0,1],[820,1],[821,0]], dark:[[0,.86],[230,.12],[520,.12],[820,.86]], who:[[0,1],[560,1],[900,TRACE]], gap:[1350,450], back:[[0,.86],[60,.5],[150,.74],[900,0]] },
+  // the power: it goes, and stays gone, and what comes on for a moment is not the lamps
+  power:{ out:[[0,0],[40,.9],[180,.62],[220,.92],[1150,.92]], glare:[[0,0],[20,.9],[110,.9],[130,0],[330,0],[350,1],[640,.8],[680,0]], dark:[[0,.92],[20,.08],[110,.08],[130,.92],[330,.92],[350,0],[640,.1],[680,.92]],
+    who:[[0,1],[640,1],[1000,TRACE]], gap:[1250,650], back:[[0,.92],[40,.4],[130,.8],[420,.3],[1100,0]] },
+  // and for somebody who has asked for less movement: it gets light, slowly, and slowly dark
+  slow:{ glare:[[0,0],[1100,.6],[2000,.6],[3600,0]], dark:[[0,0],[4200,0]], who:[[0,0],[900,1],[2100,1],[3600,TRACE]], gap:[4200,900] },
+};
+/* What shines by itself (data-late) is not seen by the light, but when it has gone: it looks, it blinks, and it is not there. */
+const LATE=[[0,0],[560,0],[720,1],[1500,1],[1540,0],[1640,0],[1680,1],[2500,1],[2540,0]];
+const lasts=list=>list[list.length-1][0];
+const LOUDER=1.7;                    // what is heard with a flash that finds somebody, beside one that does not
+const LEAD=420;                      // how long a flash is got ready for: time enough for all of it to be painted before there is any of it to be seen
+const SIGHT={ finds:0, looked:false, due:0, need:0, since:0, nobody:false, heard:0, lit:0, held:0, run:null };      // lit: when the light in the room last did anything
+const opened=room=>room.objects.filter(o=>o.puzzle&&S.solved.has(o.id)).length;
+/** A new room: nothing found in it yet, and nobody seen. */
+function freshRoom(){ standDown(); hold(false); Object.assign(SIGHT,{finds:0,looked:false,due:0,since:0,nobody:false}); }
+/** A clue that somebody has looked at, or a lock that has opened, on whatever device: now there may be something to be seen. */
+function lookedAt(){
+  if(S.isPhone) return;
+  const room=currentRoom(), n=opened(room), seats=(window.NET&&NET.state&&NET.state.seats)||{};
+  if(n || room.objects.some(o=>(seats[o.id]||[]).length)) SIGHT.looked=true;
+  const finds=n+(SIGHT.looked?1:0);
+  if(finds>SIGHT.finds){ SIGHT.finds=finds; expect(); }
+}
+/** Soon, but nobody can say when: some seconds from now, and then once there has been nothing in front of the room for a moment.
+    With the last lock open there is a button to the next room, so then it is at once. */
+function expect(){
+  const won=currentRoom().objects.every(o=>!o.puzzle||S.solved.has(o.id));
+  SIGHT.due=Date.now()+(won?200:1000+Math.random()*4000); SIGHT.need=won?500+Math.random()*400:1000+Math.random()*2400;
+  if(won) hold(true);
+}
+/** Every lock is open, and there are words and a button about that along the bottom of the room: not before it has been seen who else is in it. */
+const hold=yes=>{ if(yes) SIGHT.held=Date.now(); document.body.classList.toggle('holding',yes); };
+/** Is anybody looking at the room, or at something in front of it? */
+const inView=()=>S.started && !S.finished && !document.hidden && !beatShowing && !$('room-card') && !examining() && $('qr-panel').classList.contains('hidden');
+function lookOut(){
+  const now=Date.now();
+  if(S.isPhone) return;
+  if(!inView()){ if(SIGHT.since){ SIGHT.since=0; SIGHT.need*=.6; } return; }      // gone again before anything happened: not so long next time
+  SIGHT.since=SIGHT.since||now;
+  if(now-Math.max(SIGHT.since,SIGHT.held)>16000) hold(false);      // whatever it is that has not happened: nobody is left without a way on
+  if(SIGHT.due && !SIGHT.run && !directorBusy && now>SIGHT.due && now-SIGHT.since>SIGHT.need && now-SIGHT.lit>1000){ SIGHT.due=0; appear(plan()); }
+}
+/** Where they are drawn, with `n` locks open. */
+const placeAt=n=>Math.max(...[...document.querySelectorAll('#scene .lurk')].map(e=>+e.dataset.at).filter(a=>a<=n));
+/** What the next few flashes will find, one after the other: them, in one of their places, or nobody. */
+function plan(){
+  const room=currentRoom(), n=opened(room), at=placeAt(n), was=placeAt(n-1);
+  if(n===room.objects.filter(o=>o.puzzle).length){
+    const steps=[...new Set([...document.querySelectorAll(`#scene .lurk[data-at="${at}"][data-step]`)].map(e=>e.dataset.step))].sort();
+    return [...(steps.length ? steps.map(k=>[at,k]) : was<at ? [[was],[at]] : [[at]]), null];
+  }
+  const r=Math.random(), nobody=r<.2 && SIGHT.finds>1 && !SIGHT.nobody;
+  SIGHT.nobody=nobody;
+  return nobody ? [null] : r<.45 ? [null,[at],null] : [[at],null];
+}
+/**
+ * Whoever is in one of their places, cut out of the picture: every drawing of
+ * them that belongs to it and, where something stands in front of them, that
+ * too, but only as far as they are behind it.
+ */
+function cutting([at,step]){
+  const mine=[...document.querySelectorAll(`#scene .lurk[data-at="${at}"]`)].filter(e=>!e.dataset.step||step==null||e.dataset.step===step);
+  if(!mine.length) return null;
+  const svg=mine[0].ownerSVGElement, o=svg.getBoundingClientRect(), k=1600/o.width;
+  const box=e=>{ const q=e.getBoundingClientRect(); return q.width&&q.height ? [(q.left-o.left)*k,(q.top-o.top)*k,(q.right-o.left)*k,(q.bottom-o.top)*k] : null; };
+  const [l,t,r,b]=mine.map(box).filter(Boolean).reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[2]),Math.max(a[3],q[3])]);
+  const x=Math.max(0,Math.floor(l-10)), y=Math.max(0,Math.floor(t-10)), w=Math.min(1600,Math.ceil(r+10))-x, h=Math.min(900,Math.ceil(b+10))-y;
+  const make=(name,how={})=>{ const e=document.createElementNS('http://www.w3.org/2000/svg',name); Object.entries(how).forEach(([a,v])=>e.setAttribute(a,v)); return e; };
+  /** A copy of a drawing, in whatever it was drawn inside of. `solid`: its shape only. */
+  const copy=(e,solid)=>{
+    let one=e.cloneNode(true);
+    one.querySelectorAll('.lurk').forEach(q=>{ if(q.dataset.at!==String(at)) q.remove(); });
+    [one,...one.querySelectorAll('*')].forEach(q=>{ q.removeAttribute('id'); q.classList.remove('lurk'); if(solid) q.removeAttribute('opacity'); });
+    for(let p=e.parentNode;p!==svg;p=p.parentNode){ const g=p.cloneNode(false); g.removeAttribute('id'); g.classList.remove('lurk'); g.append(one); one=g; }
+    return one;
+  };
+  const pic=make('svg',{viewBox:`${x} ${y} ${w} ${h}`}), shape=make('mask',{id:'cut-'+(++cutting.n),maskUnits:'userSpaceOnUse',x,y,width:w,height:h,style:'mask-type:alpha'});
+  pic.append(shape); mine.forEach(e=>shape.append(copy(e,true)));
+  let front=null;
+  const next=e=>{
+    if(mine.includes(e)){ const it=make('g',{class:'them'}); it.append(copy(e)); pic.append(it); front=null; return; }
+    if(e.classList.contains('lurk')) return;
+    const q=box(e); if(!q||q[0]>r||q[2]<l||q[1]>b||q[3]<t) return;
+    if(!front) pic.append(front=make('g',{mask:`url(#${shape.id})`}));
+    front.append(copy(e));
+  };
+  next(mine[0]);
+  for(let e=mine[0];e!==svg;e=e.parentNode) for(let q=e.nextElementSibling;q;q=q.nextElementSibling) next(q);      // painted later is in front
+  const el=document.createElement('div'); el.className='found';
+  el.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`; el.append(pic); el.at=[x+w/2,y+h/2]; el.late=mine.some(e=>e.dataset.late);
+  if(el.late) el.classList.add('late');
+  return el;
+}
+cutting.n=0;
+/** More of a sheet, and less of it, as the list says: [ms, how much]. */
+const comeAndGo=(el,list,then)=>{ const long=lasts(list), a=el.animate(list.map(([t,v])=>({opacity:v,offset:t/long})),{duration:long,fill:'forwards'}); if(then) a.onfinish=then; return a; };
+/** The dark in front of the room. It stays as it was left, until it is lifted. */
+let night=null;
+function darken(list){ const was=night, a=night=comeAndGo($('dip'),list,()=>{ if(night===a && !list[list.length-1][1]){ night=null; a.cancel(); } }); if(was) was.cancel(); }
+/** The light of a flash, ready to go: brightest round [x,y]. */
+function glare([x,y],light,much=1){
+  const el=document.createElement('div'), c=k=>`rgb(${light.c.map(v=>Math.round(v*k*much))})`; el.className='glare';
+  el.innerHTML=`<i style="background:${LIGHTS[light.k].slide&&!CALM ? `linear-gradient(97deg,transparent 12%,${c(.8)} 40%,${c(1)} 50%,${c(.8)} 60%,transparent 88%)` : `radial-gradient(1300px 900px at ${x}px ${y}px,${c(1)},${c(.82)} 45%,${c(.5)})`}"></i>`;
+  $('scene').append(el); return el;
+}
+const kindOf=light=>LIGHTS[CALM?'slow':light.k];
+/** The flash itself. `who` is to be seen by it; `gone` was there at the last one. */
+function flash(light,sheet,who,gone,much=1){
+  const how=kindOf(light), ms=how.slide; SIGHT.lit=Date.now();
+  comeAndGo(sheet,how.glare,()=>sheet.remove());
+  if(ms) sheet.firstChild.animate([{transform:'translateX(115%)'},{transform:'translateX(-115%)'}],{duration:ms,fill:'both'});
+  if(!CALM) darken(how.dark.map(([t,v])=>[t,v*much]));
+  if(gone) comeAndGo(gone,[[0,TRACE],[60,0]],()=>gone.remove());
+  if(who) comeAndGo(who,who.late&&!CALM ? LATE : how.who);
+}
+const lightHere=()=>ACTIVE.strikes[S.roomIndex];
+/** Flash after flash, and what each of them finds: [place, step] of theirs, or nobody. */
+function appear(steps,done=()=>{}){
+  const light=lightHere(), how=kindOf(light), near=NEARNESS[S.roomIndex]||.5, run=SIGHT.run={timers:[],done,seen:false}, at=(ms,fn)=>run.timers.push(setTimeout(fn,ms));
+  const cuts=steps.map(s=>s&&cutting(s)), who=i=>cuts[i]||cuts[i-1]||cuts[i+1]||cutting([placeAt(opened(currentRoom()))]), sheets=[];
+  let t=LEAD, last=0;
+  cuts.forEach((c,i)=>{ if(c){ $('scene').append(c); last=i; } });
+  if(how.out){ at(t,()=>{ darken(how.out); if(!how.slide) SOUND.blackout(t-LEAD,null,(ACTIVE.intrusions||{}).keeps); }); t+=lasts(how.out)+Math.random()*500; }
+  steps.forEach((step,i)=>{
+    const where=who(i).at, pan=Math.max(-.9,Math.min(.9,where[0]/800-1)), nearer=cuts[i]&&cuts[i+1];
+    at(t-LEAD,()=>{ sheets[i]=glare(where,light); });
+    if(how.slide) at(t-300,()=>{ if(inView()) SOUND.play(light.s,{at:.9,to:-.9,over:1.5,far:step?.03:.12,gain:step?LOUDER:1}); });      // it is heard coming
+    at(t,()=>{
+      if(!inView()) return standDown();
+      flash(light,sheets[i],cuts[i],cuts[i-1]);
+      if(!how.slide) SOUND.play(step&&light.hit||light.s,{at:how.out?pan:0,far:step?.03:.35,gain:step?LOUDER:1});
+      if(!step) return;
+      run.seen=true;
+      if(i===last && i && cuts[i-1]) playRoomVfx('shake');       // that was too close
+    });
+    if(i===last && cuts[i]){
+      at(t+(CALM?2600:1000),()=>{ SOUND.it(near,{at:pan}); SIGHT.heard=Date.now(); });      // and in the dark you hear it
+      at(t+lasts(how.who)+100,()=>hold(false));
+    }
+    t+= nearer ? how.gap[0]*(how.out?1:.6) : how.gap[0]+Math.random()*how.gap[1];       // and when they are coming nearer, they do not wait
+  });
+  if(how.back){ at(t,()=>darken(how.back)); t+=lasts(how.back); }
+  at(t,()=>standDown(true));
+}
+/** Whatever was going on in the room stops: because it is `over`, or because somebody has turned away from it. */
+function standDown(over){
+  const run=SIGHT.run; if(!run) return;
+  SIGHT.run=null; run.timers.forEach(clearTimeout);
+  if(!over && night) darken([[0,+getComputedStyle($('dip')).opacity],[250,0]]);
+  document.querySelectorAll('#scene>.glare').forEach(e=>e.remove());
+  document.querySelectorAll('#scene>.found').forEach(e=>{ e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:180,fill:'forwards'}).onfinish=()=>e.remove(); });
+  if(over || run.seen) hold(false); else SIGHT.due=Date.now()+600;       // they have not seen anything yet
+  run.done(run.seen);
 }
 
 /* Everything that only needs to move slowly. */
@@ -1929,6 +2113,7 @@ setInterval(()=>{
 const put=(el,text)=>{ if(el.textContent!==text) el.textContent=text; };
 function tick(){
   if(!S.started||S.finished) return;
+  lookOut();
   const used=elapsedSec()+S.penaltySec, remaining=START_SECONDS-used, t=$('timer');
   if(!S.overtime && remaining<=0){ t.textContent='0:00'; return gameOver(); }
   if(!S.overtime){
@@ -2152,10 +2337,10 @@ function sceneSvg(room){
   return S.isPhone||document.body.classList.contains('joining') ? sheet(`${svg.back}${sp}${svg.front||''}<g class="atmo">${air}</g>`,'still')
     : sheet(svg.back+sp+(svg.front||''),'still')+sheet(air,'atmo air');
 }
-/** Whoever is standing in the room moves when a lock opens: each drawing of them says after how many. */
-function lurk(root,room){
-  const n=room.objects.filter(o=>o.puzzle&&S.solved.has(o.id)).length, all=[...root.querySelectorAll('.lurk')], at=Math.max(...all.map(e=>+e.dataset.at).filter(a=>a<=n));
-  all.forEach(e=>e.classList.toggle('here',+e.dataset.at===at));
+/** What is only in the room from so many locks on (data-at), or until so many are open (data-to). */
+function since(root,room){
+  const n=opened(room);
+  root.querySelectorAll('.since').forEach(e=>e.classList.toggle('here',n>=+e.dataset.at && n<=+(e.dataset.to||99)));
 }
 /** What this room sounds like: what never stops in it, and what it does to everything else. */
 function enterSound(){
@@ -2166,6 +2351,7 @@ function renderScene(){
   if(S.roomIndex===ACTIVE.rooms.length-1) fetchEnding().catch(()=>{});      // tried again when it is wanted
   fetchPairs().catch(()=>{});                                             // so is this
   dressRoom(room);
+  freshRoom();
   $('scene').innerHTML = sceneSvg(room);
   // 'rocking' was the only motion there was; anything truthy still means it
   $('stage').className=$('stage').className.replace(/\bmotion-\S+/g,'').trim();
@@ -2220,7 +2406,7 @@ const wantsHands=o=>!!(window.PAIR && PAIR.wants(o));
  */
 function renderHotspots(){
   const layer=$('hotspots'), room=currentRoom(), seen=room.objects.filter(objVisible), had={};
-  lurk($('scene'),room);
+  since($('scene'),room);
   room.objects.forEach(touchUp);
   [...layer.children].forEach(b=>{
     if(layer.dataset.room===room.id && seen.some(o=>o.id===b.dataset.obj)) had[b.dataset.obj]=b; else b.remove();
@@ -2245,6 +2431,7 @@ function renderHotspots(){
     if(b.className!==cls) b.className=cls;
     put(b.lastChild,name);
   });
+  lookedAt();
   const done=room.objects.filter(o=>o.puzzle).every(o=>S.solved.has(o.id));
   if(done && !S.celebrated) S.celebrated={};
   if(done && !S.celebrated[S.roomIndex]){
@@ -2297,6 +2484,7 @@ function openSolo(o){
   if(!S.isPhone) m.querySelectorAll('.obj-fig>svg,.lock-fig>svg,.lk-plate>svg').forEach(s=>s.setAttribute('preserveAspectRatio','xMinYMid meet'));
   $('overlay').classList.remove('hidden');
   document.body.classList.add('looking');
+  SIGHT.looked=true; standDown();
   if(!(pair && pairsHere()) && MP.openObj!==o.id){     // at a lock with two ends you sit at one of them: PAIR sees to it
     MP.openObj=o.id; mpSend('sit',{objId:o.id});
   }
@@ -2368,7 +2556,7 @@ function closeModal(){
   SOUND.hush(false);
   cameraWide();
   if(MP.openObj){ mpSend('stand',{objId:MP.openObj}); MP.openObj=null; }
-  if(S.isPhone) renderPhone();
+  if(S.isPhone) renderPhone(); else lookedAt();
   if(!beatShowing) nextBeat();      // anything held back while they were reading
 }
 $('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeModal(); });
@@ -2887,7 +3075,7 @@ async function victory(){
   if(S.won) return;      // once: the press and the session's echo of it both end up here
   S.won=true;
   S.finished=true; S.endElapsed=elapsedSec();
-  SOUND.stopHeart(); closeModal(); clearBeats(); stopStuckWatch();
+  SOUND.stopHeart(); closeModal(); clearBeats(); stopStuckWatch(); standDown(); hold(false);
   clearTimeout(roomEventTimer);
   const words=$('room-complete');
   if(CALM||S.isPhone||words.classList.contains('hidden')) words.classList.add('hidden');
@@ -3461,12 +3649,12 @@ function hangPicture(room){
   back.innerHTML = ACTIVE.scenes[room.scene] ? sceneSvg(room) : '';
   const svg=back.querySelector('svg'); if(svg) svg.setAttribute('preserveAspectRatio','xMidYMid slice');
   back.dataset.room=room.id; back.dataset.at='';
-  lurk(back,room);
+  since(back,room);
 }
 /** Whatever has been opened or uncovered since is redrawn in it. */
 function touchUpPicture(room){
   room.objects.forEach(touchUp);
-  lurk($('phone-scene'),room);
+  since($('phone-scene'),room);
 }
 const strip=px=>document.body.style.setProperty('--strip',Math.round(px)+'px');
 /**

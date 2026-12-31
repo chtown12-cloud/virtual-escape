@@ -58,6 +58,8 @@ const checks = {
           if (new Set(ev.map(e => e.s)).size !== ev.length) out.push(at(`room ${i + 1} lists the same sound twice`));
           ev.forEach(e => { if (!has(N.things, e.s)) out.push(at(`room ${i + 1} asks for "${e.s}"`)); if (e.v && !has(vfx, e.v)) out.push(at(`room ${i + 1} shows "${e.v}"`)); if (!(e.far >= 0 && e.far <= 1)) out.push(at(`room ${i + 1}: how far off is "${e.s}"?`)); });
         });
+        if ((s.strikes || []).length !== s.rooms.length) out.push(at(`has light for ${(s.strikes || []).length} of its ${s.rooms.length} rooms`));
+        else s.strikes.forEach((l, i) => { if (!LIGHTS[l.k] || l.k === 'slow') out.push(at(`room ${i + 1} is lit by a "${l.k}"`)); for (const x of [l.s, l.hit]) if (x !== undefined && !has(N.things, x)) out.push(at(`room ${i + 1}'s light sounds like "${x}"`)); if (!l.s || !(l.c.length === 3 && l.c.every(v => v > 0 && v < 256))) out.push(at(`room ${i + 1}'s light has no sound, or no colour`)); });
         if (!has(N.opens, s.finale)) out.push(at(`gets away to the sound of "${s.finale}"`));
         if (s.intrusions.keeps && !has(N.beds, s.intrusions.keeps)) out.push(at(`keeps "${s.intrusions.keeps}" when the lights fail`));
         if (!has(N.it, id)) out.push(at('has something in it with no sound of its own'));
@@ -210,11 +212,12 @@ const checks = {
     const p = await kit(browser);
     const got = await p.evaluate(async () => {
       const out = {};
-      for (const id of ['midnight', 'vorstag', 'prospero']) {
-        const s = await loadStory(id), r = 3, c = new OfflineAudioContext(2, 44100 * 20, 44100);
+      // the quickest of three: whatever else the computer has to do can only make it slower
+      for (const id of ['midnight', 'vorstag', 'prospero']) for (let go = 0; go < 3; go++) {
+        const s = await loadStory(id), r = 3, c = new OfflineAudioContext(2, 44100 * 20, 44100), best = out[id] || [Infinity, Infinity, -Infinity];
         SOUND.into(c, id); const t0 = performance.now(); SOUND.room(id, { ambience: s.ambience[r], acoustics: s.acoustics[r] });
         const build = performance.now() - t0; for (const e of s.events[r]) SOUND.play(e.s, e); SOUND.it(0.9); SOUND.open('airlock');
-        const t = performance.now(); const buf = await c.startRendering(); out[id] = [(performance.now() - t) / 20000 * 100, build, measure(buf).peak];
+        const t = performance.now(); const buf = await c.startRendering(), took = (performance.now() - t) / 20000 * 100; out[id] = [Math.min(best[0], took), Math.min(best[1], build), Math.max(best[2], measure(buf).peak)];
       }
       return out;
     });

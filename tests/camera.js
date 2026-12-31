@@ -58,8 +58,9 @@ const settle = (p) => p.evaluate(() => new Promise((done) => {
   const el = document.getElementById('stage');
   let last = '', same = 0, n = 0;
   const tick = () => {
-    const r = el.getBoundingClientRect(), now = [r.left, r.top, r.width].map(v => v.toFixed(2)).join();
+    const r = el.getBoundingClientRect(), now = [r.left, r.top, r.width].map(v => v.toFixed(2)).join(), glide = el.getAnimations().filter(a => a.transitionProperty);
     same = now === last && !el.getAnimations().length ? same + 1 : 0; last = now;      // a glide the machine has not got round to starting yet is still a glide
+    glide.forEach(a => a.finish());             // it is where it ends that counts here, and there are three hundred of them to sit through: the way there is onTheWay's
     if (same >= 3 || ++n > 300) return done();
     requestAnimationFrame(tick);
   };

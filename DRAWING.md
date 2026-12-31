@@ -22,8 +22,11 @@ stories, and everything since is built the same way.
   mint and peach on the ice. Dusk, never black: the darkest things are a very
   dark blue or plum.
 - **Far is pale and simple, near is dark and has detail**, and what is nearest
-  of all is only a shape. The bottom of the picture goes down into the dark,
-  because that is where the buttons are.
+  of all is darkest of all (`dusk`). It still has to be plain what it is: a big
+  dark shape that is nobody's is taken for somebody. An armchair in the library
+  was the second monster in that room until it got its studs and its buttons.
+  The bottom of the picture goes down into the dark, because that is where the
+  buttons are.
 - **No texture laid over the top.** No grain, no noise, no blur. If a wall
   looks empty it needs a thing in it, not a filter.
 
@@ -38,6 +41,7 @@ these also take a path as a string.
 | `fade`, `across`, `glow` | colours by name, for `<defs>`: downwards, sideways, round a light |
 | `lit(id, x, y, r)` | a pool of lamplight, which flickers a little |
 | `surge(room, x, y, rx, ry, colour)` | light that falls on the room for a moment, when something in it says so |
+| `dusk(drawing, k)` | the same drawing with less light on it, for what stands nearest |
 | `planks`, `bricks`, `plates`, `boards`, `truss` | what a face is made of |
 | `ridge`, `crowns`, `stars`, `palm`, `fronds` | hills, tree tops, and the rest of the outdoors |
 | `hall(l, t, r, b)` | the inside of a room seen from its end: back wall, sides, floor, ceiling |
@@ -65,7 +69,7 @@ SCENES.beach = () => ({
 **Nothing that moves may be in `back` or `front`.** Those two are painted once.
 If one flag in them waves, the browser paints the whole room again sixty times a
 second, and a cheap laptop gets warm. Smoke, water, waving cloth, a swinging
-lamp and what is watching you all go in `air`, which is its own layer.
+lamp all go in `air`, which is its own layer.
 
 The things you can click are not in the scene. Each has its own `sprite`, set
 where the scene leaves room for it ([PUZZLES.md](PUZZLES.md#drawn-once-placed-twice)).
@@ -85,16 +89,50 @@ and leaves it there. Nothing may depend on the swaying being seen.
 **What is heard can be seen**, if the thing that makes the noise is in the
 picture. One of a room's `events` may have a `v`: `dim`, a lamp that fails and
 finds itself again; `sparks`, out of the object or the point it names as `on`;
-`surge`, a light that falls on the room for a moment. Nothing else ever happens
+`surge`, a light that falls on the room for a moment; `strike`, a little
+lightning, which is seen first and heard after. Nothing else ever happens
 to the picture by itself. It used to go dark at nothing, jump at noises next
 door and be walked through once a minute, and that was not a haunted house, it
 was a picture with the hiccups. A `surge` goes in `air` and is soft because its
 colour runs out. It was a blur once, and a blur is worked out again for every
 picture: on a computer without a graphics card one glow kept a whole core busy.
 
-**What is watching you.** `<g class="lurk" data-at="3">` is there once three
-locks in this room are open. Only the last of them is ever shown, so it is not
-a crowd: it is the same thing, and it has moved. It never moves while you look.
+**What is watching you** is never simply standing there. A room is empty when you
+look at it. A few seconds after something has been found the light goes, and for
+as long as that lasts they are in it; then it is dark, and at the next flash
+there is nobody where they were. Now and then a flash finds nobody at all, so
+that no one can count on it. The last lock of a room always finds them, and
+there they come nearer from one flash to the next.
+
+Draw them into `back` or `front`, wherever they belong, behind a rail or between
+two trunks: `<g class="lurk" data-at="3">` is where they are once three locks in
+this room are open. It is hidden there for good. What is seen of it is cut out of
+the drawing, with whatever stands in front of it, and laid over the room as a
+sheet of its own (`cutting`, in `index.html`), because to show it in place would
+have the browser paint the whole room again, and the picture would catch just
+when everybody is looking. So nothing in it may move, there is no need. A few
+things are worth knowing:
+
+- They are a hole in the light: dark, and before something bright. A flash burns
+  snow and a pale horizon to white and takes thin things with it, so put them
+  before the dark side of the moon rather than on the edge of the ice.
+- `data-late="1"` is for what shines by itself, a pair of eyes: not seen by the
+  flash but in the dark after it.
+- `data-step="0"`, `"1"` and so on, on several with the same `data-at`, is one
+  coming nearer, a flash for each. It is for the last lock of a room.
+- What is *really* in the room from some lock on, a plane that is coming, a fire
+  that has gone out, is not theirs and is not hidden:
+  `<g class="since" data-at="2">`, until `data-to` if it does not stay.
+
+What light it is, and what is heard with it, is the scenario's: `strikes`, one for
+each room. `k` is the kind: `bolt` is lightning, `sky` the aurora when it flares,
+`lamp` the lamps in a carriage going down and one beside the line coming past,
+`power` the lights failing and something else coming on. `c` is its colour at its
+brightest (well under white: it is added to what is there), `s` what is heard with
+it, and `hit` what is heard instead when it finds somebody. The kinds are in
+`LIGHTS`. Never more than three flashes in a second: more than that is dangerous
+to some people. Somebody who has asked for less movement gets a light that comes
+up slowly and goes slowly, whatever the kind.
 
 Shapes cost less than they seem to, and layers more: join a hundred bricks into
 one path, and think twice before a second group with an opacity of its own.

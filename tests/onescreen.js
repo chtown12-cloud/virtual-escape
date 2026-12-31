@@ -227,9 +227,12 @@ const fit = (p) => p.evaluate(() => {
   const under = await words();
   ok(`${lastOne} is open, the room is done, and nothing is said yet behind the close-up`, under.ready && !under.seen, JSON.stringify(under));
   await p.evaluate(() => closeModal());
-  await p.waitForTimeout(800);
-  const after = await words();
-  ok('and when they look up it is there, and can be pressed', after.ready && after.seen && after.pressable, JSON.stringify(after));
+  await p.waitForTimeout(400);
+  const first = await words();
+  ok('nor straight away when they look up: there is somebody to be seen first', first.ready && !first.seen, JSON.stringify(first));
+  let after = first; for (const from = Date.now(); !after.seen && Date.now() - from < 15000;) { await clearBeat(p); await p.waitForTimeout(200); after = await words(); }      // a line of the story comes before that
+  await p.waitForTimeout(700); after = await words();
+  ok('and then it is there, and can be pressed', after.ready && after.seen && after.pressable, JSON.stringify(after));
 
   /* ------------------------------------------- the gate card never stacks */
   console.log('\n--- one gate card, always ---');

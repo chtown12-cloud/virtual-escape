@@ -11,7 +11,7 @@
    ============================================================ */
 (function(){
 const SCENES={};
-const { n1, some, seeded, rect, line, face, side, slab, fade, across, glow, surge, lit, dots, inkline, planks, bricks, plates, ridge, bend, crowns, stars, boards } = ART.paint;
+const { n1, some, seeded, rect, line, face, side, slab, fade, across, glow, surge, lit, dusk, dots, inkline, planks, bricks, plates, ridge, bend, crowns, stars, boards } = ART.paint;
 const DARK = '#0a0a16', AMBER = '#ffc66e', ROCK = { lit: '#b8a8ec', top: '#6a5aa2', mid: '#43386f', low: '#1a1430', seam: '#17112a' }, OAK = { lit: '#e0a878', top: '#935a3e', mid: '#5f3629', low: '#2c1620', seam: '#1f0f16' };
 /** What the Baron made, from behind or in the dark: broad, stooped, one arm longer than the other. Feet at (x, y), h high. */
 const host = (x, y, h, fill = DARK) => `<g transform="translate(${x} ${y}) scale(${Math.round(h / 2.5) / 100})" fill="${fill}"><path d="M-34 -84L-40 -8L-62 0L-60 8H-18L-14 -70ZM12 -78L22 -20L14 0L16 8H58L56 0L44 -6L40 -84Z"/><path d="M-62 -182Q-46 -210 -4 -208Q40 -208 62 -184Q70 -150 56 -112L66 -44L56 -52L50 -38L38 -50L26 -36L12 -50L-2 -38L-16 -50L-30 -36L-40 -48L-56 -40L-54 -118Q-70 -152 -62 -182Z"/><path d="M-20 -200Q-26 -240 -6 -248Q16 -252 25 -236Q32 -214 22 -196Q4 -186 -20 -200Z"/><path d="M52 -184Q76 -160 74 -120Q74 -92 82 -62Q90 -40 78 -34Q64 -34 60 -58Q52 -96 52 -124Q46 -150 40 -168Z"/><path d="M-50 -184Q-80 -158 -80 -112Q-82 -76 -92 -30Q-98 0 -84 4Q-70 2 -66 -26Q-56 -84 -52 -124Q-46 -150 -40 -168Z"/></g>`;
@@ -67,7 +67,7 @@ SCENES.gatehouse = () => {
 SCENES.library = () => {
   const r = seeded(52), GILT = '#ffd98a', TONES = ['#a33d48', '#2f7480', '#c98a3a', '#5d4a96', '#3f7a5a', '#7a3a68', '#d9c39a'];
   let b = `<defs>${fade('l-w', [0, '#241433'], [0.45, '#4f2a48'], [1, '#331a33'])}${fade('l-f', [0, '#8a4f40'], [0.3, '#54303a'], [0.75, '#1f1222'], [1, DARK])}${across('l-s', [0, '#2a1626'], [1, '#6d3d33'])}${fade('l-b', [0, '#8d6f96'], [0.5, '#5f4870'], [1, '#3a2848'])}${across('l-br', [0, '#7a5a84'], [0.5, '#9a7a9c'], [1, '#5a4068'])}${fade('l-st', [0, '#0a1020'], [0.6, '#1d4a58'], [1, '#6fb8b0'])}`
-    + `${glow('l-g', '#ff9a4a', 0.75)}${glow('l-c', '#ffc66e', 0.8)}${fade('l-rg', [0, '#a33d44'], [1, '#4a1c30'])}</defs>`;
+    + `${glow('l-g', '#ff9a4a', 0.75)}${glow('l-c', '#ffc66e', 0.8)}${fade('l-rg', [0, '#a33d44'], [1, '#4a1c30'])}${fade('l-ch', [0, '#8a3446'], [0.5, '#5a2036'], [1, '#260e20'])}</defs>`;
   // the room behind: panelling, and a paper that was very expensive once
   b += face(rect(-10, 0, 1620, 644), 'url(#l-w)') + `<path d="${some(11, (i) => some(5, (j) => { const x = 600 + i * 92 + (j % 2) * 46, y = 236 + j * 44; return `M${x} ${y}q9 -12 0 -24q-9 12 0 24zM${x} ${y}q14 -2 18 -14q-14 0 -18 14zM${x} ${y}q-14 -2 -18 -14q14 0 18 14z`; }))}" fill="#7a4666" opacity=".5"/>`;
   b += face(rect(580, 452, 1040, 192), '#3b1f34') + slab(rect(580, 446, 1040, 11), 0, -4, '#d99a78', '#6d3d45') + some(7, (i) => { const x = 884 + i * 104; return x > 1200 && x < 1580 ? '' : `<path d="M${x} 474H${x + 84}V618H${x}Z" fill="#2f182b"/><path d="M${x} 618V474H${x + 84}" fill="none" stroke="#1f0f1e" stroke-width="3.4"/><path d="M${x} 618H${x + 84}V474" fill="none" stroke="#8a5058" stroke-width="2"/>`; }) + slab(rect(580, 626, 1040, 18), 0, -4, '#a8685a', '#331a2c');
@@ -76,7 +76,8 @@ SCENES.library = () => {
   const books = (x, y, w, h, seed, gap) => { const q = seeded(seed), by = TONES.map(() => ''); let lights = '', gold = '', at = x + 4; while (at < x + w - 12) { const bw = 9 + q() * 11, bh = h * (0.62 + q() * 0.32), k = Math.floor(q() * TONES.length); if (gap && at > gap[0] && at < gap[1]) { at = gap[1]; continue; } const e = Math.min(at + bw, x + w - 4); by[k] += `M${n1(at)} ${n1(y + h)}V${n1(y + h - bh)}H${n1(e - 1.6)}V${n1(y + h)}Z`; lights += `M${n1(e - 2.4)} ${n1(y + h - bh + 1)}V${n1(y + h)}`; if (q() > 0.45) gold += `M${n1(at + 1.5)} ${n1(y + h - bh * 0.78)}H${n1(e - 3)}M${n1(at + 1.5)} ${n1(y + h - bh * 0.2)}H${n1(e - 3)}`; at = e; } return by.map((d, i) => d && `<path d="${d}" fill="${TONES[i]}"/>`).join('') + inkline(lights, '#ffcf9a', 1.6, 'opacity=".55"') + inkline(gold, GILT, 1.8, 'opacity=".7"'); };
   const bay = (x, w, seed, gapRow = -1) => { let c = face(rect(x, 226, w, 418), '#1a0d1c'); for (let i = 0; i < 5; i++) { const y = 238 + i * 80; c += books(x + 8, y, w - 16, 68, seed * 9 + i, i === gapRow ? [x + w * 0.42, x + w * 0.62] : 0) + slab(rect(x + 6, y + 68, w - 12, 8), 0, -3, '#e0a070', '#5a3030'); } return c + `<path d="M${x + 8} 226H${x + w * 0.5}V644H${x + 8}Z" fill="#0d0714" opacity=".34"/>` + side(rect(x + w - 9, 222, 10, 422), 3, 0, '#ffc890') + face(rect(x + w - 9, 222, 10, 422), '#7a4538') + face(rect(x - 1, 222, 9, 422), '#3a1f28') + slab(rect(x - 6, 208, w + 12, 18), 3, -5, '#ffc890', '#6d3d33') + face(rect(x, 632, w, 12), '#4a2830'); };
   b += bay(-24, 204, 3, 2) + bay(180, 202, 5) + `<g id="art-case">${bay(382, 196, 8)}</g>`;
-  b += `<g class="lurk" data-at="0"><path d="M62 456H102V466H62Z" fill="#0a0510"/><g fill="${AMBER}"><circle cx="72" cy="440" r="3.6"/><circle cx="88" cy="440" r="3.6"/></g></g>`;
+  // where a few books are missing, and it is only seen when it is dark
+  b += `<g class="lurk" data-at="0" data-late="1"><path d="M70 398H102V466H70Z" fill="#07030c"/><ellipse cx="86" cy="436" rx="26" ry="22" fill="url(#l-c)" opacity=".7"/><g fill="#fff0b0"><path d="M71 433Q78 426 85 436Q77 441 71 433ZM101 433Q94 426 87 436Q95 441 101 433Z"/></g><path d="M78.500 429v9M93.500 429v9" stroke="#07030c" stroke-width="2.400"/></g>`;
   // a ladder on a rail
   b += inkline('M-10 236H380', '#1a0d1c', 6) + inkline('M-10 233H380', GILT, 2) + side([[222, 236], [232, 236], [214, 704], [202, 704]], 2.5, 0, '#ffc890') + face([[222, 236], [232, 236], [214, 704], [202, 704]], '#5a3030') + side([[282, 236], [292, 236], [282, 704], [270, 704]], 2.5, 0, '#ffc890') + face([[282, 236], [292, 236], [282, 704], [270, 704]], '#5a3030') + some(10, (i) => { const t = (i + 0.6) / 10.4, y = 236 + 468 * t; return slab([[232 - t * 18, y], [283 - t * 12, y], [283 - t * 12, y + 7], [232 - t * 18, y + 7]], 0, -2.5, '#ffc890', '#6d3d33'); });
   // the painted frieze has a cornice under it, and beams go off into the dark on either side
@@ -101,9 +102,12 @@ SCENES.library = () => {
   b += `<ellipse cx="208" cy="800" rx="46" ry="8" fill="#12081a" opacity=".6"/>` + slab([[190, 798], [226, 798], [216, 784], [200, 784]], 2, -2, GILT, '#7a5a2c') + inkline('M208 786V712M178 712Q180 738 208 738Q236 738 238 712', '#7a5a2c', 6) + inkline('M210.5 786V712M181 712Q184 735 208 735', GILT, 1.8) + [178, 208, 238].map((x, i) => face(rect(x - 5, 690 - (i === 1 ? 8 : 0), 10, 24), '#efe3d0') + inkline(`M${x + 4} ${691 - (i === 1 ? 8 : 0)}v22`, '#fff8e8', 2)).join('');
   b += [[1196, 414], [1590, 414]].map(([x, y]) => `${lit('l-c', x, y - 12, 90)}${inkline(`M${x} ${y + 26}Q${x - 14} ${y + 24} ${x - 6} ${y + 10}`, '#d9a850', 4)}${face(rect(x - 9, y + 6, 18, 5), '#d9a850')}${face(rect(x - 5, y - 16, 10, 22), '#efe3d0')}`).join('');
   b += `<g class="lurk" data-at="2">${host(64, 742, 392, '#0c0614')}</g>`;
-  // a chair drawn up with its back to you
-  const chair = `<path d="M1338 900Q1326 742 1362 690Q1402 652 1476 652Q1552 652 1590 694L1610 720V900Z" fill="${DARK}"/><path d="M1340 880Q1330 744 1364 692Q1404 655 1476 655Q1536 655 1576 684" fill="none" stroke="#a8584a" stroke-width="3.4"/><path d="M1322 900V812Q1322 788 1346 790V900Z" fill="${DARK}"/><path d="M1323 890V812Q1324 790 1344 791" fill="none" stroke="#a8584a" stroke-width="2.6"/>`;
-  const front = `<g class="lurk" data-at="3"><path d="M1424 668Q1420 612 1440 594Q1474 580 1506 596Q1524 616 1518 668Z" fill="${DARK}"/><path d="M1425 660Q1421 612 1441 596" fill="none" stroke="#a8584a" stroke-width="2.6"/><path d="M1316 814Q1304 796 1316 786Q1336 778 1350 788L1354 814Z" fill="${DARK}"/></g>${chair}`;
+  // a chair drawn up to the fire, with its back to you: two posts, a rail, and whatever is behind the studs
+  const post = (x, l, c) => slab(rect(x, 662, 24, 240), -5, 0, l, c) + slab(rect(x - 4, 654, 32, 12), -4, -4, l, c) + `<circle cx="${x + 12}" cy="636" r="15" fill="${l}"/><circle cx="${x + 14}" cy="638" r="14" fill="${c}"/>`;
+  const chair = slab(rect(1376, 690, 200, 214), 0, 0, '#000', 'url(#l-ch)') + dots(some(9, (i) => `${1396 + i * 20} 704 `).trim().split(' ').reduce((a, v, i, l) => (i % 2 ? a : [...a, [+v, +l[i + 1]]]), []).concat(Array.from({ length: 9 }, (_, i) => [1390, 722 + i * 20]), Array.from({ length: 9 }, (_, i) => [1562, 722 + i * 20])), 3.6, '#d9a868')
+    + `<path d="M1378 696V672Q1420 668 1438 650Q1476 636 1514 650Q1532 668 1574 672V696Z" fill="#ffc890"/><path d="M1380 698V677Q1424 672 1441 655Q1476 642 1511 655Q1528 672 1572 677V698Z" fill="#54283a"/><path d="M1476 656l9 10l-9 10l-9 -10Z" fill="#d9a868"/><path d="M1444 670q12 -8 18 4M1508 670q-12 -8 -18 4" fill="none" stroke="#a8685a" stroke-width="3" stroke-linecap="round"/>`
+    + post(1354, '#ffc890', '#4a2434') + post(1572, '#a8685a', '#34182a') + slab(rect(1300, 800, 62, 15), -3, -5, '#ffc890', '#4a2434') + slab(rect(1312, 815, 14, 90), -4, 0, '#e0a070', '#3a1a2c') + `<circle cx="1303" cy="810" r="13" fill="#ffc890"/><circle cx="1305" cy="811" r="11" fill="#4a2434"/>` + slab(rect(1596, 800, 40, 15), 0, -5, '#a8685a', '#34182a');
+  const front = `<g class="lurk" data-at="3"><path d="M1440 700Q1426 632 1442 604Q1456 584 1478 584Q1506 586 1514 612Q1522 640 1508 700Z" fill="${DARK}"/><path d="M1436 664Q1430 626 1444 604Q1454 590 1470 586" fill="none" stroke="#c98a80" stroke-width="2.600" stroke-linecap="round"/></g>${chair}<g class="lurk" data-at="3">${some(4, (i) => `<path d="M${1300 + i * 13} 792Q${1296 + i * 13} 806 ${1299 + i * 13} 832Q${1306 + i * 13} 838 ${1308 + i * 13} 826Q${1310 + i * 13} 806 ${1312 + i * 13} 794Z" fill="${DARK}"/>`)}<path d="M1296 800Q1300 784 1326 784Q1352 784 1366 796L1362 806H1298Z" fill="${DARK}"/></g>`;
   const flame = (d, f, l) => `<path class="flame" style="animation-delay:${l}s" d="${d}" fill="${f}"/>`, wick = (x, y, d) => `<path class="flame" style="animation-delay:${d}s" d="M${x} ${y}q-7 -8 0 -22q7 14 0 22z" fill="#ffe0a0"/>`;
   const air = `<defs>${glow('l-fl', '#ff9a4a', 0.5)}</defs><circle class="flick" cx="740" cy="574" r="170" fill="url(#l-fl)"/>` + flame('M690 636Q664 596 696 548Q700 580 716 590Q706 540 744 496Q748 544 768 566Q770 546 782 536Q812 594 786 636Z', '#ff7a36', 0) + flame('M708 636Q690 604 716 572Q722 594 734 598Q728 562 752 534Q756 574 770 590Q788 612 768 636Z', '#ffb04e', -0.15) + flame('M724 636Q714 612 734 592Q738 604 744 606Q744 588 752 576Q770 610 756 636Z', '#fff0b8', -0.25)
     + `<circle class="sparkup" cx="726" cy="560" r="2.6" fill="#ffb45e"/><circle class="sparkup s2" cx="752" cy="552" r="2.2" fill="#ffd894"/><circle class="sparkup s3" cx="768" cy="566" r="2" fill="#ff9a4a"/>` + wick(178, 690, 0) + wick(208, 682, -0.3) + wick(238, 690, -0.5) + wick(1196, 398, -0.2) + wick(1590, 398, -0.6)
@@ -122,7 +126,6 @@ SCENES.laboratory = () => {
   b += `<g clip-path="url(#b-arch)">${face(rect(520, 0, 560, 630), 'url(#b-ap)')}${plates(520, 240, 560, 386, { cols: 14, rows: 9, seam: TILE.seam, sw: 2.6, rivet: 0, seed: 5, pale: TILE.lit, odd: 0.12, a: 0.7 })}`
     + `<path d="${some(9, (i) => { const x = 560 + i * 60; return `M${x} 242Q${n1(800 + (x - 800) * 0.92)} 120 ${n1(800 + (x - 800) * 0.42)} 64`; })}M520 180Q800 214 1080 180M548 122Q800 150 1052 122" fill="none" stroke="${TILE.seam}" stroke-width="2.6" opacity=".8"/>${face(rect(520, 0, 560, 630), 'url(#b-dm)')}`
     + `<ellipse cx="800" cy="60" rx="146" ry="40" fill="#7fd8c8"/><ellipse cx="800" cy="56" rx="138" ry="35" fill="#0c2a30"/><ellipse cx="800" cy="58" rx="126" ry="29" fill="url(#b-sk)"/><path d="M690 72q26 -20 58 -10q18 -14 42 -4q32 -10 50 8q38 -8 66 10Q860 90 800 87Q736 88 690 72Z" fill="#4a3490"/><path d="M722 32V84M762 28V87M800 27V87M838 28V87M878 32V84" stroke="#0c2a30" stroke-width="5"/>`
-    + `<g class="lurk" data-at="1"><path d="M764 88Q762 62 782 58Q780 38 796 38Q813 38 811 58Q832 62 832 88Z" fill="#0a0a1c"/></g>`
     // the glass it came out of
     + `<ellipse cx="800" cy="320" rx="270" ry="250" fill="url(#b-g)"/>${face(rect(716, 176, 168, 270), 'url(#b-gl)')}<path d="M716 176H740V446H716ZM866 176H884V446H866Z" fill="#0f5a50" opacity=".45"/>`
     + `<g clip-path="url(#b-tank)"><g class="lurk" data-at="0">${host(802, 484, 262, '#0c4a44')}</g>${inkline('M770 170Q756 250 782 300T766 392M828 170Q850 236 826 286T838 372M800 170Q806 220 796 262', '#0c4a44', 6, 'stroke-linecap="round"')}${inkline('M767 170Q753 250 779 300M825 170Q847 236 823 286', '#a8ffd8', 1.8, 'opacity=".6"')}</g>`
@@ -143,6 +146,8 @@ SCENES.laboratory = () => {
   b += pipe('M-10 44H470Q498 44 498 72V120', 20) + pipe('M-10 74H424', 10) + pipe('M1610 40H1140Q1112 40 1112 68V112', 20) + pipe('M1570 40V380M1512 40V392', 12) + pipe('M1240 474H1170V592M1300 516V556H1460V572', 12) + [[120, 44], [320, 44], [1240, 40], [1420, 40]].map(([x, y]) => slab(rect(x - 9, y - 17, 18, 34), -2, -3, '#ffd9a8', '#7a4038')).join('');
   // a fan that has not stopped in forty years
   b += `<circle cx="1462" cy="186" r="98" fill="#08161e"/><circle cx="1462" cy="186" r="94" fill="#3a7a80"/><path d="M1396 120A94 94 0 0 1 1528 120" fill="none" stroke="#a8f0dc" stroke-width="5"/><circle cx="1462" cy="186" r="82" fill="#0c1a28"/><circle cx="1462" cy="186" r="80" fill="url(#b-v)" opacity=".75"/>`;
+  // there is a passage behind it, wide enough to stand in. The hub and its bars are in front of whoever does
+  b += `<clipPath id="b-fan"><circle cx="1462" cy="186" r="80"/></clipPath><g clip-path="url(#b-fan)"><g class="lurk" data-at="1"><circle cx="1462" cy="186" r="80" fill="#a8b8f0"/>${host(1468, 418, 312, '#0a0a1c')}<circle cx="1462" cy="186" r="17" fill="#3a7a80"/><path d="M1380 186H1544M1462 104V268" stroke="#2c6a74" stroke-width="7"/></g></g>`;
   // what he kept
   const specimen = (x, w, h, body) => `<ellipse cx="${x}" cy="${190 - h * 0.5}" rx="${w}" ry="${h * 0.8}" fill="url(#b-g)" opacity=".8"/><path d="M${x - w / 2} 190V${190 - h + 12}q0 -10 10 -12h${w - 20}q10 2 10 12V190Z" fill="#2f9a7a"/><path d="M${x + w * 0.16} 190V${190 - h}h${n1(w * 0.34 - 10)}q10 2 10 12V190Z" fill="#1c6a5c"/>${body}<path d="M${x - w / 2 + 7} ${190 - h + 14}V182" stroke="#d8fff0" stroke-width="4" stroke-linecap="round" opacity=".75"/>${slab(rect(x - w / 2 + 4, 190 - h - 12, w - 8, 13), 0, -3, '#ffd9a8', '#8a4a38')}`;
   b += specimen(140, 62, 92, `<circle cx="140" cy="146" r="17" fill="#f4ffe8"/><circle cx="146" cy="146" r="8.5" fill="#2a4a6a"/><circle cx="147" cy="146" r="4" fill="${DARK}"/><path d="M125 153q-8 14 2 26M131 160q-4 10 3 20" stroke="#c97a6a" stroke-width="2.4" fill="none"/>`)
@@ -219,8 +224,8 @@ SCENES.tower = () => {
   // a lantern somebody left burning
   b += lit('t-l', 1290, 560, 190) + inkline('M1262 512H1290V530', '#131130', 5) + slab([[1276, 544], [1304, 544], [1298, 532], [1282, 532]], -2, -3, '#ffe6a8', '#8a5a2c') + face(rect(1279, 544, 22, 32), '#fff0c0') + inkline('M1279 544V576M1290 544V576M1301 544V576', '#5a3420', 2.6) + slab(rect(1275, 576, 30, 7), -2, -2, '#ffe6a8', '#8a5a2c');
   b += `<g class="lurk" data-at="2">${host(606, 650, 214, '#1a1642')}</g>`;
-  // one of the Baron's gargoyles, on this side
-  const front = `<g class="lurk" data-at="3">${host(286, 1096, 452, DARK)}<path d="M250 696Q245 657 268 648Q300 638 330 657" fill="none" stroke="#8f8ad0" stroke-width="3"/></g><path d="M-10 900V742L22 676Q40 716 62 712Q60 742 84 752L112 742Q112 716 132 704L128 672L150 694L172 680L170 712Q196 722 206 748L228 760L224 774L196 780Q190 800 204 822L232 852L246 900Z" fill="${DARK}"/><path d="M-10 742L22 676Q40 716 62 712Q60 742 84 752L112 742Q112 716 132 704L128 672L150 694L172 680L170 712Q196 722 206 748L228 760L224 774L196 780Q190 800 204 822L232 852M22 676Q10 740 24 800M62 712Q44 760 50 806" fill="none" stroke="#8f8ad0" stroke-width="3" stroke-linejoin="round"/><circle cx="178" cy="737" r="4.4" fill="${AMBER}"/><path d="M1600 900V862L1540 868L1480 884L1450 900Z" fill="${DARK}"/>`;
+  // one of the Baron's gargoyles, on this side: stone, down to its eyes
+  const front = `<g class="lurk" data-at="3">${host(286, 1096, 452, DARK)}<path d="M250 696Q245 657 268 648Q300 638 330 657" fill="none" stroke="#8f8ad0" stroke-width="3"/></g><g transform="translate(-40 640) scale(2.36)">${dusk(gargoyle('E', '#0f0c26'), 0.7)}</g><path d="M1600 900V862L1540 868L1480 884L1450 900Z" fill="${DARK}"/>`;
   const bolt = (q, w, k, l) => { const e = (s) => q.map(([x, y], i) => [n1(x + s * w * (1 - i / (q.length - 1)) ** 0.7), y]), [x, y] = q[q.length - 1]; return `<g class="${k}" style="animation-delay:${l}s">${lit('t-fl', x, y, 70)}${face([...e(1), ...e(-1).reverse()], '#fffaff')}</g>`; };
   const rain = some(20, (i) => `<path class="rainrun" d="M${(i * 193 + 60) % 1640} ${-30 + (i * 71) % 300}l-16 60" stroke="#e6e2ff" stroke-width="1.9" opacity=".5" style="animation-delay:${n1(-i * 0.29)}s;animation-duration:${n1(0.9 + (i % 5) * 0.14)}s"/>`);
   const air = `<defs>${glow('t-fl', '#f4ecff', 0.6)}${glow('t-pl', AMBER, 0.8)}</defs>` + bolt([[530, 84], [498, 150], [526, 164], [470, 246], [496, 256], [452, 330], [470, 338], [440, 420]], 7, 'flick', 0) + bolt([[498, 150], [470, 176], [474, 190], [444, 214]], 3, 'flick', 0) + bolt([[1040, 86], [1064, 158], [1036, 168], [1074, 250], [1050, 260], [1058, 334]], 6, 'flick', -1.6) + bolt([[352, 206], [326, 262], [344, 270], [306, 344]], 4, 'arcflick', -2) + rain
@@ -261,12 +266,12 @@ const V = { stone: '#2a2436', stoneLight: '#4a4458', stoneEdge: '#6a6380', dark:
 
 /* ---- the parapet: six gargoyles, each with something different to stare at ---- */
 const GAZE = 'ESWWNE';
-function gargoyle(dir) {
+function gargoyle(dir, eye = AMBER) {
   // the body never changes; only where it is looking
   const wing = (s) => `<path d="M${50 + s * 24} 64L${50 + s * 50} 26L${50 + s * 46} 48L${50 + s * 54} 52L${50 + s * 42} 62L${50 + s * 46} 72L${50 + s * 28} 80Z" fill="#30275a"/><path d="M${50 + s * 24} 64L${50 + s * 50} 26" stroke="${ROCK.lit}" stroke-width="2.4"/>`;
   const body = wing(-1) + wing(1) + `<path d="M20 94Q12 60 34 50H66Q88 60 80 94Z" fill="#4c4084"/><path d="M20 94Q12 60 34 50H44Q28 62 32 94Z" fill="#8d7dc8"/><path d="M40 94V74M60 94V74" stroke="#1f1840" stroke-width="3"/><path d="M27 93h17M56 93h17" stroke="#1f1840" stroke-width="7" stroke-linecap="round"/>`
     + slab(rect(12, 95, 76, 15), 0, -4, '#d8ccfa', '#5f5098');
-  const head = `<path d="M-19 -13Q-21 -25 -8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6Q46 0 40 7L20 12Q10 22 -8 20Q-22 16 -19 -13Z" fill="#8171bc"/><path d="M-16 6Q0 14 24 8L40 7L20 12Q10 22 -8 20Q-15 17 -16 6Z" fill="#4c4084"/><path d="M-8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6" fill="none" stroke="#e0d6ff" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 6L41 3" stroke="#1f1840" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="-7" r="6" fill="#1f1840"/><circle cx="9.5" cy="-7.5" r="3.2" fill="${AMBER}"/>`;
+  const head = `<path d="M-19 -13Q-21 -25 -8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6Q46 0 40 7L20 12Q10 22 -8 20Q-22 16 -19 -13Z" fill="#8171bc"/><path d="M-16 6Q0 14 24 8L40 7L20 12Q10 22 -8 20Q-15 17 -16 6Z" fill="#4c4084"/><path d="M-8 -23L-13 -39L4 -23Q14 -23 20 -13L41 -6" fill="none" stroke="#e0d6ff" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 6L41 3" stroke="#1f1840" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="-7" r="6" fill="#1f1840"/><circle cx="9.5" cy="-7.5" r="3.2" fill="${eye}"/>`;
   const turn = { E: '', W: 'scale(-1 1)', N: 'rotate(-82)', S: 'rotate(82)' }[dir];
   return body + `<g transform="translate(50 38) ${turn}">${head}</g>`;
 }
@@ -1186,11 +1191,13 @@ registerScenario({
   ],
   fx:['mist','pollen','drips','embers'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
+  // the light in each room that somebody is seen by: what kind (LIGHTS), its colour, and what is heard with it
+  strikes:[{k:'bolt',c:[150,164,206],s:'thunder',hit:'clap'},{k:'bolt',c:[122,148,202],s:'thunder',hit:'clap'},{k:'bolt',c:[140,164,206],s:'thunder',hit:'clap'},{k:'bolt',c:[140,150,196],s:'thunder',hit:'clap'}],
   events:[
-    [{s:'thunder',w:2,far:.45},{s:'wolf',w:1,far:.75},{s:'gurgle',w:2,at:-.7,far:.2},{s:'gate',w:2,at:.1,far:.4},{s:'churchbell',w:1,far:.9},{s:'cloth',w:1,at:.6,far:.45}],
+    [{s:'thunder',w:2,far:.45,v:'strike'},{s:'wolf',w:1,far:.75},{s:'gurgle',w:2,at:-.7,far:.2},{s:'gate',w:2,at:.1,far:.4},{s:'churchbell',w:1,far:.9},{s:'cloth',w:1,at:.6,far:.45}],
     [{s:'creak',w:2,far:.35},{s:'logshift',w:2,at:-.08,far:.25},{s:'rattle',w:2,at:-.7,far:.35},{s:'mouse',w:1,far:.3},{s:'paper',w:1,far:.35},{s:'thunder',w:1,far:.9}],
     [{s:'bubble',w:3,at:.3,far:.2},{s:'drip',w:2,far:.4},{s:'arc',w:2,at:-.24,far:.3,v:'sparks',on:[612,172]},{s:'glass',w:2,far:.25},{s:'chain',w:1,at:.8,far:.45},{s:'clank',w:1,far:.6}],
-    [{s:'thunder',w:3,far:.2},{s:'gears',w:2,at:.5,far:.3},{s:'cloth',w:2,at:-.7,far:.25},{s:'chain',w:1,far:.35},{s:'gust',w:2,far:.2},{s:'clank',w:1,far:.45}]
+    [{s:'thunder',w:3,far:.2,v:'strike'},{s:'gears',w:2,at:.5,far:.3},{s:'cloth',w:2,at:-.7,far:.25},{s:'chain',w:1,far:.35},{s:'gust',w:2,far:.2},{s:'clank',w:1,far:.45}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
@@ -1200,11 +1207,11 @@ registerScenario({
     "The wind drops. In the quiet, {it} is what you have left."
   ],
   // Three times a game something happens TO the team rather than around
-  // them: the lights fail, something crosses the room, and a clue they had
-  // already settled turns up disturbed.
+  // them: somebody is seen who is not there in the next flash, a clue they
+  // had already settled turns up disturbed, and the lights fail.
   intrusions:{
     squeeze:'Every candle in the hall leans flat and goes out together. The dark lasts long enough that somebody says so. Then they take again.',
-    arrival:'A shadow crosses the far doorway at the height of a man, and the rain goes on falling through where it was.',
+    arrival:'A shadow stood in the far doorway, higher than a man. The next stroke lights the doorway, and the rain falling past it.',
     midroom:'The jar you had already settled is standing open. Its wax seal is on the floor beside it.'
   },
   finale:'strike',          // what it sounds like to get away

@@ -16,17 +16,19 @@ and race the clock.
 | ❄️ **Station Erebus** | Silent Antarctic research station | Something that thawed out of core E-9 |
 | 🚂 **The Midnight Special** | A 1927 express that never arrives | The Conductor, punching tickets nobody bought |
 
-Every scenario: 4 rooms, 11 to 17 locks, drawn, moving scenes (rain, fog,
-snow, fireflies), discoverable glowing hotspots, an unseen monster delivered
-through narrative beats, and a synthesized soundscape in which every room has
-its own echo and half a dozen things that can happen in it (surf, gulls and a
-halyard on the mast; coolant in the pipes of a steel hall; thunder rolling
-round a tower; wind on a guy-wire; the joints in the rails). The monster has a
-sound of its own, and it is nearer in every room. Then there is the way out:
-half a minute of film, drawn, different in every story and with a tune of its
-own, in which everybody who joined gets away as themselves — and in which you
-see, once, what it was. No image or audio files — everything is generated in
-the browser, the waltz on the front page included.
+Every scenario: 4 rooms, 11 to 17 locks, drawn, moving scenes (rain, fog, snow,
+fireflies), discoverable glowing hotspots, a monster that is only ever glimpsed
+(find something, and a few seconds later the light goes: for as long as a flash
+of lightning lasts there is somebody in the room with you, and the next flash
+shows the same place with nobody there), and a synthesized soundscape in which
+every room has its own echo and half a dozen things that can happen in it
+(surf, gulls and a halyard on the mast; coolant in the pipes of a steel hall;
+thunder rolling round a tower; wind on a guy-wire; the joints in the rails).
+The monster has a sound of its own, and it is nearer in every room. Then there
+is the way out: half a minute of film, drawn, different in every story and with
+a tune of its own, in which everybody who joined gets away as themselves — and
+in which you see, once, what it was. No image or audio files — everything is
+generated in the browser, the waltz on the front page included.
 
 **How the puzzles work.** Every scenario is built the way a physical escape room is: locks that look like
 locks, and whatever opens each one somewhere else in the room. A padlock with

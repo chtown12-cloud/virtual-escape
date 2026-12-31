@@ -114,9 +114,9 @@ SCENES.baggage = () => {
   b += `<ellipse cx="676" cy="775" rx="272" ry="13" fill="#120914" opacity=".7"/><ellipse cx="1056" cy="753" rx="104" ry="11" fill="#120914" opacity=".7"/>`;
 
   // the sack you woke up on, and the trolley nobody came back for
-  const sack = (x, y, w, h, l) => `<path d="M${x} ${y}Q${x - w * 0.1} ${y - h * 0.62} ${x + w * 0.26} ${y - h * 0.86}Q${x + w * 0.36} ${y - h * 1.1} ${x + w * 0.5} ${y - h * 0.94}Q${x + w * 0.66} ${y - h * 1.08} ${x + w * 0.76} ${y - h * 0.82}Q${x + w * 1.1} ${y - h * 0.5} ${x + w} ${y}Z" fill="${DARK}"/><path d="M${x - w * 0.02} ${y - h * 0.3}Q${x - w * 0.02} ${y - h * 0.68} ${x + w * 0.26} ${y - h * 0.86}Q${x + w * 0.36} ${y - h * 1.1} ${x + w * 0.5} ${y - h * 0.94}Q${x + w * 0.6} ${y - h * 1.02} ${x + w * 0.7} ${y - h * 0.94}" fill="none" stroke="${l}" stroke-width="3"/>`;
+  const sack = (x, y, k, tilt) => `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${k})"><path d="M-20 -122Q-52 -150 -32 -160Q-10 -148 2 -156Q18 -148 34 -160Q50 -150 20 -122Z" fill="#6a5078"/><path d="M-104 0Q-122 -66 -62 -100Q-32 -114 -20 -124H20Q36 -114 64 -100Q122 -62 104 0Z" fill="url(#mb-s)"/><path d="M22 -120Q38 -112 64 -100Q122 -62 104 0H40Q84 -52 22 -120Z" fill="#1c1024" opacity=".5"/><path d="M-104 -6Q-118 -66 -62 -100Q-32 -114 -20 -124M-32 -160Q-44 -148 -21 -124" fill="none" stroke="#b9acf6" stroke-width="3.400" stroke-linecap="round"/><path d="M-12 -112Q-32 -78 -34 -42M2 -110V-60M14 -112Q34 -82 40 -48" fill="none" stroke="#24142c" stroke-width="3.400" stroke-linecap="round"/><path d="M-62 -48h46v34h-46Z" fill="#4c3658"/><path d="M-62 -48h46v34h-46Z" fill="none" stroke="#a08ab0" stroke-width="2" stroke-dasharray="5 4"/>${slab(rect(-23, -131, 46, 12), 0, -3, '#ffe0a0', '#a8783c')}<path d="M16 -122Q34 -112 32 -92M20 -122Q48 -118 52 -100" fill="none" stroke="#c9985a" stroke-width="4.400" stroke-linecap="round"/></g>`;
   const front = `<clipPath id="mb-g"><path d="M1499 223L1564 206V326L1499 332Z"/></clipPath><g class="lurk" data-at="1"><g clip-path="url(#mb-g)"><path d="M1490 215H1570V340H1490Z" fill="#e8a070"/>${him(1531, 676, 456, { c: '#120914', flip: -1 })}</g></g>`
-    + sack(-60, 912, 230, 128, '#a99cf0') + sack(120, 916, 210, 96, '#a99cf0')
+    + `<defs>${fade('mb-s', [0, '#7d6490'], [0.5, '#4c3658'], [1, '#22142c'])}</defs>` + sack(58, 912, 1.08, -5) + sack(236, 922, 0.86, 7)
     // a barrow, tipped up on its handles
     + `<g fill="none" stroke="${DARK}"><circle cx="1492" cy="906" r="82" stroke-width="15"/><path d="M1492 906L1434 848M1492 906L1492 824M1492 906L1550 848M1492 906H1410M1492 906H1574" stroke-width="8"/><circle cx="1492" cy="906" r="14" stroke-width="14"/><path d="M1250 868L1320 838H1620" stroke-width="15" stroke-linecap="round"/><path d="M1392 838V742M1470 838V742M1548 838V742" stroke-width="10"/><path d="M1380 744H1620" stroke-width="12"/></g>` + inkline('M1410 893A83 83 0 0 1 1560 858', '#c98a5c', 2.6) + inkline('M1250 861L1318 831H1600M1374 738H1600', '#c98a5c', 2.6)
     + `<g class="lurk" data-at="3"><path d="M1130 900V742Q1134 700 1186 684L1236 664H1300L1350 684Q1402 700 1406 742V900Z" fill="#0c0713"/><path d="M1131 890V744Q1136 702 1186 686L1236 666" fill="none" stroke="#e0a06c" stroke-width="3.400"/><path d="M1236 668H1300V650H1236Z" fill="${GLOVE}" opacity=".9"/><path d="M1222 600Q1216 652 1268 660Q1320 652 1314 600Z" fill="#0c0713"/><path d="M1214 604L1206 548Q1268 528 1330 548L1322 604Q1268 616 1214 604Z" fill="#0c0713"/><path d="M1207 549Q1268 529 1329 549" fill="none" stroke="#e0a06c" stroke-width="3"/><path d="M1213 596Q1268 608 1323 596" fill="none" stroke="${GILT}" stroke-width="6"/><path d="M1130 830Q1098 806 1104 752Q1110 728 1130 716" fill="none" stroke="#0c0713" stroke-width="46" stroke-linecap="round"/><path d="M1100 760q-22 -8 -20 -30q4 -18 26 -18q26 2 26 24q-4 22 -32 24z" fill="${GLOVE}"/><path d="M1086 734L1052 676M1100 722L1076 668" stroke="#b9b4c4" stroke-width="10" stroke-linecap="round"/><path d="M1054 680L1040 648Q1052 630 1072 642L1078 670Z" fill="#b9b4c4"/></g>`;
@@ -202,7 +202,7 @@ SCENES.dining = () => {
 
   // the bar: a stepped mirror, and everything behind you in it
   b += slab([[40, 366], [40, 150], [70, 150], [70, 128], [110, 128], [110, 108], [450, 108], [450, 128], [490, 128], [490, 150], [520, 150], [520, 366]], 0, -6, EDGE, 'url(#md-b)') + face(glass, 'url(#md-m)');
-  b += `<g clip-path="url(#md-a)">${face(rect(76, 196, 64, 70), '#0c2038') + face(rect(400, 196, 64, 70), '#0c2038')}<circle class="warm" cx="170" cy="262" r="130" fill="url(#md-l)" opacity=".6"/><circle class="warm" cx="420" cy="262" r="130" fill="url(#md-l)" opacity=".6"/><path d="M158 262L166 238H184L192 262ZM404 262L412 238H430L438 262Z" fill="#ff9a78"/>${inkline('M175 262V300M421 262V300', '#7a5426', 5)}<g class="lurk" data-at="0">${him(282, 556, 404, { c: '#0a1622', rim: '#7fb8c0', arms: 0 })}</g><path d="M140 352L236 124H286L190 352ZM204 352L300 124H314L218 352ZM420 352L500 160V250L458 352Z" fill="#dff6ff" opacity=".1"/></g>` + inkline(line(glass.slice(0, 11)), '#2c1428', 4);
+  b += `<g clip-path="url(#md-a)">${[72, 396].map((x) => slab(rect(x, 190, 74, 80), 0, -3, '#5a8a90', '#2c4a5c') + face(rect(x + 6, 196, 62, 66), '#17305c') + face([[x + 6, 262], [x + 6, 244], [x + 24, 232], [x + 40, 246], [x + 54, 236], [x + 68, 248], [x + 68, 262]], '#0c2038') + inkline(`M${x + 37} 196V262`, '#2c4a5c', 4)).join('')}<circle class="warm" cx="170" cy="262" r="130" fill="url(#md-l)" opacity=".6"/><circle class="warm" cx="420" cy="262" r="130" fill="url(#md-l)" opacity=".6"/><path d="M158 262L166 238H184L192 262ZM404 262L412 238H430L438 262Z" fill="#ff9a78"/>${inkline('M175 262V300M421 262V300', '#7a5426', 5)}<g class="lurk" data-at="0">${him(282, 556, 404, { c: '#0a1622', rim: '#7fb8c0', arms: 0 })}</g><path d="M140 352L236 124H286L190 352ZM204 352L300 124H314L218 352ZM420 352L500 160V250L458 352Z" fill="#dff6ff" opacity=".1"/></g>` + inkline(line(glass.slice(0, 11)), '#2c1428', 4);
   // the shelf under it, and tonight's clean glasses
   b += face(rect(44, 366, 472, 108), '#3a1a30') + slab(rect(44, 452, 472, 8), 0, -4, '#ffb98a', '#5a2a3a') + some(9, (i) => { const x = 76 + i * 53; return `<path d="M${x} 448v-26M${x - 9} 448h18M${x - 12} 386h24q2 36 -12 36t-12 -36z" fill="none" stroke="#a8e8e0" stroke-width="2.600" opacity=".75"/>`; });
   // the counter
@@ -1154,6 +1154,8 @@ registerScenario({
   ],
   fx:['soot','soot','pollen','embers'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
+  // the light in each room that somebody is seen by: what kind (LIGHTS), its colour, and what is heard with it
+  strikes:[{k:'lamp',c:[136,140,166],s:'platform'},{k:'lamp',c:[132,132,156],s:'platform'},{k:'lamp',c:[132,136,160],s:'platform'},{k:'lamp',c:[126,130,158],s:'platform'}],
   events:[
     [{s:'creak',w:2,far:.3},{s:'trunk',w:2,far:.25},{s:'lantern',w:2,at:.2,far:.2},{s:'links',w:1,at:-.9,far:.4},{s:'paper',w:1,far:.3},{s:'whistle',w:1,at:.8,far:.75}],
     [{s:'rattle',w:3,far:.3},{s:'crackle',w:2,at:-.3,far:.3},{s:'creak',w:2,far:.35},{s:'platform',w:1,at:.9,to:-.9,far:.5},{s:'glass',w:1,far:.35},{s:'whistle',w:1,at:.8,far:.8}],
@@ -1168,12 +1170,12 @@ registerScenario({
     "The firebox roars and settles. {it} is the thing still waiting."
   ],
   // Three times a game something happens TO the team rather than around
-  // them: the lights fail, something crosses the room, and a clue they had
-  // already settled turns up disturbed.
+  // them: somebody is seen who is not there in the next flash, a clue they
+  // had already settled turns up disturbed, and the lights fail.
   intrusions:{
     keeps:'rails',        // the one thing still to be heard while the lights are out
     squeeze:'The lights fail the length of the train. For a while there is only the rail joints underneath you, counting.',
-    arrival:'A figure passes the corridor glass, walking the other way. The train is doing sixty.',
+    arrival:'There was a man standing by the signal, with a lamp. The train is doing sixty. He was standing by the last one as well.',
     midroom:'The setting you had already laid out has been turned back. The table is exactly as it was before you touched it.'
   },
   // One wording for every lock in this fiction: a salt-seized crate and a
