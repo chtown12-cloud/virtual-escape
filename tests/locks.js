@@ -319,9 +319,9 @@ const KINDS = {
     const cost = (await penalty(p)) - before;
     t.hit(!(await isOpen(p, o.id)) && cost === (wrong ? 5 : 0), `${o.id}: worked wrong it ${await isOpen(p, o.id) ? 'opened' : `cost ${cost} seconds`}`);
     if (wrong) t.hit(await failed(p), `${o.id}: worked wrong it says nothing`);
-    await p.waitForTimeout(300);
-    const left = await stands(); await reopen(p, o.id); await p.waitForTimeout(100);
-    t.hit((await stands()) === left, `${o.id}: forgets how it stood when you walk away`);
+    // away and back at once, with the last move still on its way to the session; and it has to stay that way
+    const left = await stands(); await reopen(p, o.id);
+    for (const ms of [100, 900]) { await p.waitForTimeout(ms); t.hit((await stands()) === left, `${o.id}: forgets how it stood when you walk away`); }
   },
 };
 
