@@ -5,8 +5,10 @@
    of the crew in the last room can be seen to (for some weeks nobody could,
    and nothing here noticed); that the parts of a thing that stir do it when
    they should, over the picture and not in it; that a computer which cannot
-   keep up with a room that sways is let off it, and no other is; and that what
-   nobody has found yet is not in the picture, on any screen.
+   keep up with a room that sways is let off it, and no other is; that what
+   nobody has found yet is not in the picture, on any screen; and that the
+   picture is never seen to catch: it does not jerk, it does not go dark at
+   nothing, and its rings do not all start over because a phone said something.
 
      node dev-server.js &            # port 8787, or BASE=http://…
      node tests/stage.js
@@ -42,6 +44,100 @@ async function strips(p) {
 }
 
 const checks = {
+  /* The picture holds still, or goes slowly round, and nothing happens to the whole of it that nobody can account for. */
+  async steady(b) {
+    await Promise.all(ALL.map(async (id) => {
+      const { p, ctx, errors } = await inside(b, id, 0);
+      const sways = await p.evaluate(() => ACTIVE.rooms.map((room, i) => {
+        window.go(i); document.body.classList.remove('at-rest');
+        const el = document.getElementById('scene'), a = el.getAnimations().find((x) => x.animationName), out = { room: room.name, fast: 0, turn: 99 }; if (!a) return out;
+        a.pause(); const long = a.effect.getTiming().duration, corners = (t) => { a.currentTime = t % long; const m = new DOMMatrix(getComputedStyle(el).transform); return [[-800, -450], [800, -450], [800, 450], [-800, 450]].flatMap(([x, y]) => { const q = m.transformPoint(new DOMPoint(x, y)); return [q.x, q.y]; }); };
+        let was = corners(0); const way = [], last = [];
+        for (let t = 50; t <= long * 2; t += 50) {
+          const now = corners(t); for (let k = 0; k < 8; k += 2) out.fast = Math.max(out.fast, Math.hypot(now[k] - was[k], now[k + 1] - was[k + 1]) * 20);
+          now.forEach((v, k) => { const d = v - was[k], s = Math.sign(d); if (Math.abs(d) < 0.004) return; if (way[k] && s !== way[k]) { if (last[k]) out.turn = Math.min(out.turn, (t - last[k]) / 1000); last[k] = t; } way[k] = s; }); was = now;
+        }
+        return out;
+      }));
+      const jerky = sways.filter((r) => r.fast > 15 || r.turn < 1.5);
+      check(`${id}: no room jerks, and one that sways takes its time over it`, !jerky.length, jerky.map((r) => `${r.room}: ${r.fast.toFixed(0)} px a second, and turns after ${r.turn.toFixed(2)} s`).join('; '));
+
+      // every room, left alone for eleven minutes on a clock that is hurried: what is seen, and what was heard with it
+      const alone = await p.evaluate(() => {
+        const real = { set: window.setTimeout, clear: window.clearTimeout, now: Date.now, play: SOUND.play, it: SOUND.it, vfx: { ...ROOM_VFX } }, bad = [], again = [], base = real.now.call(Date); let seen = 0;
+        ACTIVE.rooms.forEach((room, r) => {
+          window.go(r); real.clear.call(window, roomEventTimer); let now = 0, n = 0, due = [], heard = null;
+          window.setTimeout = (fn, ms) => { due.push({ at: now + (ms || 0), fn, id: ++n }); return n; }; window.clearTimeout = (k) => { due = due.filter((d) => d.id !== k); }; Date.now = () => base + now;
+          SOUND.play = (name, o) => { heard = o; }; SOUND.it = () => {};
+          for (const k of Object.keys(ROOM_VFX)) ROOM_VFX[k] = (on) => {
+            seen++; const where = Array.isArray(on) ? on[0] : on ? ((o) => o && (o.pos.x + o.pos.w / 2) * 16)(room.objects.find((o) => o.id === on)) : null;
+            if (!heard || heard.v !== k) bad.push(`${room.name}: ${k}, at nothing`); else if (k === 'shake' || k === 'shadow') bad.push(`${room.name}: ${k}, at a ${heard.s}`);
+            else if (k === 'sparks' && !(Math.abs(where / 800 - 1 - heard.at) < 0.12)) bad.push(`${room.name}: sparks at ${where}, and the ${heard.s} is heard at ${heard.at}`);
+          };
+          startRoomEvents(r);
+          while (due.length) { due.sort((a, b) => a.at - b.at); const d = due.shift(); if (d.at > 660000) break; now = d.at; heard = null; d.fn(); }
+          window.setTimeout = real.set; window.clearTimeout = real.clear; Date.now = real.now; Object.assign(SOUND, { play: real.play, it: real.it }); Object.assign(ROOM_VFX, real.vfx);
+        });
+        // and as the locks open, one after the other: the room is painted for each of them once
+        ACTIVE.rooms.forEach((room, r) => { S.solved = new Set(); window.go(r); renderScene(); S.celebrated = { [r]: true }; const sheet = document.querySelector('#scene>.still'); room.objects.filter((o) => o.puzzle).forEach((o, n) => {
+          S.solved.add(o.id); renderHotspots(); sheet.getBoundingClientRect(); sheet.getAnimations({ subtree: true }).forEach((a) => again.push(`${room.name}, lock ${n + 1}: ${a.transitionProperty || a.animationName} of ${a.effect.target.getAttribute('class')}`));
+          const there = [...document.querySelectorAll('#scene .lurk')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).opacity !== '0'), of = [...document.querySelectorAll('#scene .lurk')].map((e) => +e.dataset.at).filter((at) => at <= n + 1), last = Math.max(...of);
+          if (there.some((e) => +e.dataset.at !== last) || !there.length !== !of.length) again.push(`${room.name}, lock ${n + 1}: the figure is at ${there.map((e) => e.dataset.at)} and not at ${last}`);
+        }); });
+        return { bad: [...new Set(bad)], again: [...new Set(again)], seen, surge: [...document.querySelectorAll('#scene .surge')].map((e) => getComputedStyle(e).filter) };
+      });
+      check(`${id}: nothing is seen that is not heard, and it is seen where it is heard`, !alone.bad.length, alone.bad.join('; '));
+      check(`${id}: a lock that opens is one painting of the room, and whoever is watching is somewhere else in it`, !alone.again.length, alone.again.slice(0, 4).join('; '));
+      check(`${id}: no light in it is a blur, which has to be worked out for every picture`, alone.surge.length > 0 && alone.surge.every((f) => f === 'none') && !errors.length, `${alone.surge} ${errors.join(' | ')}`);
+      await ctx.close();
+    }));
+    const { p, ctx } = await inside(b, 'eldermoor', 1);
+    const shade = await p.evaluate(() => {
+      const o = currentRoom().objects.find((x) => x.puzzle && !x.hiddenUntil), el = document.getElementById('shade'), mid = (r) => [r.x + r.width / 2, r.y + r.height / 2], see = () => +getComputedStyle(el).opacity, before = see(); S.solved = new Set([o.id]); renderHotspots();
+      let touched = 0; const w = new MutationObserver((l) => { touched += l.length; }); w.observe(document.getElementById('scene'), { attributes: true, childList: true, subtree: true }); DIRECTOR.tamper(() => {}); touched += w.takeRecords().length;
+      const run = el.getAnimations()[0]; run.pause(); run.currentTime = 1100; const a = mid(el.getBoundingClientRect()), z = mid(document.querySelector(`.hotspot[data-obj="${o.id}"]`).getBoundingClientRect()), out = { before, at: see(), off: Math.round(Math.hypot(a[0] - z[0], a[1] - z[1])), touched, click: getComputedStyle(el).pointerEvents }; run.finish(); out.after = see(); return out;
+    });
+    check('somebody at a thing you had finished with is a shadow on it, not a thing that comes and goes', shade.before === 0 && shade.at > 0.9 && shade.after === 0 && shade.off < 40 && shade.touched === 0 && shade.click === 'none', JSON.stringify(shade));
+    const dip = await p.evaluate(() => { const el = document.getElementById('dip'), a = () => +getComputedStyle(el).opacity, before = a(); let touched = 0; const o = new MutationObserver((l) => { touched += l.length; }); o.observe(document.getElementById('scene'), { attributes: true, childList: true, subtree: true }); ROOM_VFX.dim(); touched += o.takeRecords().length; const run = el.getAnimations()[0], at = [80, 190, 320, 900, 1599].map((ms) => { run.pause(); run.currentTime = ms; return a(); }); run.finish(); return { before, at, after: a(), touched, click: getComputedStyle(el).pointerEvents }; });
+    check('a lamp that fails flickers, twice and then slowly up, and the picture is not painted for it', dip.before === 0 && dip.at[0] > 0.4 && dip.at[1] < 0.2 && dip.at[2] > 0.5 && dip.at[3] < 0.3 && dip.at[4] < 0.01 && dip.after === 0 && dip.touched === 0 && dip.click === 'none', JSON.stringify(dip));
+    await ctx.close();
+  },
+
+  /* A crew of phones has something to say every few seconds. None of it may be seen in the rings that have nothing to do with it. */
+  async rings(b) {
+    const { p, ctx, errors } = await inside(b, 'vorstag', 0);
+    const out = await p.evaluate(async () => {
+      const all = () => [...document.querySelectorAll('#hotspots .hotspot')], pulse = (e) => e.querySelector('.ring').getAnimations()[0], ids = () => all().map((e) => e.dataset.obj).join(), said = {};
+      renderHotspots(); await new Promise((r) => setTimeout(r, 700)); const was = all(), t = was.map((e) => pulse(e).currentTime);
+      for (let i = 0; i < 3; i++) renderHotspots();
+      said.same = all().every((e, i) => e === was[i]) && all().length === was.length; said.on = all().every((e, i) => pulse(e) && pulse(e).currentTime >= t[i]);
+      const room = currentRoom(), one = room.objects.find((o) => o.puzzle && !o.hiddenUntil), late = room.objects.find((o) => o.hiddenUntil);
+      S.solved.add(one.id); if (late) S.solved.add(late.hiddenUntil); S.urged = null; renderHotspots();
+      const now = all(); said.done = now.find((e) => e.dataset.obj === one.id).classList.contains('done'); said.order = ids() === room.objects.filter(objVisible).map((o) => o.id).join();
+      said.kept = was.every((e) => now.includes(e)); S.solved.clear(); renderHotspots(); said.back = ids() === room.objects.filter(objVisible).map((o) => o.id).join() && !all().some((e) => e.classList.contains('done'));
+      const first = all()[0]; window.go(1); said.next = !all().includes(first) && ids() === currentRoom().objects.filter(objVisible).map((o) => o.id).join(); window.go(0); return said;
+    });
+    check('a report that changes nothing leaves every ring where it is, in the middle of its glow', out.same && out.on, JSON.stringify(out));
+    check('a lock that opens changes its own ring and no other; what is uncovered gets one, in its place', out.done && out.kept && out.order && out.back, JSON.stringify(out));
+    check('and the next room has its own', out.next, JSON.stringify(out));
+    const at = await p.evaluate(() => { const b = document.querySelector('#hotspots .hotspot .ring').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+    await p.mouse.move(...at); await p.mouse.down(); await p.evaluate(() => renderHotspots()); await p.mouse.up();
+    check('a tap is not lost when a phone reports in the middle of it', await p.waitForFunction(() => !document.getElementById('overlay').classList.contains('hidden'), null, { timeout: 2000 }).then(() => true, () => false) && !errors.length, errors.join(' | '));
+    await ctx.close();
+  },
+
+  /* Whatever is loose in the building does not come in while the crew is still reading where they are. */
+  async manners(b) {
+    const { p, ctx } = await inside(b, 'erebus', 2);
+    const out = await p.evaluate(async () => {
+      let came = 0; DIRECTOR.passing = (done) => { came++; done(); }; S.staged = {}; S.lastIntrusion = 0; enterRoom(3); clearBeats(); const card = !!document.getElementById('room-card');
+      directorBusy = false; for (let i = 0; i < 3; i++) directorCheck(); const during = came; document.getElementById('enter-room-btn').click(); await new Promise((r) => setTimeout(r, 500)); return { card, during };
+    });
+    check('nobody walks through the last room behind the card that says where you are', out.card && out.during === 0, JSON.stringify(out));
+    check('and once it is gone, somebody does', await p.waitForFunction(() => { clearBeats(); return S.staged.arrival; }, null, { timeout: 6000, polling: 300 }).then(() => true, () => false));
+    await ctx.close();
+  },
+
   /* Somebody walks across. */
   async crossing(b) {
     await Promise.all(ALL.map(async (id) => {
@@ -70,7 +166,7 @@ const checks = {
           const it = document.getElementById('st-' + o.id), el = document.getElementById('el-' + o.id), want = stirOf(o), where = `${o.id} with ${open.length} open`;
           const moving = it ? it.getAnimations({ subtree: true }).length : 0;
           if (!it || !it.closest('#scene>.air')) bad.push(`${where}: not over the room`);
-          if (el.getAnimations({ subtree: true }).some((a) => a.animationName !== 'tamperflick')) bad.push(`${where}: moves in the picture`);
+          if (el.getAnimations({ subtree: true }).length) bad.push(`${where}: moves in the picture`);
           if (!!want !== moving > 0) bad.push(`${where}: ${want ? 'should be moving' : 'should have nothing moving'}`);
           if (want) seen.push(o.id);
         }
@@ -148,6 +244,6 @@ const checks = {
   const browser = await launch(), only = process.argv.slice(2);
   for (const [name, fn] of Object.entries(checks)) if (!only.length || only.includes(name)) await fn(browser).catch((e) => check(name, false, e.message.split('\n')[0]));
   await browser.close();
-  console.log(failed ? `\n${failed} FAILED` : '\nwhat moves in a room is seen to, what is hidden is not, and a slow computer is let off');
+  console.log(failed ? `\n${failed} FAILED` : '\nthe picture is steady, what moves in it is seen to, what is hidden is not, and a slow computer is let off');
   process.exit(failed ? 1 : 0);
 })();

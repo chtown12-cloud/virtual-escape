@@ -11,7 +11,7 @@
    ============================================================ */
 (function(){
 const SCENES={};
-const { n1, some, seeded, rect, line, face, side, slab, fade, across, glow, lit, dots, inkline, planks, bricks, plates, ridge, bend, crowns, stars, boards } = ART.paint;
+const { n1, some, seeded, rect, line, face, side, slab, fade, across, glow, surge, lit, dots, inkline, planks, bricks, plates, ridge, bend, crowns, stars, boards } = ART.paint;
 const DARK = '#0a0a16', AMBER = '#ffc66e', ROCK = { lit: '#b8a8ec', top: '#6a5aa2', mid: '#43386f', low: '#1a1430', seam: '#17112a' }, OAK = { lit: '#e0a878', top: '#935a3e', mid: '#5f3629', low: '#2c1620', seam: '#1f0f16' };
 /** What the Baron made, from behind or in the dark: broad, stooped, one arm longer than the other. Feet at (x, y), h high. */
 const host = (x, y, h, fill = DARK) => `<g transform="translate(${x} ${y}) scale(${Math.round(h / 2.5) / 100})" fill="${fill}"><path d="M-34 -84L-40 -8L-62 0L-60 8H-18L-14 -70ZM12 -78L22 -20L14 0L16 8H58L56 0L44 -6L40 -84Z"/><path d="M-62 -182Q-46 -210 -4 -208Q40 -208 62 -184Q70 -150 56 -112L66 -44L56 -52L50 -38L38 -50L26 -36L12 -50L-2 -38L-16 -50L-30 -36L-40 -48L-56 -40L-54 -118Q-70 -152 -62 -182Z"/><path d="M-20 -200Q-26 -240 -6 -248Q16 -252 25 -236Q32 -214 22 -196Q4 -186 -20 -200Z"/><path d="M52 -184Q76 -160 74 -120Q74 -92 82 -62Q90 -40 78 -34Q64 -34 60 -58Q52 -96 52 -124Q46 -150 40 -168Z"/><path d="M-50 -184Q-80 -158 -80 -112Q-82 -76 -92 -30Q-98 0 -84 4Q-70 2 -66 -26Q-56 -84 -52 -124Q-46 -150 -40 -168Z"/></g>`;
@@ -58,7 +58,7 @@ SCENES.gatehouse = () => {
   const front = twig('M1610 40Q1540 60 1500 30M1560 50Q1530 96 1476 104M1520 66Q1500 100 1512 134', 9) + twig('M1500 30Q1470 18 1440 30M1476 104Q1448 104 1430 122M1512 134Q1510 156 1494 170M1490 36Q1474 56 1452 60M1500 100Q1486 124 1466 134', 4.4) + `<path d="M0 900V844L36 828L84 838L120 868L176 862L230 900Z" fill="${DARK}"/><path d="M1600 900V866L1540 858L1490 880L1440 900Z" fill="${DARK}"/>` + inkline('M36 828L84 838L120 868L176 862', '#5a4b92', 2.4);
   const rain = some(16, (i) => `<path class="rainrun" d="M${(i * 197 + 40) % 1600} ${-20 + (i * 71) % 260}l-10 48" stroke="#c9d2ff" stroke-width="1.8" opacity=".5" style="animation-delay:${n1(-i * 0.31)}s;animation-duration:${n1(1.1 + (i % 5) * 0.17)}s"/>`);
   const flame = (x, y, d) => `<circle class="flick" cx="${x}" cy="${y - 16}" r="104" fill="url(#g-fl)" style="animation-delay:${d}s"/><path class="flame" style="animation-delay:${d}s" d="M${x} ${y}q-19 -6 -14 -28q4 -13 13 -29q0 15 9 22q11 12 7 23q-3 10 -15 12z" fill="#ff9a48"/><path class="flame" style="animation-delay:${d - 0.2}s" d="M${x} ${y - 1}q-10 -4 -7 -17q3 -7 7 -14q2 9 6 13q5 7 2 13q-2 5 -8 5z" fill="#ffe9b0"/>`;
-  const air = `<defs>${glow('g-fl', '#ffb45e', 0.6)}</defs><circle id="rl-gatehouse" cx="1175" cy="188" r="96" fill="url(#g-fl)" opacity=".12"/><ellipse id="rx-gatehouse" class="surge" cx="1485" cy="560" rx="130" ry="130" fill="#b9a8ff" opacity="0"/><path class="flick" d="M1048 78L1024 124L1040 132L1008 180L1026 186L1002 224M1024 124L1002 142M1008 180L986 190" stroke="#e6e2ff" stroke-width="4" fill="none" stroke-linejoin="round" opacity=".85"/>${rain}`
+  const air = `<defs>${glow('g-fl', '#ffb45e', 0.6)}</defs><circle id="rl-gatehouse" cx="1175" cy="188" r="96" fill="url(#g-fl)" opacity=".12"/>${surge('gatehouse', 1485, 560, 130, 130, '#b9a8ff')}<path class="flick" d="M1048 78L1024 124L1040 132L1008 180L1026 186L1002 224M1024 124L1002 142M1008 180L986 190" stroke="#e6e2ff" stroke-width="4" fill="none" stroke-linejoin="round" opacity=".85"/>${rain}`
     + `<g class="batfly"><path d="M0 0q8 -12 15 -3q7 -9 15 3q-9 -4 -15 4q-6 -8 -15 -4z" fill="#0c0a1e"/></g><g class="batfly b2"><path d="M0 70q6 -9 11 -2q5 -7 11 2q-7 -3 -11 3q-4 -6 -11 -3z" fill="#0c0a1e"/></g><g class="eyes"><path d="M1428 634h7M1444 634h7" stroke="${AMBER}" stroke-width="4" stroke-linecap="round"/></g>` + flame(384, 444, 0) + flame(1300, 462, -0.4);
   return { back: b, front, air };
 };
@@ -107,7 +107,7 @@ SCENES.library = () => {
   const flame = (d, f, l) => `<path class="flame" style="animation-delay:${l}s" d="${d}" fill="${f}"/>`, wick = (x, y, d) => `<path class="flame" style="animation-delay:${d}s" d="M${x} ${y}q-7 -8 0 -22q7 14 0 22z" fill="#ffe0a0"/>`;
   const air = `<defs>${glow('l-fl', '#ff9a4a', 0.5)}</defs><circle class="flick" cx="740" cy="574" r="170" fill="url(#l-fl)"/>` + flame('M690 636Q664 596 696 548Q700 580 716 590Q706 540 744 496Q748 544 768 566Q770 546 782 536Q812 594 786 636Z', '#ff7a36', 0) + flame('M708 636Q690 604 716 572Q722 594 734 598Q728 562 752 534Q756 574 770 590Q788 612 768 636Z', '#ffb04e', -0.15) + flame('M724 636Q714 612 734 592Q738 604 744 606Q744 588 752 576Q770 610 756 636Z', '#fff0b8', -0.25)
     + `<circle class="sparkup" cx="726" cy="560" r="2.6" fill="#ffb45e"/><circle class="sparkup s2" cx="752" cy="552" r="2.2" fill="#ffd894"/><circle class="sparkup s3" cx="768" cy="566" r="2" fill="#ff9a4a"/>` + wick(178, 690, 0) + wick(208, 682, -0.3) + wick(238, 690, -0.5) + wick(1196, 398, -0.2) + wick(1590, 398, -0.6)
-    + `<circle id="rl-library" cx="1196" cy="392" r="40" fill="url(#l-fl)" opacity=".12"/><ellipse id="rx-library" class="surge" cx="480" cy="520" rx="150" ry="170" fill="#7fd8d0" opacity="0"/><g class="eyes" fill="#fff0c0"><circle cx="958" cy="290" r="2.4"/><circle cx="977" cy="290" r="2.4"/></g>`
+    + `<circle id="rl-library" cx="1196" cy="392" r="40" fill="url(#l-fl)" opacity=".12"/>${surge('library', 480, 520, 150, 170, '#7fd8d0')}<g class="eyes" fill="#fff0c0"><circle cx="958" cy="290" r="2.4"/><circle cx="977" cy="290" r="2.4"/></g>`
     + some(8, (i) => `<circle class="sparkle" cx="${560 + (i * 137) % 640}" cy="${260 + (i * 83) % 260}" r="2" fill="#ffe0b0" style="animation-delay:${n1(-i * 0.9)}s"/>`);
   return { back: b, front, air };
 };
@@ -167,7 +167,7 @@ SCENES.laboratory = () => {
   const air = `<defs>${glow('b-fl', '#6ff0b0', 0.5)}${glow('b-pl', AMBER, 0.7)}</defs>` + some(9, (i) => `<circle class="bubbleup" cx="${742 + (i * 37) % 116}" cy="436" r="${n1(3 + (i % 4) * 1.6)}" fill="#eafff4" style="animation-delay:${n1(-i * 0.83)}s"/>`)
     + arc('M638 172L660 158L668 172L690 148L704 158L720 142', '#efe6ff', 5, '', 0) + arc('M962 172L944 154L934 168L914 146L898 156L884 142', '#efe6ff', 5, ' a2', -1.2) + arc('M588 160L560 140L572 128L548 104', '#d8c4ff', 3.4, '', 1.6) + arc('M1010 160L1036 142L1026 128L1050 108', '#d8c4ff', 3.4, ' a2', 2.4)
     + `<g class="radarsweep" style="transform-origin:1462px 186px;animation-duration:9s"><path d="${some(6, (i) => { const a = i * 60 * Math.PI / 180, p = (q, k) => `${n1(1462 + Math.cos(a + q) * k)} ${n1(186 + Math.sin(a + q) * k)}`; return `M${p(-0.16, 14)}L${p(-0.3, 78)}L${p(0.28, 78)}L${p(0.16, 14)}Z`; })}" fill="#0c1a28"/></g><circle cx="1462" cy="186" r="17" fill="#3a7a80"/><path d="M1380 186H1544M1462 104V268" stroke="#174450" stroke-width="7"/><path d="M1450 178a14 14 0 0 1 16 -7" stroke="#a8f0dc" stroke-width="3" fill="none"/>`
-    + `<circle id="rl-laboratory" cx="1390" cy="376" r="96" fill="url(#b-pl)" opacity=".12"/><ellipse id="rx-laboratory" class="surge" cx="800" cy="300" rx="200" ry="220" fill="#c9a8ff" opacity="0"/><circle class="dripdrop" cx="498" cy="128" r="4" fill="#bfe8ff" opacity=".6" style="animation-delay:2s"/><circle class="dripdrop" cx="1112" cy="120" r="3.6" fill="#bfe8ff" opacity=".5" style="animation-delay:5s"/>`
+    + `<circle id="rl-laboratory" cx="1390" cy="376" r="96" fill="url(#b-pl)" opacity=".12"/>${surge('laboratory', 800, 300, 200, 220, '#c9a8ff')}<circle class="dripdrop" cx="498" cy="128" r="4" fill="#bfe8ff" opacity=".6" style="animation-delay:2s"/><circle class="dripdrop" cx="1112" cy="120" r="3.6" fill="#bfe8ff" opacity=".5" style="animation-delay:5s"/>`
     + some(6, (i) => `<circle class="sparkle" cx="${640 + (i * 61) % 330}" cy="${220 + (i * 79) % 250}" r="2.2" fill="#e6dcff" style="animation-delay:${n1(-i * 0.8)}s"/>`);
   return { back: b, front, air };
 };
@@ -225,7 +225,7 @@ SCENES.tower = () => {
   const rain = some(20, (i) => `<path class="rainrun" d="M${(i * 193 + 60) % 1640} ${-30 + (i * 71) % 300}l-16 60" stroke="#e6e2ff" stroke-width="1.9" opacity=".5" style="animation-delay:${n1(-i * 0.29)}s;animation-duration:${n1(0.9 + (i % 5) * 0.14)}s"/>`);
   const air = `<defs>${glow('t-fl', '#f4ecff', 0.6)}${glow('t-pl', AMBER, 0.8)}</defs>` + bolt([[530, 84], [498, 150], [526, 164], [470, 246], [496, 256], [452, 330], [470, 338], [440, 420]], 7, 'flick', 0) + bolt([[498, 150], [470, 176], [474, 190], [444, 214]], 3, 'flick', 0) + bolt([[1040, 86], [1064, 158], [1036, 168], [1074, 250], [1050, 260], [1058, 334]], 6, 'flick', -1.6) + bolt([[352, 206], [326, 262], [344, 270], [306, 344]], 4, 'arcflick', -2) + rain
     + `<circle class="flick" cx="778" cy="40" r="260" fill="url(#t-fl)" style="animation-delay:-.7s"/><g class="flag"><path d="M1024 238Q1044 230 1062 240T1096 238L1086 254L1096 272Q1078 280 1062 272T1024 274Z" fill="#a33d58"/><path d="M1024 238Q1044 230 1062 240T1096 238" stroke="#ffb0b8" stroke-width="2.4" fill="none"/></g>`
-    + `<circle id="rl-tower" cx="1290" cy="560" r="120" fill="url(#t-pl)" opacity=".12"/><ellipse id="rx-tower" class="surge" cx="778" cy="300" rx="240" ry="320" fill="#e6dcff" opacity="0"/>` + some(5, (i) => `<circle class="tw" cx="${[539, 651, 697, 888, 984][i]}" cy="${[588, 590, 591, 594, 590][i]}" r="2.6" fill="#ffe9b0" style="animation-delay:${n1(-i * 0.8)}s"/>`);
+    + `<circle id="rl-tower" cx="1290" cy="560" r="120" fill="url(#t-pl)" opacity=".12"/>${surge('tower', 778, 300, 240, 320, '#e6dcff')}` + some(5, (i) => `<circle class="tw" cx="${[539, 651, 697, 888, 984][i]}" cy="${[588, 590, 591, 594, 590][i]}" r="2.6" fill="#ffe9b0" style="animation-delay:${n1(-i * 0.8)}s"/>`);
   return { back: b, front, air };
 };
 
@@ -388,9 +388,8 @@ const POS1 = {
 
 const ROOM1 = {
   id:'gatehouse', name:'Room 1 — The Gatehouse Court', floor:'#1c1533', scene:'gatehouse',
-  stageFx:'shudder',
   relays:[{el:'rl-gatehouse',mode:'pulse',period:3.6}],
-  wrongVfx:'flash',
+  wrongVfx:'dim',
   intro:"The castle took you in from the storm. Then the portcullis came down behind you.",
   objective:"Find your way into the keep — <b>glowing rings</b> mark what there is to look at. Whatever opens a lock is somewhere else in the court.",
   entryBeat:"As the portcullis seats itself into the stone, every window in the keep goes dark at once — except one, high in the tower, which comes on.",
@@ -1084,9 +1083,8 @@ const POS4 = {
 
 const ROOM4 = {
   id:'tower', name:'Room 4 — The Tower', floor:'#1c1840', scene:'tower',
-  stageFx:'shudder',
   relays:[{el:'rl-tower',mode:'pulse',period:2.6}],
-  wrongVfx:'flash',
+  wrongVfx:'dim',
   intro:"The storm the Baron waited his whole life for is here. Catch it, and the gate lifts.",
   objective:"Set the winch, charge the jars, start the clock — and <b>ride the lightning</b>. The portcullis runs on the storm.",
   entryBeat:"The tower door was barred from this side — and the bar now leans against the battlement, set aside as gently as a sleeping child. It wanted you to reach the top. It's the gate it never learned to open.",
@@ -1189,10 +1187,10 @@ registerScenario({
   fx:['mist','pollen','drips','embers'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off, v: what the screen does with it
   events:[
-    [{s:'thunder',w:2,far:.45,v:'flash'},{s:'wolf',w:1,far:.75,v:'shadow'},{s:'gurgle',w:2,at:-.7,far:.2},{s:'gate',w:2,at:.1,far:.4},{s:'churchbell',w:1,far:.9},{s:'cloth',w:1,at:.6,far:.45}],
-    [{s:'creak',w:2,far:.35,v:'shadow'},{s:'logshift',w:2,at:.1,far:.25,v:'surge'},{s:'rattle',w:2,at:-.7,far:.35},{s:'mouse',w:1,far:.3},{s:'paper',w:1,far:.35},{s:'thunder',w:1,far:.9}],
-    [{s:'bubble',w:3,at:.3,far:.2},{s:'drip',w:2,far:.4},{s:'arc',w:2,at:-.4,far:.3,v:'sparks'},{s:'glass',w:2,far:.25},{s:'chain',w:1,at:.8,far:.45},{s:'clank',w:1,far:.6,v:'shake'}],
-    [{s:'thunder',w:3,far:.2,v:'flash'},{s:'gears',w:2,at:.5,far:.3},{s:'cloth',w:2,at:-.7,far:.25},{s:'chain',w:1,far:.35},{s:'gust',w:2,far:.2},{s:'clank',w:1,far:.45,v:'shake'}]
+    [{s:'thunder',w:2,far:.45},{s:'wolf',w:1,far:.75},{s:'gurgle',w:2,at:-.7,far:.2},{s:'gate',w:2,at:.1,far:.4},{s:'churchbell',w:1,far:.9},{s:'cloth',w:1,at:.6,far:.45}],
+    [{s:'creak',w:2,far:.35},{s:'logshift',w:2,at:-.08,far:.25},{s:'rattle',w:2,at:-.7,far:.35},{s:'mouse',w:1,far:.3},{s:'paper',w:1,far:.35},{s:'thunder',w:1,far:.9}],
+    [{s:'bubble',w:3,at:.3,far:.2},{s:'drip',w:2,far:.4},{s:'arc',w:2,at:-.24,far:.3,v:'sparks',on:[612,172]},{s:'glass',w:2,far:.25},{s:'chain',w:1,at:.8,far:.45},{s:'clank',w:1,far:.6}],
+    [{s:'thunder',w:3,far:.2},{s:'gears',w:2,at:.5,far:.3},{s:'cloth',w:2,at:-.7,far:.25},{s:'chain',w:1,far:.35},{s:'gust',w:2,far:.2},{s:'clank',w:1,far:.45}]
   ],
   // shown free of charge when a team has gone quiet for a while
   nudges:[
