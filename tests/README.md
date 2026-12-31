@@ -45,7 +45,11 @@ asked what makes it need both: that no picture is on both winches, that no way
 through the ducts exists without a knock, that no other two notches draw the
 Baron's shape, that the two bearings share one mark and pass clear of every
 other, and that nothing in the road book is without a near-twin that wants
-something else. It needs nothing but node.
+something else. Then it draws everything there is, shut, live and open: no shape
+may have a hole in it where a sum went wrong, an arrow has to go round the way
+its answer says, and nothing that moves may be on a part of a room that is only
+painted once. What a lock is said to be made of has to be something the styles
+know, or it would turn up in brass without a word. It needs nothing but node.
 
 **`playthrough.js`** drives a real browser through every scenario from the
 title to the score card. On the reset grammar it has no answer key: it reads
@@ -114,14 +118,16 @@ and every room, creature and lock plays, from the same files the game reads.
 would spoil one. Every part that is meant to move is there, whether nobody
 joined or eleven people did; every line is up for long enough to read, and is
 one of the story's own; and nothing flashes more than three times in a second,
-which is measured from five hundred pictures of the films themselves. Then the
+which is measured from five hundred pictures of the films themselves, and none
+of them weighs more than a photograph would. Then the
 game is played to its last button: a film is not downloaded before the last
 room, everybody who joined is in it, the phones leave the sound to the screen,
 a press skips it, somebody who has asked for less movement is given stills, and
 a film that never arrives leaves a score card that tells the story in words.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked
-*wrong*. Wheels come back round; the face is a button too; a wrong try holds and
+*wrong*. Wheels come back round, and what shows at the edges of a wheel's window
+is what comes round next; the face is a button too; a wrong try holds and
 costs five seconds; a wrong run on the compass clears itself; a lock you walk
 away from is as you left it; the tide clock holds one step either side of the
 span it accepts; the picture does not open while it is still wrong; the dial
@@ -138,8 +144,9 @@ thing under it sharp at exactly one setting — and the drawings: every object i
 standing in the room under its own ring, a lock drawn open looks different once
 it is, and every close-up arrives big enough to read on the shared screen and on
 a phone without running off the side, under a title that is clear of the button
-that closes it. It runs on whichever scenarios are on the reset grammar, from
-their own data.
+that closes it. On the smallest phone there is (320 across) no part of a lock is
+past the edge, and no key too small for a finger. It runs on whichever scenarios
+are on the reset grammar, from their own data.
 
 **`camera.js`** drives every object in a scenario at three window shapes and
 checks the geometry rather than the look: that leaning in never shows more of
@@ -161,7 +168,8 @@ all three hints revealed, which is the tallest a puzzle ever gets (they go
 beside the lock when there is no room under it, so that nothing has to be made
 small; a lock with two ends is tried with one of them showing and with both),
 and a story beat raised mid-puzzle, which has to wait rather than land on top of
-the clue.
+the clue. The words at the end of a room wait in the same way: the last lock is
+still in front of everybody when they are ready.
 A phone is the exception: it is in somebody's hand, so what does not fit may be
 scrolled to, and has to be reachable.
 One check there is not about scrolling but about the same layer: two rooms

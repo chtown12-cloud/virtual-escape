@@ -64,6 +64,7 @@ const checks = {
           (s.say || []).forEach(([w, line], k) => { const over = k + 1 < s.say.length ? s.say[k + 1][0] : s.ms; said.push({ line, held: over - w }); });
         });
         box.remove(); out[id] = { bad, said, big, ms: ENDING.length(id), shots: film.shots.length, theme: film.theme, bed: Object.keys(film.bed || {}).every((b) => N.beds.includes(b)), late: !!film.shots[film.shots.length - 1].late, goes: film.shots[film.shots.length - 1].moves.some((m) => m[4] && m[4].loop), prose: story.victoryProse, tune: N.themes.includes(id) };
+        out[id].size = performance.getEntriesByType('resource').filter((r) => r.name.endsWith('/lib/ending.js') || r.name.endsWith('/endings/' + id + '.js')).reduce((n, r) => n + r.decodedBodySize, 0);
       }
       return out;
     }, ALL);
@@ -75,6 +76,7 @@ const checks = {
       const quick = f.said.filter((s) => s.held < 1100 + s.line.length * 38); check(`${id}: there is time to read every line`, f.said.length >= 4 && !quick.length, quick.map((s) => `"${s.line}" is up for ${s.held} ms`).join('; '));
       const told = new Set(words(f.prose)), own = f.said.flatMap((s) => words(s.line)), foreign = own.filter((w) => !told.has(w)); check(`${id}: and they are the story's own words`, foreign.length <= own.length * 0.25, `${foreign.length} of ${own.length}: ${foreign.join(' ')}`);
       check(`${id}: the last picture goes on moving, and something in it happens later`, f.late && f.goes);
+      check(`${id}: and it is small (${(f.size / 1024).toFixed(0)} KB with the projector, before it is squeezed)`, f.size > 20000 && f.size < 70000, f.size);
     }
     check('five stories, five endings', new Set(ALL.map((id) => got[id].said.map((s) => s.line).join())).size === 5);
     check('no JS errors', !errors.length, errors.join(' | '));
@@ -121,7 +123,6 @@ const checks = {
     await h.p.evaluate(() => { enterRoom(3); mpSend('advance', { roomIndex: 3 }); });
     const both = await until(h.p, () => window.ENDING && ENDING.has('erebus')) && await until(ph.p, () => window.ENDING && ENDING.has('erebus'));
     check('at the last room it comes, to the screen and to the phone, and it is this story’s', both && [h.asked, ph.asked].every((a) => a.join() === 'lib/ending.js,endings/erebus.js'), JSON.stringify([h.asked, ph.asked]));
-    const size = await h.p.evaluate(() => performance.getEntriesByType('resource').filter((r) => /ending/.test(r.name)).reduce((n, r) => n + r.decodedBodySize, 0)); check(`and it is small (${(size / 1024).toFixed(0)} KB before it is squeezed)`, size > 0 && size < 60000, size);
     check('no JS errors', !h.errors.concat(ph.errors).length, h.errors.concat(ph.errors).join(' | ')); await h.ctx.close(); await ph.ctx.close();
   },
 

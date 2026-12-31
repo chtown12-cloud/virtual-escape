@@ -524,7 +524,7 @@ const ROOM1 = {
     { id:'locker', icon:'🗄️', name:'Maintenance Locker', pos:POS1.locker,
       desc:"Still shut, which is more than can be said for most things on this deck. Four wheels, a pictogram over each.",
       sprite:st=>ART.sprite(POS1.locker, 134, 275, lockerBody(st.solved)),
-      puzzle:{ type:'combo', opens:'seal', from:['pipes','crate'],
+      puzzle:{ type:'combo', made:'brass', opens:'seal', from:['pipes','crate'],
         wheels:LOCKER_WHEELS.map(g=>({ mark:{ glyph:g } })), faces:'0123456789', answer:LOCKER_CODE,
         hints:[
           "Four wheels, and over each one a pictogram: a bolt, a snowflake, a trefoil, a drop. The same four pictures are riveted up somewhere else in this bay.",
@@ -556,7 +556,7 @@ const ROOM1 = {
       desc:"The only way off this deck that has not been welded. Its keypad has a cell in it now, and five empty places on the display.",
       deadDesc:"The only way off this deck that has not been welded. Its keypad is dark, and where a power cell should sit there is an empty cradle.",
       sprite:st=>ART.sprite(POS1.lift, 126, 350, liftBody(st)),
-      puzzle:{ type:'keypad', opens:'motor', feel:'panel', from:['terminal','pods'], answer:LIFT_CODE,
+      puzzle:{ type:'keypad', made:'steel', opens:'motor', feel:'panel', from:['terminal','pods'], answer:LIFT_CODE,
         hints:[
           "Five digits. There is one five-figure number in this bay, and it is written in two places — neither of which shows you all of it.",
           "The readouts on the pods are frosted over on top. The same five readouts on the medical terminal are lost below the crack. Put the top half of each on its bottom half.",
@@ -812,7 +812,7 @@ const ROOM2 = {
     { id:'log', icon:'📓', name:"Captain's Log", pos:POS2.log,
       desc:"His station, and the drawer under it. The log wants a word of five letters before it will show anybody anything.",
       sprite:st=>ART.sprite(POS2.log, 120, 90, logBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['chair'], skin:'plate',
+      puzzle:{ type:'combo', drum:'screen', opens:'catch', from:['chair'],
         wheels:5, faces:ARM_KEYS.join('').split('').sort().join(''), answer:LOG_WORD, tryLabel:'Open the log',
         hints:[
           "Five letters, typed every watch for forty years by the same hand. A hand like that leaves a mark on what it touches.",
@@ -832,7 +832,7 @@ const ROOM2 = {
     { id:'nav', icon:'🧭', name:'Helm', pos:POS2.nav,
       desc:"The dish follows the helm. Four windows, a picture in each, numbered one to four.",
       sprite:st=>ART.sprite(POS2.nav, 180, 94, navBody(st.solved)),
-      puzzle:{ type:'combo', opens:'motor', from:['viewport','starchart'], skin:'plate',
+      puzzle:{ type:'combo', opens:'motor', from:['viewport','starchart'],
         wheels:[1,2,3,4].map(n=>({ mark:{ text:String(n) } })), faces:{ glyphs:Object.keys(STARS).sort() }, answer:RINGED, tryLabel:'Set the heading',
         hints:[
           "Four windows numbered one to four — and four rings on the glass of the viewport, numbered the same way in grease pencil.",
@@ -863,7 +863,7 @@ const ROOM2 = {
     { id:'chrono', icon:'🕰️', name:"Ship's Chronometer", pos:POS2.chrono,
       desc:"Stopped at the moment the bridge was abandoned. Nothing aft of here will take an order until the ship knows what time it is.",
       sprite:st=>ART.sprite(POS2.chrono, 80, 108, chronoBody(st.solved)),
-      puzzle:{ type:'clock', opens:'ticks', from:['log','viewport'], start:{h:12,m:0}, answer:`${AT_HOUR}:00`, tryLabel:'Start it',
+      puzzle:{ type:'clock', made:'brass', opens:'ticks', from:['log','viewport'], start:{h:12,m:0}, answer:`${AT_HOUR}:00`, tryLabel:'Start it',
         hints:[
           "A clock that has lost the time, on a ship that still has the stars. The captain kept something in his drawer for exactly this.",
           "Turn the star wheel until its slot shows the sky as the viewport shows it — the same figures, the same way up, in the same order. Then read where the pointer on its rim has come to.",
@@ -1100,7 +1100,7 @@ const ROOM3 = {
     { id:'case', icon:'🧫', name:'Specimen Case', pos:POS3.case,
       desc:"The botanist's own. Five wheels of leaves, and over each wheel a little row of rising bars with one picked out.",
       sprite:st=>ART.sprite(POS3.case, 120, 142, caseBody(st.solved)),
-      puzzle:{ type:'combo', opens:'catch', from:['plants'], skin:'plate',
+      puzzle:{ type:'combo', made:'teal', opens:'catch', from:['plants'],
         wheels:CASE_MARKS.map(n=>({ mark:{ bar:n, of:5 } })), faces:{ glyphs:['branch','cairn','flower','leaf','mushroom','nest','vine'] }, answer:CASE_SET, tryLabel:'Try the catch',
         hints:[
           "Five wheels, and over each one a row of rising bars with a single bar picked out. Something in this room comes in five heights.",
@@ -1116,7 +1116,7 @@ const ROOM3 = {
     { id:'vault', icon:'🌱', name:'Seed Vault', pos:POS3.vault,
       desc:"Cold, squat, and shut. Four wheels of numbers, a kind of seed pictured over each.",
       sprite:st=>ART.sprite(POS3.vault, 134, 172, vaultBody(st.solved)),
-      puzzle:{ type:'combo', opens:'seal', from:['scale'],
+      puzzle:{ type:'combo', made:'brass', opens:'seal', from:['scale'],
         wheels:VAULT_WHEELS.map(g=>({ mark:{ glyph:g } })), faces:'0123456789', answer:VAULT_CODE,
         hints:[
           "Four wheels under four seed pictures. The weigh log by the scale is all seed canisters, and what they came to.",
@@ -1148,7 +1148,7 @@ const ROOM3 = {
       desc:"The way aft, clear at last. A keypad, four places on its display, and nothing anywhere to say what goes in them.",
       deadDesc:"The way aft. Its keypad is under a hand's depth of purple growth, and the growth is not letting go.",
       sprite:st=>ART.sprite(POS3.airlock, 230, 432, airlockBody(st)),
-      puzzle:{ type:'keypad', opens:'airlock', feel:'panel', from:['vent'], answer:KNOCKS.join(''),
+      puzzle:{ type:'keypad', made:'teal', opens:'airlock', feel:'panel', from:['vent'], answer:KNOCKS.join(''),
         hints:[
           "Four digits, and nothing in this room is written down to give them to you. Something in it is counting, though.",
           "The torn vent over the beds. Whatever is up there knocks in groups, with a pause between them, and then starts over. Count each group.",
@@ -1368,7 +1368,7 @@ const ROOM4 = {
     { id:'release', icon:'🕹️', name:'Clamp Release', pos:POS4.release, ringAt:[50,39],
       desc:"One lever that throws four ways, and six lamps over it waiting to be lit.",
       sprite:st=>ART.sprite(POS4.release, 240, 226, releaseBody(st.solved)),
-      puzzle:{ type:'dirpad', opens:'clamps', from:['pod'], slots:RELEASE.length, answer:RELEASE, labels:false,
+      puzzle:{ type:'dirpad', made:'plum', opens:'clamps', from:['pod'], slots:RELEASE.length, answer:RELEASE, labels:false,
         miss:"A clamp bites down harder instead of letting go. Not that order.",
         hints:[
           "A lever that throws four ways, and six places to fill. The pod is held by four clamps: one above her, one below, one on each side.",
@@ -1383,7 +1383,7 @@ const ROOM4 = {
     { id:'tanks', icon:'⛽', name:'Fuel Panel', pos:POS4.tanks,
       desc:"Three tanks under three coloured caps, all of them dry. Each fills in five steps.",
       sprite:st=>ART.sprite(POS4.tanks, 190, 150, tanksBody(st.solved)),
-      puzzle:{ type:'levels', opens:'flow', feel:'pour', from:['pod','fueltable'], cols:TANK_ORDER.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:TANK_SET, tryLabel:'Open the feed',
+      puzzle:{ type:'levels', made:'plum', opens:'flow', feel:'pour', from:['pod','fueltable'], cols:TANK_ORDER.map(c=>({ mark:{ color:c } })), max:5, skin:'tanks', answer:TANK_SET, tryLabel:'Open the feed',
         miss:"The feed opens, the pod's own gauges disagree, and the feed shuts itself again.",
         hints:[
           "Three tanks to fill, and a table beside them that says how full — for three different kinds of pod.",
@@ -1416,7 +1416,7 @@ const ROOM4 = {
     { id:'doors', icon:'🚪', name:'Door Timer', pos:POS4.doors, behind:true,
       desc:"The bay doors open on a clock, once, at whatever time it is given, and stay open for as long as it takes one pod to leave.",
       sprite:st=>ART.sprite(POS4.doors, 140, 120, doorsBody(st)) + (st.solved && !st.alone ? DOORS_OPEN : ''),
-      puzzle:{ type:'clock', opens:'grind', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'Set the doors',
+      puzzle:{ type:'clock', made:'plum', opens:'grind', from:['orbit','baychrono'], start:{h:12,m:0}, answer:LAUNCH_AT, tryLabel:'Set the doors',
         miss:"The timer takes it. The doors open on empty sky, wait, and close again. Nothing was there to meet you.",
         hints:[
           "The bay doors are on a timer, and the timer is a clock. There is another clock in this bay, and a screen with something on its way round a planet.",
@@ -1432,7 +1432,7 @@ const ROOM4 = {
       deadDesc:"The ignition handle, locked out, under four lamps. It will not move until she is fuelled, unclamped, off the ship's air, and has open doors in front of her.",
       deadFigure:st=>ART.svg(240, 176, launchBody(st)),
       sprite:st=>ART.sprite(POS4.launch, 240, 176, launchBody(st)),
-      puzzle:{ type:'hold', opens:'core', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'Hold the burn',
+      puzzle:{ type:'hold', made:'plum', opens:'core', from:['doors'], max:10, target:BURN, tol:BURN_TOL, rise:2, tryLabel:'Hold the burn',
         short:"Not enough burn to clear the bay. She settles back onto the rails.", over:"Too much. The pod's own safeties cut the burn before she tears herself off the rails.",
         hints:[
           "One handle: hold it and the gauge climbs, let go and that is your burn. The card that came out of the door timer says where to let go.",
@@ -1446,7 +1446,7 @@ const ROOM4 = {
 const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
-  id:'prospero', classic:true,
+  id:'prospero', locks:{ made:'violet' }, classic:true,
   titleFx:'stars', titleLightning:false,
   story:[
     "The cryo pod spits you out forty years late. The <em>Prospero</em> should be in orbit around a bright new colony; instead she hangs dead in nowhere, holding station against a beacon that stopped broadcasting decades ago.",

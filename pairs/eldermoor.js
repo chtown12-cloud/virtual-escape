@@ -11,7 +11,7 @@
    time the beam moves.
    ============================================================ */
 (function () {
-  const A = ART, W = 420, H = 400, TOP = 5;
+  const A = ART, { rect, face, side, slab, fade, glow, inkline, some, bend, crowns } = A.paint, W = 420, H = 400, TOP = 5;
   const TOGETHER = 1300;             // how far apart two pulls can be and still be one heave
   const ALONE = 8000;                // one pair of hands: the pawl holds a rope while you get to the other
   const LATE = 1200;                 // how long past that to wait for word of the other end
@@ -57,30 +57,31 @@
     },
 
     draw(end, v) {
-      const X = at(end), p = v.o.puzzle, other = p.ends.find((e) => e.id !== end).id, post = X(70);
-      const box = (cx, y, w, h, more) => `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${h}" ${more}/>`;
-      let b = `<rect width="${W}" height="${H}" fill="#0b1a13"/><ellipse cx="${X(270)}" cy="120" rx="230" ry="190" fill="#1f4232" opacity=".75"/><ellipse cx="${X(280)}" cy="100" rx="130" ry="120" fill="#34634a" opacity=".5"/>`;
-      // the bridge, going away into the dark
-      b += [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${X(238 - i * -7)} ${366 - i * 17}H${X(342 - i * 7)}" stroke="#4a3622" stroke-width="${7 - i}" opacity="${1 - i * 0.14}"/>`).join('')
-        + `<path d="M${X(222)} 372L${X(284)} 262M${X(358)} 372L${X(296)} 262" stroke="#3a2a1a" stroke-width="3"/>`;
-      b += `<g data-p="tall" fill="#050d09" opacity=".9">${tall}</g>`;
-      b += [[136, 20], [190, 13], [250, 17], [318, 12], [372, 22], [410, 15]].map(([x, w], i) => box(X(x), 0, w, 360 + (i % 3) * 8, `fill="${i % 2 ? '#0a1711' : '#081310'}"`)).join('');
-      b += `<rect y="372" width="${W}" height="28" fill="#15100a"/><path d="M0 372H${W}" stroke="#4a3622" stroke-width="5"/>`;
+      const X = at(end), q = near(end) ? 'gn' : 'gf', p = v.o.puzzle, other = p.ends.find((e) => e.id !== end).id, post = X(70);
+      const mid = (cx, y, w, h) => rect(cx - w / 2, y, w, h), turned = (d) => (near(end) ? d : `<g transform="translate(${W}) scale(-1 1)">${d}</g>`);
+      const trunk = (x, w, dx, c, l) => { const t = [...bend([x, -8], [x + w * 0.1, 230], [x - w * 0.5, 380], 5), ...bend([x + w * 1.5, 380], [x + w * 0.9, 230], [x + w, -8], 5)]; return side(t, dx, 0, l) + face(t, c); };
+      let b = `<defs>${fade(q + 's', [0, '#174850'], [0.4, '#4f9080'], [0.72, '#dbe6a8'])}${glow(q + 'm', '#f4f3c4', 0.85)}${fade(q + 'h', [0, '#9fd0b0', 0.75], [1, '#1b3d42', 0.2])}${fade(q + 'p', [0, '#8f6048'], [1, '#3d2431'])}${fade(q + 'b', [0, '#a86c4c'], [1, '#643a34'])}${fade(q + 't', [0, '#efc48c'], [1, '#b0744c'])}</defs>`;
+      // the gorge with the moon over it, and the bridge going away to the other side
+      b += turned(face(rect(0, 0, W, H), `url(#${q}s)`) + `<circle cx="284" cy="146" r="240" fill="url(#${q}m)"/><circle cx="284" cy="146" r="106" fill="#fbf6d3"/><path d="M132 104Q214 96 292 104T424 98Q352 114 284 112T132 104ZM150 184Q236 174 304 184T424 178Q344 196 284 192T150 184Z" fill="#c9dca4" opacity=".6"/>`
+        + crowns([[-20, 236], [60, 250], [150, 240], [206, 262], [246, 276]], 13, '#5f9886', 6, 400) + crowns([[326, 276], [372, 250], [430, 262]], 13, '#5f9886', 9, 400) + face([[-4, 290], [236, 284], [248, 316], [236, 400], [-4, 400]], '#2f6062') + face([[430, 290], [340, 284], [328, 316], [342, 400], [430, 400]], '#2f6062') + face(rect(-4, 270, 430, 110), `url(#${q}h)`)
+        + face([[216, 376], [360, 376], [304, 268], [272, 268]], '#3a2a30') + inkline(some(8, (i) => { const t = i / 8; return `M${216 + 56 * t} ${376 - 108 * t}H${360 - 56 * t}`; }), '#0f2029', 4) + inkline('M206 306Q254 302 274 240M370 306Q322 302 302 240M206 300V378M232 300V350M252 286V318M370 300V378M344 300V350M324 286V318', '#1a2230', 4) + inkline('M272 270V236M304 270V236', '#1a2230', 6));
+      b += `<g data-p="tall" fill="#1f4148">${tall.replace(/#050d09/g, '#1f4148')}</g>`;
+      b += turned(trunk(-14, 30, 4, '#1f4148', '#7fb4a0') + trunk(126, 22, 4, '#1f4148', '#7fb4a0') + trunk(198, 13, 3, '#1f4148', '#7fb4a0') + trunk(342, 13, -3, '#1f4148', '#7fb4a0') + trunk(388, 24, -4, '#1f4148', '#7fb4a0') + crowns([[-20, 346], [60, 360], [160, 346], [206, 372], [250, 392]], 12, '#12303a', 5, 400) + crowns([[326, 392], [366, 370], [430, 350]], 12, '#12303a', 8, 400));
+      b += face(rect(0, 372, W, 28), '#4a2f2c') + inkline(some(10, (i) => `M${24 + i * 42} 374V400`), '#1a0f16', 2.4, 'opacity=".7"') + inkline(`M0 372H${W}`, '#f0d0a0', 4);
       // the post, and the order cut into it for the other winch, from the bottom up
-      b += box(post, 8, 74, 372, 'rx="5" fill="#5b4227" stroke="#23160b" stroke-width="4"') + `<path d="M${post - 24} 14V376M${post + 26} 14V376" stroke="#3e2b18" stroke-width="3"/>` + box(post, 372, 96, 28, 'fill="#3e2b18"');
-      p.haul[other].forEach((g, k) => { b += box(post, level(k) - 22, 50, 44, 'rx="6" fill="#33230f"') + A.glyph(g, post - 18, level(k) - 18, 36, '#e8cf9c'); });
+      b += slab(mid(post, -8, 74, 384), -5, 0, '#f0d0a0', `url(#${q}p)`) + inkline(`M${post - 31} 20V140M${post - 32} 210V366M${post + 31} 60V250M${post + 32} 300V372`, '#2a1622', 2.2, 'opacity=".6"') + slab(mid(post, 366, 98, 36), -5, -6, '#f0d0a0', '#553530');
+      p.haul[other].forEach((g, k) => { b += face(mid(post, level(k) - 22, 50, 44), '#1f0f1a') + inkline(`M${post - 24} ${level(k) + 22}H${post + 25}V${level(k) - 21}`, '#d99f74', 2.4) + A.glyph(g, post - 18, level(k) - 18, 36, '#ffe9bc'); });
       // the beam: an iron collar round the post, and the timber running out to the other end
-      b += `<g data-p="beam" style="transform-origin:${post}px ${level(0)}px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)">`
-        + `<rect x="${near(end) ? 108 : -40}" y="${level(0) - 17}" width="${W - 68}" height="34" fill="#7d5c36" stroke="#23160b" stroke-width="3.5"/>`
-        + `<path d="M${X(150)} ${level(0) - 6}H${X(400)}M${X(130)} ${level(0) + 6}H${X(360)}" stroke="#5b4227" stroke-width="2.5"/>`
-        + box(post, level(0) - 29, 82, 58, 'rx="9" fill="none" stroke="#23160b" stroke-width="13"') + box(post, level(0) - 29, 82, 58, 'rx="9" fill="none" stroke="#a9b4ba" stroke-width="7"') + `</g>`;
+      const y = level(0), from = near(end) ? 108 : -40, L = post - 41, R = post + 41;
+      b += `<g data-p="beam" style="transform-origin:${post}px ${y}px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)">` + slab(rect(from, y - 16, W - 68, 33), 0, -5, '#ffdcab', `url(#${q}b)`) + inkline(`M${from} ${y - 3}H${from + 150}M${from + 190} ${y - 6}H${from + 330}M${from + 40} ${y + 8}H${from + 250}`, '#4a2630', 2.4, 'opacity=".7"')
+        + `<rect x="${L}" y="${y - 29}" width="82" height="58" rx="9" fill="none" stroke="#1a1428" stroke-width="13" opacity=".55" transform="translate(4 5)"/><rect x="${L}" y="${y - 29}" width="82" height="58" rx="9" fill="none" stroke="#7d86ab" stroke-width="11"/><path d="M${L - 4} ${y + 22}V${y - 21}Q${L - 4} ${y - 33} ${L + 9} ${y - 33}H${R - 6}" fill="none" stroke="#eef2ff" stroke-width="3.4" stroke-linecap="round"/></g>`;
       // the winch: a rail, four pulleys, four ropes, and a tag on each
-      b += `<path d="M${X(122)} 16H${X(418)}" stroke="#3e2b18" stroke-width="13"/>`;
+      b += slab(rect(near(end) ? 122 : 2, 9, 296, 15), -3, -5, '#f0d0a0', '#553530');
       p.ropes[end].forEach((g, i) => {
         const x = near(end) ? 158 + i * 70 : 52 + i * 70;
-        b += `<circle cx="${x}" cy="24" r="13" fill="#2c1d10" stroke="#8d989e" stroke-width="4"/><g data-do="rope:${i}" data-p="rope${i}" style="transition:transform .16s"><rect x="${x - 34}" y="30" width="68" height="352" fill="#000" opacity="0"/>`
-          + `<path d="M${x} -20V300" stroke="#23160b" stroke-width="10"/><path d="M${x} -20V300" stroke="#b79a63" stroke-width="6"/><path d="M${x} -20V300" stroke="#7a6237" stroke-width="6" stroke-dasharray="3 9"/>`
-          + `<rect x="${x - 28}" y="292" width="56" height="62" rx="9" fill="#8a6a40" stroke="#23160b" stroke-width="3.5"/><rect data-p="hot${i}" x="${x - 28}" y="292" width="56" height="62" rx="9" fill="#ffd894" opacity="0"/>${A.glyph(g, x - 20, 303, 40, '#20130a')}</g>`;
+        b += `<circle cx="${x}" cy="25" r="14" fill="#2a2140"/><circle cx="${x}" cy="25" r="12" fill="none" stroke="#7d86ab" stroke-width="5"/><path d="M${x - 14} 26A14 14 0 0 1 ${x + 2} 11" fill="none" stroke="#eef2ff" stroke-width="2.6" stroke-linecap="round"/><g data-do="rope:${i}" data-p="rope${i}" style="transition:transform .16s"><rect x="${x - 34}" y="30" width="68" height="352" fill="#000" opacity="0"/>`
+          + inkline(`M${x} -30V302`, '#5d3530', 9) + inkline(`M${x - 1.5} -30V300`, '#ecc592', 4.6) + inkline(`M${x} -30V300`, '#5d3530', 8, 'stroke-dasharray="2.4 8"')
+          + slab(rect(x - 28, 294, 56, 62), -4, -5, '#fff0cc', `url(#${q}t)`) + `<path data-p="hot${i}" d="M${x - 28} 294h56v62h-56z" fill="#fff6d8" opacity="0"/><circle cx="${x}" cy="299" r="6.5" fill="#5d3530"/>${A.glyph(g, x - 20, 308, 40, '#2b1420')}</g>`;
       });
       return A.svg(W, H, b);
     },

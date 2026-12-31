@@ -732,7 +732,7 @@ const ROOM2 = {
     { id:'gramophone', icon:'📀', name:'Her Gramophone', pos:POS2.gramophone, hiddenUntil:'berth13',
       desc:"Her record, dragging round far too slowly. Bring it up to speed until her song comes clear.",
       sprite:st=>ART.sprite(POS2.gramophone, 120, 151, gramBody(st)),
-      puzzle:{ type:'tune', opens:'needle', min:16, max:90, step:1, start:24, at:78, tol:1, unit:'rpm',
+      puzzle:{ type:'tune', made:'wood', opens:'needle', min:16, max:90, step:1, start:24, at:78, tol:1, unit:'rpm',
         hints:[
           "Turn the speed up slowly and listen: the record drags, then wobbles, then plays.",
           "Gramophones of her day ran fast, well past seventy.",
@@ -920,7 +920,7 @@ const ROOM3 = {
     { id:'till', icon:'💷', name:'The Till', pos:POS3.till,
       desc:"The till won't open until tonight's last bill is rung up.",
       sprite:st=>ART.sprite(POS3.till, 150, 144, tillBody(st)),
-      puzzle:{ type:'keypad', opens:'till', feel:'till', from:['slip', 'menu'], answer:BILL,
+      puzzle:{ type:'keypad', made:'red', skin:'round', opens:'till', feel:'till', from:['slip', 'menu'], answer:BILL,
         miss:"The till rings, and the drawer stays shut. That isn't what they owed.",
         hints:[
           "The till wants the last bill. The order on the spike says what the table had; the chef's board says what each thing cost.",
@@ -1120,7 +1120,7 @@ const ROOM4 = {
 const ROOMS = [ROOM1, ROOM2, ROOM3, ROOM4];
 
 registerScenario({
-  id:'midnight', classic:true,
+  id:'midnight', locks:{ made:'brass', drum:'ivory' }, classic:true,
   titleFx:'rails', titleLightning:false,
   story:[
     "The Midnight Special left the terminus at 11:50 with a full first class, a string quartet, and hot supper service. You woke at a station stop that appears on no timetable — and you are, as far as you can tell, the only souls left aboard.",

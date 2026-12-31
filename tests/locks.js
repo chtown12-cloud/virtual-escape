@@ -90,6 +90,13 @@ const KINDS = {
     t.hit(n === o.want.length, `${o.id}: ${n} wheels for an answer ${o.want.length} long`);
     if (o.rings) t.hit((await p.locator('.lk-wheel.ringed').count()) === o.rings, `${o.id}: not every marked wheel wears its ring`);
     const v0 = await p.getAttribute('.lk-wheel[data-w="0"]', 'data-v');
+    // what shows at the edges of the window is what comes round next, whichever way it is turned
+    const seen = () => p.evaluate(() => { const f = document.querySelector('.lk-wheel[data-w="0"] .lk-face'); return { over: f.dataset.over, now: f.textContent.trim(), under: f.dataset.under }; });
+    const w0 = await seen();
+    await p.click('.lk-wheel[data-w="0"] .lk-step.up'); const w1 = await seen();
+    await p.click('.lk-wheel[data-w="0"] .lk-step.dn'); await p.click('.lk-wheel[data-w="0"] .lk-step.dn'); const w2 = await seen();
+    await p.click('.lk-wheel[data-w="0"] .lk-step.up');
+    if (w0.now && w0.under) t.hit(w1.now === w0.under && w1.over === w0.now && w2.now === w0.over && w2.under === w0.now, `${o.id}: the edges of its window say ${w0.over} and ${w0.under}, and ${w2.now} and ${w1.now} come round`);
     for (let i = 0; i < o.faces; i++) await p.click('.lk-wheel[data-w="0"] .lk-step.up');
     t.hit((await p.getAttribute('.lk-wheel[data-w="0"]', 'data-v')) === v0, `${o.id}: a wheel does not come back round after ${o.faces} clicks`);
     await p.click('.lk-wheel[data-w="0"] .lk-step.dn');
@@ -112,7 +119,10 @@ const KINDS = {
     const wrong = /^N+$/.test(o.want) ? 'S' : 'N';
     await p.click(`.lk-d[data-dir="${wrong}"]`);
     t.hit((await p.locator('#lk-slots i.set').count()) === 1, `${o.id}: a press does not fill a slot`);
-    await p.click('.lk-clear');
+    const looks = () => p.getAttribute('.lk-dir', 'data-look'), turned = [await looks()];
+    await p.click('.lk-d[data-dir="E"]'); turned.push(await looks());
+    await p.click('.lk-clear'); turned.push(await looks());
+    t.hit(turned.join() === `${wrong},E,`, `${o.id}: what is in the middle looks "${turned.join('", "')}" for ${wrong}, E and nothing`);
     t.hit((await p.locator('#lk-slots i.set').count()) === 0, `${o.id}: "start again" leaves presses behind`);
     await p.click(`.lk-d[data-dir="${wrong}"]`);
     await reopen(p, o.id);
@@ -643,6 +653,20 @@ async function byEye(p, src, lock, t, reopen) {
       }
     }
     hand.report('on a phone, every lock and drawing fits the width and is big enough to work, and every title is clear of the way out');
+
+    /* ---- and in the smallest hand: 320 across, where wheels, tanks and keys have to give way ---- */
+    const small = tally(); await ph.setViewportSize({ width: 320, height: 568 });
+    for (const o of all.filter(o => o.lock)) {
+      const m = await ph.evaluate((o) => {
+        S.roomIndex = o.room; const objs = ACTIVE.rooms[o.room].objects; objs.forEach(x => S.solved.delete(x.id)); [].concat(objs.find(x => x.id === o.id).needs || []).forEach(d => S.solved.add(d)); openModal(o.id);
+        const parts = [...document.querySelectorAll('#modal .lock button, #modal .lock .lk-face, #modal .lock i, #modal .lock > *, #modal .pair-end')].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width > 0 && r.height > 0);
+        const past = parts.find(([, r]) => r.left < -1 || r.right > innerWidth + 1), thin = parts.find(([e, r]) => e.tagName === 'BUTTON' && !e.classList.contains('base') && Math.min(r.width, r.height) < 22);
+        return { n: parts.length, past: past && `${past[0].className || past[0].tagName} ends at ${Math.round(past[1].right)}`, thin: thin && `${thin[0].className} is ${Math.round(thin[1].width)}x${Math.round(thin[1].height)}` };
+      }, o);
+      small.hit(m.n > 0 && !m.past, `${o.id}: ${m.past || 'nothing of it is there'}`);
+      small.hit(!m.thin, `${o.id}: ${m.thin}, too small for a finger`);
+    }
+    small.report('on the smallest phone nothing of a lock is past the edge, or too small for a finger');
     await ctx.close();
   }
 

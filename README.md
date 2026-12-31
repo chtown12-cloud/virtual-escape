@@ -296,7 +296,8 @@ Line):
   dial swept through static, rods and tanks, a keypad, a handle held against a
   gauge — plus what a clue can let you do to it (a lantern, a card or a wheel
   you turn, something to play, something to watch). Each keeps its working
-  state, so a half-set lock is as you left it.
+  state, so a half-set lock is as you left it. The story says what a lock is
+  made of (brass, stone, ice, canvas); the colours for it are in the styles.
 - **`lib/pair.js`** — what the locks with two ends have in common: who is at
   which end, handing both to somebody alone, paying for a mistake once, and
   naming both people for it. Each end is only ever written by whoever is holding
@@ -355,7 +356,7 @@ Line):
   still pictures. `victory()` in `index.html` runs it, and if it cannot be
   downloaded the score card tells the story in words instead.
 - **`endings/*.js`** — one film to a story, self-registering via
-  `registerEnding({...})`. 6 to 15 KB each on the wire, fetched with the
+  `registerEnding({...})`. 12 to 18 KB each on the wire, fetched with the
   projector when the crew reaches the last room and never before. How to draw
   one is in [DRAWING.md](DRAWING.md).
 - **`scenarios/index.js`** — the front page: each story's name, its letter, the

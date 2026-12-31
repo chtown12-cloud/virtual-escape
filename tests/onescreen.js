@@ -211,6 +211,26 @@ const fit = (p) => p.evaluate(() => {
     beatShowing && document.querySelector('#beat .beat-line').textContent.startsWith('Something moves')));
   await clearBeat(p);
 
+  /* ------------------------------ the end of a room waits for the last lock */
+  console.log('\n--- the end of a room waits its turn too ---');
+  const lastOne = await p.evaluate(() => {
+    const locks = ACTIVE.rooms[0].objects.filter(o => o.puzzle), last = locks[locks.length - 1];
+    locks.forEach(o => { if (o !== last) S.solved.add(o.id); });
+    renderHotspots(); openModal(last.id); solvePuzzle(last);
+    return last.id;
+  });
+  await p.waitForTimeout(700);
+  const words = () => p.evaluate(() => {
+    const b = document.getElementById('continue-btn'), r = b.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { ready: !document.getElementById('room-complete').classList.contains('hidden'), seen: getComputedStyle(b).visibility === 'visible', pressable: top === b || b.contains(top) };
+  });
+  const under = await words();
+  ok(`${lastOne} is open, the room is done, and nothing is said yet behind the close-up`, under.ready && !under.seen, JSON.stringify(under));
+  await p.evaluate(() => closeModal());
+  await p.waitForTimeout(800);
+  const after = await words();
+  ok('and when they look up it is there, and can be pressed', after.ready && after.seen && after.pressable, JSON.stringify(after));
+
   /* ------------------------------------------- the gate card never stacks */
   console.log('\n--- one gate card, always ---');
   await p.evaluate(() => { enterRoom(1); enterRoom(2); });
