@@ -78,6 +78,8 @@ const checks = {
     check('it goes when the game begins', !(await on(p)) && await until(p, () => !!S.code));
     await p.click('#qr-done'); await p.click('#enter-room-btn'); await p.mouse.click(700, 420);
     check('and nothing brings it back during one', await silent(p, 900)); check('no JS errors on the way', !errors.length, errors.join(' | ')); await done();
+    const g = await open(b); await drawn(g.p); await g.p.mouse.click(...SKY); await until(g.p, () => LIT.length === 1); await g.p.click('.hub-card[data-scenario="prospero"]'); await g.p.waitForTimeout(2800); await g.p.click('#back-btn'); await g.p.waitForTimeout(200);
+    const still = await g.p.evaluate(() => [...document.querySelectorAll('.lit')].map((x) => x.dataset.scenario).join(' and ')); check('a letter left in the middle of its note is not lit again when you come back', !still, still); await g.done();
     const q = await open(b, '/?s=erebus'); await until(q.p, () => !document.getElementById('start-btn').disabled); await q.p.click('#start-btn');
     check('it does not start up for a click that begins the game', await silent(q.p) && await q.p.evaluate(() => SOUND.context.state === 'running')); await q.done();
   },

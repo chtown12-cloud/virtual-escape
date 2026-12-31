@@ -2574,11 +2574,8 @@ const MUSIC=(()=>{
   function stop(ease){ want=false; hold(ease); }
   /** The first five notes are the word, a letter each, and each letter is lit by its own. */
   function light(n,id,wait){
-    if(n>5 || CALM || !seen('hub-screen')) return;
-    setTimeout(()=>{
-      const c=$('hub-cards').querySelector(`[data-scenario="${id}"]`); if(!OVERTURE.on) return;
-      c.classList.add('lit'); c.addEventListener('animationend',()=>c.classList.remove('lit'),{once:true});
-    },wait*1000);
+    if(n>5 || CALM) return;
+    setTimeout(()=>{ if(OVERTURE.on && seen('hub-screen')) $('hub-cards').querySelector(`[data-scenario="${id}"]`).classList.add('lit'); },wait*1000);
   }
   const desk=matchMedia('(hover:hover) and (pointer:fine)').matches;
   addEventListener('click',e=>{
@@ -2590,6 +2587,7 @@ const MUSIC=(()=>{
   document.addEventListener('visibilitychange',()=>{ if(!want) return; if(document.hidden) hold(.4); else if(here()) play(); });
   $('hub-cards').addEventListener('pointerover',e=>{ const c=e.target.closest('.hub-card'); hand(c&&c.dataset.scenario); });
   $('hub-cards').addEventListener('pointerleave',()=>hand());
+  ['animationend','animationcancel'].forEach(x=>$('hub-cards').addEventListener(x,e=>{ if(e.animationName==='sung') e.target.closest('.hub-card').classList.remove('lit'); }));
   show();
   /** The page is up, and there is time: have it ready for the first click, and see whether it has to wait for one. */
   function ready(){

@@ -39,7 +39,8 @@ const KIT = () => {
   };
   window.energy = (buf, from, to) => { let e = 0; for (const c of [0, 1]) { const d = buf.getChannelData(c); for (let i = Math.floor(from * SR); i < Math.min(d.length, to * SR); i++) e += d[i] * d[i]; } return 10 * Math.log10(e + 1e-15); };
 };
-const kit = async (browser) => { const p = await browser.newPage(); await p.route(/gstatic|firebase|googleapis/, r => r.abort()); await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await p.evaluate(KIT); return p; };
+/** The front page has music of its own, and is told to keep it to itself: it would play it into whatever is being recorded. */
+const kit = async (browser) => { const p = await browser.newPage(); await p.addInitScript(() => localStorage.setItem('music', 'off')); await p.route(/gstatic|firebase|googleapis/, r => r.abort()); await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await p.evaluate(KIT); return p; };
 
 const checks = {
   /* every name a story uses is a name there is */
