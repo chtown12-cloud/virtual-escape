@@ -196,9 +196,9 @@ SCENES.cove = () => {
   b += `<g class="lurk" data-at="1">${tall(764, 560, 92, '#0b1226')}</g>`;
   // the western head, with the moon standing over it
   const west = [[-10, 60], [60, 88], [104, 70], [176, 118], [214, 176], [296, 196], [330, 244], [404, 262], [446, 318], [462, 388], [520, 418], [552, 486], [530, 560], [470, 640], [-10, 700]];
+  b += `<g class="lurk" data-at="0">${tall(352, 258, 104, '#0d1429')}</g>`;      // up on the ledge, under the moon
   b += crowns([[-20, 40], [50, 62], [110, 46], [176, 96], [226, 156], [296, 176]], 17, '#1b2b54', 6, 260) + crowns([[330, 226], [372, 238], [404, 250]], 10, '#1b2b54', 9, 330) + side(west, 0, -5, CL) + face(west, 'url(#c-cl)') + face([[330, 244], [404, 262], [446, 318], [462, 388], [520, 418], [552, 486], [496, 480], [430, 410], [396, 330]], '#4f5f86') + face([[404, 262], [446, 318], [462, 388], [520, 418], [552, 486], [528, 482], [494, 432], [446, 402], [424, 322]], '#c98f7c') + face([[176, 118], [214, 176], [296, 196], [270, 300], [222, 260]], '#3b5282');
   b += inkline('M60 88L96 220L70 330L120 470M296 196L270 300L310 420L290 560M396 330L380 440L430 540M176 118L160 240', '#0f1833', 4, 'opacity=".55"');
-  b += `<g class="lurk" data-at="0">${tall(498, 412, 92, '#0d1429')}</g>`;
   // and the other one, with what is left of the bridge
   const east = [[1610, 20], [1540, 40], [1500, 92], [1436, 128], [1412, 200], [1366, 246], [1352, 330], [1310, 376], [1316, 452], [1290, 520], [1306, 600], [1350, 660], [1610, 710]];
   b += crowns([[1456, 104], [1504, 70], [1546, 22], [1630, -8]], 16, '#1b2b54', 11, 200) + side(east, 0, -5, CL) + face(east, 'url(#c-cr)') + face([[1412, 200], [1366, 246], [1352, 330], [1310, 376], [1316, 452], [1290, 520], [1340, 500], [1362, 420], [1392, 360], [1400, 280]], '#c98f7c') + face([[1436, 128], [1412, 200], [1400, 280], [1440, 262], [1472, 170]], '#6f84ac') + face([[1392, 360], [1362, 420], [1340, 500], [1420, 520], [1470, 420], [1450, 330]], '#33467a');
@@ -1315,6 +1315,8 @@ registerScenario({
   fx:['mist','drips','fireflies','mist'],
   // s: the sound, w: how likely, at: where it stands (-1 left, 1 right), far: how far off,
   // v: what can be seen of it, if the thing itself is in the room, and on: which thing (an object, or a point)
+  // the light in each room that somebody is seen by: what kind (LIGHTS), its colour, and what is heard with it
+  strikes:[{k:'bolt',c:[120,136,182],s:'thunder',hit:'clap'},{k:'bolt',c:[140,158,206],s:'thunder',hit:'clap'},{k:'bolt',c:[140,158,206],s:'thunder',hit:'clap'},{k:'bolt',c:[112,128,176],s:'thunder',hit:'clap'}],
   events:[
     [{s:'gull',w:3,far:.55},{s:'wave',w:3,far:.3},{s:'rigging',w:2,at:.35,far:.35},{s:'timber',w:2,at:-.5,far:.4},{s:'buoy',w:1,far:.85},{s:'pebbles',w:1,far:.15}],
     [{s:'crackle',w:3,at:-.25,far:.2,v:'sparks',on:'cables'},{s:'tinping',w:2,far:.35},{s:'shutter',w:2,at:.7,far:.35},{s:'relay',w:2,at:-.4,far:.2},{s:'buzz',w:1,at:0,far:.3,v:'dim'},{s:'gull',w:1,far:.9}],
@@ -1329,12 +1331,12 @@ registerScenario({
     "A wave breaks and draws back. {it} has not given up everything it holds."
   ],
   // Three times a game something happens TO the team rather than around
-  // them: the lights fail, something crosses the room, and a clue they had
-  // already settled turns up disturbed.
+  // them: somebody is seen who is not there in the next flash, a clue they
+  // had already settled turns up disturbed, and the lights fail.
   intrusions:{
     keeps:'surf',        // the one thing still to be heard while the lights are out
     squeeze:'The lamp gutters, and goes out. For a few seconds there is nothing but the sea — then it catches again, lower than it was.',
-    arrival:'Something long moves between you and the water, slow, and is gone before anyone can put a name to it.',
+    arrival:'There was somebody up on the cliff, as tall as a mast. The next flash shows you the cliff.',
     midroom:'Behind you, something you had already worked out shifts in the wind. It is not where you left it.'
   },
   finale:'flare',          // what it sounds like to get away

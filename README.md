@@ -17,8 +17,10 @@ and race the clock.
 | 🚂 **The Midnight Special** | A 1927 express that never arrives | The Conductor, punching tickets nobody bought |
 
 Every scenario: 4 rooms, 11 to 17 locks, drawn, moving scenes (rain, fog,
-snow, fireflies), discoverable glowing hotspots, an unseen monster delivered
-through narrative beats, and a synthesized soundscape in which every room has
+snow, fireflies), discoverable glowing hotspots, a monster that is only ever
+glimpsed (find something, and a few seconds later the light goes: for as long as
+a flash of lightning lasts there is somebody in the room with you, and the next
+flash shows the same place with nobody there), and a synthesized soundscape in which every room has
 its own echo and half a dozen things that can happen in it (surf, gulls and a
 halyard on the mast; coolant in the pipes of a steel hall; thunder rolling
 round a tower; wind on a guy-wire; the joints in the rails). The monster has a

@@ -285,7 +285,7 @@ async function runClassic(page, id) {
     const left = await page.evaluate(() => currentRoom().objects.filter(o => o.puzzle && !S.solved.has(o.id)).map(o => o.id));
     if (left.length) throw new Error(`[${id}] R${r + 1} cannot be finished: ${left.join(', ')} never became openable`);
 
-    await page.waitForSelector('#room-complete:not(.hidden)', { timeout: 9000 });
+    await page.waitForSelector('#room-complete:not(.hidden)', { timeout: 20000 });      // whoever is in the room is seen first
     if (r < game.rooms - 1) {
       await clickThrough('#continue-btn');
       await page.waitForSelector('#enter-room-btn', { timeout: 6000 });

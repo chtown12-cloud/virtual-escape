@@ -164,7 +164,7 @@
         ms: SHOT1, key: 0.86, fx: 'snow',
         say: [[250, 'The T burns on the snow with its crossbar into the wind.'], [3600, 'The plane drops out of the grey along its stem like a promise kept.']],
         cues: [[0, 'open', 'fire'], [900, 'play', 'plane', { at: 0.6, far: 0.5 }], [DOWN + 60, 'play', 'snowhiss', { at: 0.3, far: 0 }], [DOWN + 350, 'play', 'brakes', { at: 0, far: 0.3 }]], vfx: [[DOWN, 'shake']],
-        art: (crew) => { const tower = room('erebus', 3), eyes = it(1330, 1010, 800, { rim: '#8ff4cc', flip: -1, c: '#050919', eyes: 'eyes' });
+        art: (crew) => { const tower = room('erebus', 3, true), eyes = it(1330, 1010, 800, { rim: '#8ff4cc', flip: -1, c: '#050919', eyes: 'eyes' });
           const ground = `<defs>${fade('gr-a', [0, '#11235c'], [1, '#070c24'])}</defs><path d="M-10 908H1610V1090H-10Z" fill="url(#gr-a)"/>`;
           const drift = 'M-30 914Q140 874 380 898T860 934T1300 922T1640 878', near = `<defs>${fade('gr-b', [0, '#1c3a7c'], [0.35, '#0f1f56'], [1, '#050a20'])}</defs><path d="${drift}V1110H-30Z" fill="url(#gr-b)"/>` + inkline(drift, '#7fe0cc', 3.4);
           return [
@@ -181,7 +181,7 @@
           ]; },
         moves: [
           ['cam', { y: span(24, (k) => -tilt(k * 3000)) }, 0, 3000], ['near', { y: span(24, (k) => -tilt(k * 3000) * 1.18) }, 0, 3000],
-          ['far', { x: [0, -40, -66, -40, 40, 170, 330], y: [0, -10, -34, -64, -92, -118, -136], sx: [1, 0.96, 0.4, -0.35, -0.9, -1, -1], sy: 1, o: [1, 1, 1, 1, 1, 1, 0] }, 420, 2100], ['tall', { o: [0, 0] }, 0, 10],
+          ['far', { x: [0, -40, -66, -40, 40, 170, 330], y: [0, -10, -34, -64, -92, -118, -136], sx: [1, 0.96, 0.4, -0.35, -0.9, -1, -1], sy: 1, o: [1, 1, 1, 1, 1, 1, 0] }, 420, 2100],
           ['halo', { x: [0, 30, 150, 60, -140], y: [0, -20, 60, 130, 220], s: [0.3, 0.6, 1, 1.05, 0.8], o: [0, 0.8, 1, 0.9, 0] }, 1700, 2000], ['behind', { o: [0, 1, 1, 0.2] }, 2000, 2200],
           ['eyes', { x: [0, 0, 5, 5] }, 900, 1400], ['there', { o: [1, 0] }, GONE, 500],
           ['plane', { x: path('x'), y: path('y'), s: path('s'), r: path('r') }, 0, SHOT1], ['shade', { x: path('x'), y: path('g'), s: path('s'), o: path('o') }, 0, SHOT1], spin,

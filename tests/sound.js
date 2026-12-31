@@ -58,6 +58,8 @@ const checks = {
           if (new Set(ev.map(e => e.s)).size !== ev.length) out.push(at(`room ${i + 1} lists the same sound twice`));
           ev.forEach(e => { if (!has(N.things, e.s)) out.push(at(`room ${i + 1} asks for "${e.s}"`)); if (e.v && !has(vfx, e.v)) out.push(at(`room ${i + 1} shows "${e.v}"`)); if (!(e.far >= 0 && e.far <= 1)) out.push(at(`room ${i + 1}: how far off is "${e.s}"?`)); });
         });
+        if ((s.strikes || []).length !== s.rooms.length) out.push(at(`has light for ${(s.strikes || []).length} of its ${s.rooms.length} rooms`));
+        else s.strikes.forEach((l, i) => { if (!LIGHTS[l.k] || l.k === 'slow') out.push(at(`room ${i + 1} is lit by a "${l.k}"`)); for (const x of [l.s, l.hit]) if (x !== undefined && !has(N.things, x)) out.push(at(`room ${i + 1}'s light sounds like "${x}"`)); if (!l.s || !(l.c.length === 3 && l.c.every(v => v > 0 && v < 256))) out.push(at(`room ${i + 1}'s light has no sound, or no colour`)); });
         if (!has(N.opens, s.finale)) out.push(at(`gets away to the sound of "${s.finale}"`));
         if (s.intrusions.keeps && !has(N.beds, s.intrusions.keeps)) out.push(at(`keeps "${s.intrusions.keeps}" when the lights fail`));
         if (!has(N.it, id)) out.push(at('has something in it with no sound of its own'));
