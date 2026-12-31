@@ -4,8 +4,9 @@
    moves when nobody is touching anything: that the figure who crosses in front
    of the crew in the last room can be seen to (for some weeks nobody could,
    and nothing here noticed); that the parts of a thing that stir do it when
-   they should, over the picture and not in it; and that a computer which
-   cannot keep up with a room that sways is let off it, and no other is.
+   they should, over the picture and not in it; that a computer which cannot
+   keep up with a room that sways is let off it, and no other is; and that what
+   nobody has found yet is not in the picture, on any screen.
 
      node dev-server.js &            # port 8787, or BASE=http://…
      node tests/stage.js
@@ -80,6 +81,28 @@ const checks = {
     }));
   },
 
+  /* What is only found later is not there to be seen before: not on the big screen, and not on a phone that is still typing its name. */
+  async hidden(b) {
+    await Promise.all(ALL.map(async (id) => {
+      const { p, ctx } = await inside(b, id, 0), code = await p.evaluate(() => S.code), late = await p.evaluate(() => ACTIVE.rooms.some((r) => r.objects.some((o) => o.hiddenUntil)));
+      if (!late) return ctx.close();
+      const ph = await ctx.newPage(); await ph.setViewportSize({ width: 390, height: 800 }); await ph.goto(`${BASE}/?join=${code}`);
+      await ph.waitForSelector('#join-btn', { state: 'visible' }); await ph.waitForFunction(() => document.querySelector('#phone-scene svg'));
+      const look = (page, hang) => page.evaluate(async (hang) => {
+        const bad = [], names = []; const seen = (o) => ['el-', 'st-'].map((k) => document.getElementById(k + o.id)).filter(Boolean).some((e) => getComputedStyle(e).display !== 'none');
+        for (const [i, room] of ACTIVE.rooms.entries()) for (const o of room.objects.filter((o) => o.hiddenUntil)) {
+          S.solved = new Set(); S.roomIndex = i; (0, eval)(hang)(room); if (seen(o)) bad.push(`${o.name} is there already`);
+          S.solved = new Set([o.hiddenUntil]); (0, eval)(hang)(room); if (!seen(o)) bad.push(`${o.name} never comes`); names.push(o.name);
+        }
+        return { bad, names };
+      }, hang);
+      const big = await look(p, '(room) => { renderScene(); }'), small = await look(ph, '(room) => { hangPicture(room); }');
+      check(`${id}: ${big.names.join(', ')}: not to be seen until found, on the big screen`, !big.bad.length, big.bad.join('; '));
+      check(`${id}: nor on a phone that is still typing its name`, !small.bad.length && await ph.evaluate(() => !S.isPhone), small.bad.join('; '));
+      await ctx.close();
+    }));
+  },
+
   /* A computer that cannot draw a swaying room fast enough stops swaying it. The times are made up, so that this does not hang on how busy the one it runs on is. */
   async keepingUp(b) {
     const { p, ctx, errors } = await inside(b, 'midnight', 0);
@@ -125,6 +148,6 @@ const checks = {
   const browser = await launch(), only = process.argv.slice(2);
   for (const [name, fn] of Object.entries(checks)) if (!only.length || only.includes(name)) await fn(browser).catch((e) => check(name, false, e.message.split('\n')[0]));
   await browser.close();
-  console.log(failed ? `\n${failed} FAILED` : '\nwhat moves in a room is seen to, and a slow computer is let off it');
+  console.log(failed ? `\n${failed} FAILED` : '\nwhat moves in a room is seen to, what is hidden is not, and a slow computer is let off');
   process.exit(failed ? 1 : 0);
 })();

@@ -135,7 +135,9 @@ when it should, over the room and not in it. And it plays at being a computer
 that is too slow, with made-up times: at sixty, thirty and twenty-four pictures
 a second a room that sways goes on swaying, at sixteen it comes to rest, from
 where it was and without a jump, and the next one never starts. Somebody who
-has asked for less movement gets none of it.
+has asked for less movement gets none of it. And what a crew has not found yet
+is not to be seen, on the big screen or behind the words on a phone that is
+still typing its name.
 
 **`locks.js`** is the other half of the playthrough: each kind of lock worked
 *wrong*. Wheels come back round, and what shows at the edges of a wheel's window

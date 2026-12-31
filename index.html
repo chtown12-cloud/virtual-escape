@@ -2108,10 +2108,13 @@ function touchUp(o){
 function sceneSvg(room){
   const svg=ACTIVE.scenes[room.scene]();
   // `behind` puts a prop's drawing under all the others: for the one whose
-  // open state repaints something large at the back of the room.
+  // open state repaints something large at the back of the room. And what
+  // nobody has found yet is not to be seen, not even for as long as it takes
+  // to type a name into a phone with this room behind the words.
+  const hid=o=>objVisible(o)?'':' style="display:none"';
   const sp=room.objects.filter(o=>o.sprite).sort((a,b)=>(a.behind?0:1)-(b.behind?0:1))
-    .map(o=>`<g id="el-${o.id}" class="sprite" data-s="${spriteState(o)}">${spriteOf(o)}</g>`).join('');
-  const air=(svg.air||'')+room.objects.filter(o=>o.stir).map(o=>`<g id="st-${o.id}">${stirOf(o)}</g>`).join('');
+    .map(o=>`<g id="el-${o.id}" class="sprite" data-s="${spriteState(o)}"${hid(o)}>${spriteOf(o)}</g>`).join('');
+  const air=(svg.air||'')+room.objects.filter(o=>o.stir).map(o=>`<g id="st-${o.id}"${hid(o)}>${stirOf(o)}</g>`).join('');
   if(typeof svg==='string') return svg.includes('<!--SPRITES-->') ? svg.replace('<!--SPRITES-->',sp) : svg.replace(/<\/svg>\s*$/, sp+'</svg>');
   /* Two sheets on the big screen: what stands still, and over it the air. A
      thing that moves has the browser paint its sheet again, so it is on one
